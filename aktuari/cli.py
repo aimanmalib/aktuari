@@ -44,12 +44,18 @@ def cmd_bina(args: argparse.Namespace) -> int:
     except config.ConfigError as exc:
         print(f"config: FAIL: {exc}", file=sys.stderr)
         return 1
-    source = args.fixture or config.get(cfg, "paths.fixture_model" if args.use_fixture else "paths.model")
-    source_path = Path(source) if Path(source).is_absolute() else config.ROOT / source
-    out = Path(args.out or config.get(cfg, "paths.site_dir"))
-    out = out if out.is_absolute() else config.ROOT / out
+
+    def resolve(text: str) -> Path:
+        return Path(text) if Path(text).is_absolute() else config.ROOT / text
+
+    source_path = resolve(args.fixture or config.get(cfg, "paths.fixture_model" if args.use_fixture else "paths.model"))
+    assets_path = resolve(
+        args.catalogue or config.get(cfg, "paths.fixture_catalogue" if args.use_fixture else "paths.catalogue")
+    )
+    out = resolve(args.out or config.get(cfg, "paths.site_dir"))
     try:
-        written = build.build(cfg, build.load_model(source_path), out)
+        document = build.load_model(source_path)
+        written = build.build(cfg, document, out, assets_document=build.load_catalogue(assets_path))
     except build.BuildError as exc:
         print(f"bina: FAIL: {exc}", file=sys.stderr)
         return 1
@@ -76,9 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--fixture",
         dest="use_fixture",
         action="store_true",
-        help="build from the offline fixture model (config paths.fixture_model) instead of paths.model",
+        help="build from the offline fixtures (config paths.fixture_model and paths.fixture_catalogue)",
     )
     bina.add_argument("--model", dest="fixture", default=None, help="build from this model JSON file")
+    bina.add_argument("--catalogue", default=None, help="build asset pages from this catalogue JSON file")
     bina.add_argument("--out", default=None, help="output folder (default: config paths.site_dir)")
     return parser
 

@@ -109,6 +109,14 @@
       "list": []
     }
   },
+  "assets": {
+    "similar_count": 10,
+    "horizons_months": [12, 24]
+  },
+  "search": {
+    "max_results": 40,
+    "index_dir": "indeks"
+  },
   "findings": {
     "min_n_per_group": 500,
     "min_diff_points_12m": 10,
@@ -137,6 +145,8 @@
     "raw_dir": "data/mentah",
     "site_dir": "_site",
     "model": "data/model.json",
-    "fixture_model": "tests/fixtures/site/model.json"
+    "fixture_model": "tests/fixtures/site/model.json",
+    "catalogue": "data/catalogue.json",
+    "fixture_catalogue": "tests/fixtures/site/catalogue.json"
   }
 }

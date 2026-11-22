@@ -1,4 +1,5 @@
-// Aktuari: remember the language choice; read the survival curve at any month. No dependencies.
+// Aktuari: remember the language choice; read the survival curve at any month; search assets by symbol or name;
+// ask the server for the live CoinMarketCap call. No dependencies.
 (function () {
   "use strict";
   var KEY = "aktuari.lang";
@@ -87,8 +88,168 @@
     });
   }
 
+  // Search: one index file per first character, fetched the first time a query starts with it (PRD K10).
+  function shardKey(q) {
+    var first = q.charAt(0).toLowerCase();
+    return /^[a-z0-9]$/.test(first) ? first : "other";
+  }
+
+  function wireSearch(box) {
+    var source = box.querySelector(".search-data");
+    var form = box.querySelector("form");
+    var input = form && form.querySelector("input");
+    var status = box.querySelector(".search-status");
+    var list = box.querySelector(".results");
+    if (!source || !input || !status || !list) return;
+    var data;
+    try {
+      data = JSON.parse(source.textContent);
+    } catch (e) {
+      return;
+    }
+    var shards = {};
+    var asked = 0;
+    var timer = null;
+
+    function load(key) {
+      if (!shards[key]) {
+        shards[key] = fetch(data.index.replace("{key}", key)).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+        shards[key].catch(function () {
+          delete shards[key];
+        });
+      }
+      return shards[key];
+    }
+
+    function rank(row, q) {
+      var symbol = row[1].toLowerCase();
+      if (symbol === q) return 0;
+      return symbol.indexOf(q) === 0 ? 1 : 2;
+    }
+
+    function item(row) {
+      var li = document.createElement("li");
+      var link = document.createElement("a");
+      link.href = data.asset.replace("{id}", row[0]);
+      var sym = document.createElement("span");
+      sym.className = "sym";
+      sym.textContent = row[1];
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = row[2];
+      link.appendChild(sym);
+      link.appendChild(document.createTextNode(" "));
+      link.appendChild(name);
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      var born = row[4] ? data.text.born.replace("{date}", row[4]) : data.text.no_birth;
+      meta.textContent = [born, data.chains[row[5]] || row[5], "#" + row[0]].join(" · ");
+      var state = document.createElement("span");
+      state.className = "status status-" + (data.status[row[3]] ? row[3] : "unknown");
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      dot.setAttribute("aria-hidden", "true");
+      state.appendChild(dot);
+      state.appendChild(document.createTextNode(data.status[row[3]] || row[3]));
+      li.appendChild(link);
+      li.appendChild(meta);
+      li.appendChild(state);
+      return li;
+    }
+
+    function show(q, rows, raw) {
+      var found = rows.filter(function (row) {
+        return row[1].toLowerCase().indexOf(q) === 0 || row[2].toLowerCase().indexOf(q) === 0;
+      });
+      found.sort(function (a, b) {
+        return rank(a, q) - rank(b, q) || (a[4] || "9").localeCompare(b[4] || "9") || a[0] - b[0];
+      });
+      list.textContent = "";
+      found.slice(0, data.max).forEach(function (row) {
+        list.appendChild(item(row));
+      });
+      var text = found.length ? data.text.found.replace("{n}", found.length) : data.text.none;
+      if (found.length > data.max) {
+        text += " " + data.text.more.replace("{shown}", data.max).replace("{n}", found.length);
+      }
+      status.textContent = text.replace("{q}", raw);
+    }
+
+    function run() {
+      var raw = input.value.trim();
+      var q = raw.toLowerCase();
+      var ticket = ++asked;
+      try {
+        history.replaceState(null, "", raw ? "?q=" + encodeURIComponent(raw) : location.pathname);
+      } catch (e) {
+        /* history blocked: the search still works */
+      }
+      if (!q) {
+        list.textContent = "";
+        status.textContent = "";
+        return;
+      }
+      status.textContent = data.text.loading;
+      load(shardKey(q)).then(
+        function (doc) {
+          if (ticket === asked) show(q, doc.rows, raw);
+        },
+        function () {
+          if (ticket === asked) status.textContent = data.text.failed;
+        }
+      );
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      run();
+    });
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(run, 120);
+    });
+    var start = new URLSearchParams(location.search).get("q");
+    if (start) {
+      input.value = start;
+      run();
+    }
+  }
+
+  function wireProof(section) {
+    var button = section.querySelector(".proof-run");
+    var status = section.querySelector(".proof-status");
+    var out = section.querySelector(".proof-out");
+    if (!button || !status || !out) return;
+    button.addEventListener("click", function () {
+      button.disabled = true;
+      status.textContent = status.getAttribute("data-loading");
+      fetch(section.getAttribute("data-proof"), { headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.json();
+        })
+        .then(function (doc) {
+          out.textContent = JSON.stringify(doc, null, 2);
+          out.hidden = false;
+          status.textContent = "";
+        })
+        .catch(function (e) {
+          var code = /^[0-9]+$/.test(e.message) ? " (HTTP " + e.message + ")" : "";
+          status.textContent = status.getAttribute("data-failed") + code;
+        })
+        .then(function () {
+          button.disabled = false;
+        });
+    });
+  }
+
   function init() {
     document.querySelectorAll("figure.plate").forEach(wire);
+    document.querySelectorAll("section.search").forEach(wireSearch);
+    document.querySelectorAll("section.proof[data-proof]").forEach(wireProof);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

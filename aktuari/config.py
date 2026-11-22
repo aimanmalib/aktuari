@@ -94,6 +94,12 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.site_dir": str,
     "paths.model": str,
     "paths.fixture_model": str,
+    "paths.catalogue": str,
+    "paths.fixture_catalogue": str,
+    "assets.similar_count": int,
+    "assets.horizons_months": list,
+    "search.max_results": int,
+    "search.index_dir": str,
 }
 
 TIMESTAMP_KEYS = ("refresh.basic_from", "refresh.uptime_monitor_until")

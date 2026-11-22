@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
 import hashlib
 import json
 import os
@@ -10,8 +11,8 @@ import shutil
 from pathlib import Path
 from string import Template
 
-from aktuari import config, i18n, model
-from aktuari.site import downloads, pages
+from aktuari import catalogue, config, i18n, model
+from aktuari.site import downloads, pages, search_index
 from aktuari.site.context import DOWNLOADS, NAV, PARENT
 from aktuari.site.fmt import Text, esc
 
@@ -21,7 +22,7 @@ LAYOUT = HERE / "templates" / "layout.html"
 MARKER = ".aktuari-site"
 LANG_STORAGE_KEY = "aktuari.lang"
 PRELOAD_FONT = "fonts/source-serif-4-latin.woff2"
-STYLESHEETS = ("base.css", "data.css", "groups.css")
+STYLESHEETS = ("base.css", "data.css", "groups.css", "assets.css")
 
 
 class BuildError(RuntimeError):
@@ -38,6 +39,19 @@ def load_model(path: Path) -> dict:
     problems = model.check(document)
     if problems:
         raise BuildError(f"model at {path}: " + "; ".join(problems))
+    return document
+
+
+def load_catalogue(path: Path) -> dict:
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise BuildError(f"no asset catalogue at {path}: run `aktuari kira` first, or build with --fixture") from exc
+    except json.JSONDecodeError as exc:
+        raise BuildError(f"asset catalogue at {path} is not JSON: {exc}") from exc
+    problems = catalogue.check(document)
+    if problems:
+        raise BuildError(f"asset catalogue at {path}: " + "; ".join(problems))
     return document
 
 
@@ -107,7 +121,12 @@ def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> s
         "not_advice": t("footer.not_advice"),
         "snapshot": t("footer.snapshot", time=esc(ctx.model["snapshot_at"][:16].replace("T", " "))),
     }
-    return Template(LAYOUT.read_text(encoding="utf-8")).substitute(values)
+    return _layout().substitute(values)
+
+
+@functools.cache
+def _layout() -> Template:
+    return Template(LAYOUT.read_text(encoding="utf-8"))
 
 
 def _prepare_out(out: Path) -> Path:
@@ -121,10 +140,16 @@ def _prepare_out(out: Path) -> Path:
     return staging
 
 
-def build(cfg: dict, document: dict, out: Path, root: Path = config.ROOT) -> list[Path]:
-    """Write every page in every locale to `out` (replaced atomically). Returns the HTML files written."""
+def build(
+    cfg: dict, document: dict, out: Path, root: Path = config.ROOT, assets_document: dict | None = None
+) -> list[Path]:
+    """Write every page in every locale to `out` (replaced atomically). Returns the HTML files written. Without an
+    asset catalogue the site has no asset pages and its search page says the index is not built yet."""
     staging = _prepare_out(out)
     try:
+        assets = catalogue.Assets(assets_document, cfg) if assets_document is not None else None
+        index = search_index.render(assets) if assets else {}
+        search_index.write(index, staging / config.get(cfg, "search.index_dir"))
         shutil.copytree(STATIC, staging / "static")
         urls = {
             "css": "".join(
@@ -138,8 +163,16 @@ def build(cfg: dict, document: dict, out: Path, root: Path = config.ROOT) -> lis
         built = tuple(pages.PAGES)
         written = []
         for code in codes:
-            base = pages.Context(Text(code, i18n.load(code)), cfg, document, root, built)
-            for page, slug in pages.instances(document):
+            base = pages.Context(
+                Text(code, i18n.load(code)),
+                cfg,
+                document,
+                root,
+                built,
+                assets=assets,
+                index_version=search_index.version(index),
+            )
+            for page, slug in pages.instances(document, assets):
                 ctx = dataclasses.replace(base, page=page, slug=slug)
                 target = staging / ctx.here().lstrip("/") / "index.html"
                 target.parent.mkdir(parents=True, exist_ok=True)

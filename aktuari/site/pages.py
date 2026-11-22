@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from aktuari import config
-from aktuari.site import pages_fate, pages_groups
+from aktuari.catalogue import Assets
+from aktuari.site import pages_assets, pages_fate, pages_groups
 from aktuari.site.context import DATA_ANCHOR, PATHS, Context
 from aktuari.site.figure import figure
 from aktuari.site.fmt import Text, esc, integer, months, percent
 
-__all__ = ["DATA_ANCHOR", "PATHS", "Context", "PAGES", "instances", "title"]
+__all__ = ["DATA_ANCHOR", "PATHS", "Assets", "Context", "PAGES", "instances", "title"]
 
 # 60-second check (PRD M4): step key -> page it sends the reader to. Steps whose page is not built are left out.
 CHECK_STEPS = (
@@ -42,10 +43,12 @@ def home(ctx: Context) -> str:
         for key, page in CHECK_STEPS
         if page in ctx.built
     )
+    finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
     return f"""
 <section class="opening" id="headline" aria-labelledby="h-title">
   <h1 id="h-title">{t("home.title")}</h1>
   <p class="lede">{" ".join(lede)}</p>
+  {finder}
 </section>
 {figure(ctx, overall, "overall")}
 <div class="pair">
@@ -172,6 +175,8 @@ def _receipt_row(t: Text, r: dict, used: bool) -> str:
 
 PAGES = {
     "home": home,
+    "search": pages_assets.search,
+    "asset": pages_assets.asset,
     "cohorts": pages_groups.cohorts,
     "cohort": pages_groups.cohort,
     "fate": pages_fate.fate,
@@ -181,14 +186,21 @@ PAGES = {
     "receipts": receipts,
     "feedback": pages_fate.feedback,
 }
-TITLES = {"cohort": pages_groups.cohort_title, "finding": pages_groups.finding_title}
+TITLES = {
+    "cohort": pages_groups.cohort_title,
+    "finding": pages_groups.finding_title,
+    "asset": pages_assets.asset_title,
+}
 
 
-def instances(document: dict) -> list[tuple[str, str]]:
-    """Every (page, slug) the model calls for: one page per group and per finding, one of each other page."""
+def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, str]]:
+    """Every (page, slug) the model calls for: one page per group and per finding, one per asset in the catalogue
+    (when there is one), one of each other page."""
     out = []
     for page, path in PATHS.items():
-        if page == "cohort":
+        if page == "asset":
+            out += [(page, str(row["id"])) for row in (assets.rows if assets else [])]
+        elif page == "cohort":
             out += [(page, f"{d}-{g['key']}") for d, s in document["groups"].items() for g in s["groups"]]
         elif page == "finding":
             out += [(page, f["id"]) for f in document["findings"]]

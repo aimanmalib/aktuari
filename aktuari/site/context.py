@@ -6,12 +6,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aktuari import config
+from aktuari.catalogue import Assets
 from aktuari.site.fmt import Text, esc, markdown
 
 # Page key -> path under the locale root, the same in every language. `{slug}` pages are built once per group or
-# finding in the model.
+# finding in the model, and once per asset in the catalogue.
 PATHS = {
     "home": "",
+    "search": "cari/",
+    "asset": "aset/{slug}/",
     "cohorts": "kohort/",
     "cohort": "kohort/{slug}/",
     "fate": "nasib/",
@@ -22,8 +25,8 @@ PATHS = {
     "feedback": "maklum-balas/",
 }
 # Pages listed in the navigation; a detail page marks its index page as current.
-NAV = ("home", "cohorts", "fate", "findings", "method", "receipts", "feedback")
-PARENT = {"cohort": "cohorts", "finding": "findings"}
+NAV = ("home", "search", "cohorts", "fate", "findings", "method", "receipts", "feedback")
+PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search"}
 DATA_ANCHOR = "data"
 DOWNLOADS = "data/"
 
@@ -37,6 +40,8 @@ class Context:
     built: tuple[str, ...]
     page: str = "home"
     slug: str = ""
+    assets: Assets | None = None
+    index_version: str = ""
 
     @property
     def code(self) -> str:

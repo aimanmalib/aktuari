@@ -4,7 +4,9 @@
 
 Serves the folder on a free local port, then for each page: no horizontal overflow (scrollWidth <= clientWidth), no
 console errors, no clipped text (chart labels inside their SVG, captions and notes inside their clipping box, snapshot
-dates on one line), and the chart readout answers the pointer wherever there is a readable curve. Exit 1 on any failure.
+dates on one line), and the chart readout answers the pointer wherever there is a readable curve. In each language it
+also types a symbol that several assets share into the search page and follows the first result to its asset page.
+Exit 1 on any failure.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-FIXED = ["/", "/kohort/", "/nasib/", "/dapatan/", "/kaedah/", "/resit/", "/maklum-balas/"]
+FIXED = ["/", "/cari/", "/kohort/", "/nasib/", "/dapatan/", "/kaedah/", "/resit/", "/maklum-balas/"]
 # Text that a clipping ancestor would cut: SVG labels against their <svg>, captions against the nearest box that
 # hides or scrolls overflow. Row-header dates in the fate table must stay on one line. Hidden elements are skipped.
 CLIPPED_JS = """() => {
@@ -50,6 +52,29 @@ CLIPPED_JS = """() => {
   return out;
 }"""
 DARK = ["/", "/kohort/", "/nasib/", "/kaedah/", "/resit/"]
+# A symbol several fixture assets share (tools/make_site_fixture.py SHARED_SYMBOL); with real data, a symbol like it.
+SHARED_SYMBOL = "SAMPLE"
+
+
+def index_rows(site: Path) -> list[list]:
+    rows = {}
+    for shard in sorted((site / "indeks").glob("*.json")):
+        for row in json.loads(shard.read_text(encoding="utf-8"))["rows"]:
+            rows[row[0]] = row
+    return [rows[k] for k in sorted(rows)]
+
+
+def asset_pages(site: Path) -> list[str]:
+    """A search with results, one asset that shares its symbol, one active asset with similar assets, one untracked."""
+    rows = index_rows(site)
+    shared = next(r for r in rows if r[1] == SHARED_SYMBOL)
+    active = next(
+        r
+        for r in rows
+        if r[3] == "active" and 'class="peers"' in (site / "aset" / str(r[0]) / "index.html").read_text("utf-8")
+    )
+    untracked = next(r for r in rows if r[3] == "untracked")
+    return [f"/cari/?q={SHARED_SYMBOL}"] + [f"/aset/{r[0]}/" for r in (shared, active, untracked)]
 
 
 def pages(site: Path) -> list[str]:
@@ -59,7 +84,7 @@ def pages(site: Path) -> list[str]:
     undrawn = [g for g in groups if g not in drawn]
     findings = sorted(p for p in (site / "dapatan").iterdir() if p.is_dir())
     picked = [f"/kohort/{g.name}/" for g in (drawn[-1:] + undrawn[:1])] + [f"/dapatan/{f.name}/" for f in findings[:1]]
-    english = FIXED + picked
+    english = FIXED + picked + asset_pages(site)
     return english + ["/ms" + path for path in english]
 
 
@@ -75,7 +100,7 @@ def serve(folder: Path) -> ThreadingHTTPServer:
 
 
 def slug(path: str) -> str:
-    return path.strip("/").replace("/", "-") or "home"
+    return path.replace("?q=", "-q-").strip("/").replace("/", "-") or "home"
 
 
 def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
@@ -105,6 +130,24 @@ def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
     return result
 
 
+def search_flow(page, base: str, prefix: str) -> dict:
+    """Type the shared symbol, expect several results, follow the first to its asset page."""
+    page.goto(f"{base}{prefix}/cari/", wait_until="networkidle")
+    page.locator(".search input").first.fill(SHARED_SYMBOL)
+    result = {"url": f"{prefix}/cari/ type {SHARED_SYMBOL}", "results": 0, "landed": ""}
+    try:
+        page.wait_for_function("document.querySelectorAll('.results li').length > 1", timeout=8000)
+        result["results"] = page.locator(".results li").count()
+        page.locator(".results li a").first.click()
+        page.wait_for_url(f"**{prefix}/aset/*/", timeout=8000)
+        result["landed"] = page.url.removeprefix(base)
+        result["symbol"] = page.locator("h1 .sym").inner_text()
+    except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
+        result["error"] = str(exc).splitlines()[0]
+    result["search_ok"] = result["results"] > 1 and result.get("symbol") == SHARED_SYMBOL
+    return result
+
+
 def run(site: Path, shots: Path) -> int:
     shots.mkdir(parents=True, exist_ok=True)
     server = serve(site)
@@ -130,10 +173,22 @@ def run(site: Path, shots: Path) -> int:
                 result = check_page(page, base + path, shots / f"{name}-{slug(path)}.png", errors)
                 result["run"] = name
                 results.append(result)
+            if not name.endswith("dark"):
+                for prefix in ("", "/ms"):
+                    result = search_flow(page, base, prefix)
+                    result.update(run=name, overflow=False, clipped=[], console_errors=list(errors))
+                    errors.clear()
+                    results.append(result)
             browser.close()
     server.shutdown()
     failed = [
-        r for r in results if r["overflow"] or r["clipped"] or r["console_errors"] or r.get("readout_changed") is False
+        r
+        for r in results
+        if r["overflow"]
+        or r["clipped"]
+        or r["console_errors"]
+        or r.get("readout_changed") is False
+        or r.get("search_ok") is False
     ]
     for r in results:
         print(json.dumps(r, ensure_ascii=False))

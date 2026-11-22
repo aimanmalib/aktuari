@@ -12,7 +12,7 @@ from contextlib import redirect_stderr
 from html.parser import HTMLParser
 from pathlib import Path
 
-from aktuari import cli, config
+from aktuari import catalogue, cli, config
 from aktuari.site import build, chart, fmt, pages
 
 
@@ -39,6 +39,14 @@ def small(document: dict) -> dict:
     return out
 
 
+def small_catalogue(cfg: dict, first: int = 150) -> dict:
+    """The fixture catalogue cut to its first ids plus every asset sharing the repeated sample symbol: enough for
+    every kind of asset page without building ten thousand of them in each test run."""
+    document = build.load_catalogue(config.ROOT / config.get(cfg, "paths.fixture_catalogue"))
+    shared = {row[0] for row in document["rows"] if row[1] == "SAMPLE"}
+    return {**document, "rows": [row for row in document["rows"] if row[0] <= first or row[0] in shared]}
+
+
 def parse(text: str) -> Collector:
     collector = Collector()
     collector.feed(text)
@@ -52,7 +60,10 @@ class SiteBuildTest(unittest.TestCase):
         cls.model = build.load_model(config.ROOT / config.get(cls.cfg, "paths.fixture_model"))
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name) / "site"
-        cls.written = build.build(cls.cfg, cls.model, cls.out)
+        cls.catalogue = small_catalogue(cls.cfg)
+        cls.assets = catalogue.Assets(cls.catalogue, cls.cfg)
+        cls.instances = pages.instances(cls.model, cls.assets)
+        cls.written = build.build(cls.cfg, cls.model, cls.out, assets_document=cls.catalogue)
         cls.codes = config.get(cls.cfg, "site.locales")
         cls.default = config.get(cls.cfg, "site.default_locale")
 
@@ -66,7 +77,7 @@ class SiteBuildTest(unittest.TestCase):
         return (self.out / prefix / path / "index.html").read_text(encoding="utf-8")
 
     def test_every_page_in_every_locale(self):
-        instances = pages.instances(self.model)
+        instances = self.instances
         self.assertEqual(len(self.written), len(self.codes) * len(instances))
         self.assertEqual({key for key, _ in instances}, set(pages.PAGES))
         for code in self.codes:
@@ -83,13 +94,13 @@ class SiteBuildTest(unittest.TestCase):
             receipts = pages.Context(fmt.Text(code, {}), self.cfg, self.model, config.ROOT, ()).href(
                 "receipts", anchor=pages.DATA_ANCHOR
             )
-            for key, slug in pages.instances(self.model):
+            for key, slug in self.instances:
                 nums = parse(self.page(code, key, slug)).having_class("num")
-                if key in ("home", "method", "cohort", "finding", "fate"):
+                if key in ("home", "search", "asset", "method", "cohort", "finding", "fate"):
                     self.assertTrue(nums, f"no published numbers on {code}/{key}/{slug}")
                 for tag, attrs in nums:
                     self.assertEqual((tag, attrs.get("href")), ("a", receipts))
-        instances = pages.instances(self.model)
+        instances = self.instances
         en = [len(parse(self.page(self.default, k, s)).having_class("num")) for k, s in instances]
         for code in self.codes:
             self.assertEqual([len(parse(self.page(code, k, s)).having_class("num")) for k, s in instances], en)
@@ -106,7 +117,7 @@ class SiteBuildTest(unittest.TestCase):
             self.assertRegex(self.page(code, "home"), r'<caption>[^<]*<a href="[^"]*#data">')
 
     def test_language_switch_points_to_the_same_page(self):
-        for key, slug in pages.instances(self.model):
+        for key, slug in self.instances:
             path = pages.PATHS[key].replace("{slug}", slug)
             self.assertIn(f'href="/ms/{path}" hreflang="ms"', self.page("en", key, slug))
             self.assertIn(f'href="/{path}" hreflang="en"', self.page("ms", key, slug))
@@ -121,7 +132,7 @@ class SiteBuildTest(unittest.TestCase):
     def test_attribution_on_every_page(self):
         url = config.get(self.cfg, "site.attribution_url")
         for code in self.codes:
-            for key, slug in pages.instances(self.model):
+            for key, slug in self.instances:
                 self.assertIn(f'<a href="{url}">Data: CoinMarketCap API</a>', self.page(code, key, slug))
 
     def test_synthetic_notice_follows_the_source(self):

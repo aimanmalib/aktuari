@@ -3,8 +3,8 @@
 The site shows a "sample build" notice whenever the model's source is synthetic. The receipts listed on /resit are the
 real keyless calls this project made (tests/fixtures/keyless/receipts.json); none of them fed the synthetic numbers.
 
-    python tools/make_site_fixture.py            # writes the path in config paths.fixture_model
-    python tools/make_site_fixture.py --check    # exit 1 if the committed fixture differs from a fresh build
+    python tools/make_site_fixture.py            # writes config paths.fixture_model and paths.fixture_catalogue
+    python tools/make_site_fixture.py --check    # exit 1 if a committed fixture differs from a fresh build
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from aktuari import config, model  # noqa: E402
+from aktuari import catalogue, config, model  # noqa: E402
 
 SEED = 20261122
 ASSETS = 5000
@@ -41,6 +41,12 @@ TAGS = (
 CHAINS = (("sample-chain-1", 0.36, 0.7), ("sample-chain-2", 0.14, 1.2), ("sample-chain-3", 0.04, 1.0))
 TOP = 100
 HISTORY_FIRST_YEAR = 2014
+# Symbols: a first character spread over every search shard, then a digit, so they do not read as real tickers.
+# One symbol is shared by several assets, as many real symbols are, to show how the search tells them apart.
+FIRST_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$"
+SYMBOL_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+SHARED_SYMBOL = "SAMPLE"
+SHARED_COUNT = 12
 
 
 def _pick(rng: random.Random, table: tuple) -> tuple[str | None, float]:
@@ -86,6 +92,20 @@ def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
     return assets
 
 
+def label(assets: list[dict], seed: int = SEED) -> None:
+    """Give each synthetic asset a neutral symbol and name (a separate stream: the model numbers do not change)."""
+    rng = random.Random(seed + 2)  # noqa: S311 - reproducible test data, not security
+    shared = set(rng.sample(range(len(assets)), SHARED_COUNT))
+    for i, asset in enumerate(assets):
+        if i in shared:
+            symbol = SHARED_SYMBOL
+        else:
+            tail = "".join(rng.choice(SYMBOL_CHARS) for _ in range(rng.randint(1, 2)))
+            symbol = f"{rng.choice(FIRST_CHARS)}{rng.randint(0, 9)}{tail}"
+        asset["symbol"] = symbol
+        asset["name"] = f"{symbol.lstrip('$')} sample {asset['id']}"
+
+
 def history(assets: list[dict], seed: int = SEED) -> tuple[list[dict], dict]:
     """Synthetic top-100 snapshots on the configured days of each year, and today's status and rank of each asset."""
     rng = random.Random(seed + 1)  # noqa: S311 - reproducible test data, not security
@@ -119,6 +139,12 @@ def keyless_receipts(cfg: dict) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def build_catalogue(cfg: dict) -> dict:
+    assets = synthetic_assets()
+    label(assets)
+    return catalogue.build(assets, cfg, snapshot_at=SNAPSHOT, source_kind="synthetic", parse=model.parse_moment)
+
+
 def build(cfg: dict) -> dict:
     assets = synthetic_assets()
     snapshots, current = history(assets)
@@ -142,16 +168,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="compare with the committed fixture instead of writing")
     args = parser.parse_args(argv)
     cfg = config.load()
-    target = config.ROOT / config.get(cfg, "paths.fixture_model")
-    text = render(build(cfg))
-    if args.check:
-        same = target.exists() and target.read_text(encoding="utf-8") == text
-        print(f"site fixture: {'OK' if same else 'DIFFERS'} ({target.relative_to(config.ROOT)})")
-        return 0 if same else 1
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8")
-    print(f"site fixture: wrote {target.relative_to(config.ROOT)} ({len(text)} bytes)")
-    return 0
+    outputs = {"paths.fixture_model": build, "paths.fixture_catalogue": build_catalogue}
+    status = 0
+    for key, make in outputs.items():
+        target = config.ROOT / config.get(cfg, key)
+        text = render(make(cfg))
+        if args.check:
+            same = target.exists() and target.read_text(encoding="utf-8") == text
+            print(f"site fixture: {'OK' if same else 'DIFFERS'} ({target.relative_to(config.ROOT)})")
+            status |= 0 if same else 1
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"site fixture: wrote {target.relative_to(config.ROOT)} ({len(text)} bytes)")
+    return status
 
 
 if __name__ == "__main__":
