@@ -1,0 +1,23 @@
+# Offline checks on every push and pull request: config and locale check, lint, unit tests, secret scan.
+# Uses fixtures only; no CoinMarketCap key or other secret is available to this workflow.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.5"
+      - run: bash scripts/gerbang-ujian.sh
