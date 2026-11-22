@@ -26,9 +26,11 @@ leak into the repository, logs or the site. Before the API key arrives, test dat
   receipt. Both live under `data/`, which git ignores; raw bodies are never published.
 - **Keyless fixtures** (`tools/keyless_fixtures.py`): the calls listed in `fixtures.keyless`, fetched without a key into
   `tests/fixtures/keyless/` with `receipts.json` and `SOURCE.md`. Refused calls stay in `receipts.json` as evidence;
-  `--only` refetches just the missing ones and `--interval` slows the pace (never below config). Bodies are stored
-  gzip-compressed, like the raw store: they carry public token contract addresses (`token_address`) that the generic
-  secret-scan rule flags, and the scan has no allowlist.
+  `--only` refetches just the missing ones and `--interval` slows the pace (never below config). A fixture keeps only
+  the fields Aktuari reads (`fixtures.keep_fields`, `fixtures.keep_platform_fields`) plus the full `status` envelope:
+  the repository carries as little raw CoinMarketCap data as possible (PRD K18), and public token contract addresses,
+  which the generic secret-scan rule flags, never enter it, so the scan needs no allowlist. The receipt keeps the
+  SHA-256 of the full response as received; `fixture_sha256` is of the committed file.
 - **Tests** use a scripted local HTTP server (`tests/cmc_fake.py`) and a fake clock: no network, no waiting.
 
 ## Measured on 2026-11-22 (keyless, from this host)

@@ -47,6 +47,8 @@
   },
   "fixtures": {
     "keyless_dir": "tests/fixtures/keyless",
+    "keep_fields": ["id", "name", "symbol", "slug", "rank", "cmc_rank", "is_active", "status", "first_historical_data", "last_historical_data", "date_added", "date_launched", "category", "tags", "platform"],
+    "keep_platform_fields": ["id", "name", "symbol", "slug"],
     "keyless": [
       {
         "name": "map_active",

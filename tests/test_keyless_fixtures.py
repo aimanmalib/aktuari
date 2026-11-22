@@ -1,7 +1,6 @@
 """The keyless fixture tool (against a local fake) and the integrity of the committed keyless fixtures."""
 
 import contextlib
-import gzip
 import hashlib
 import io
 import json
@@ -19,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 class FixtureToolTest(unittest.TestCase):
     def test_fetch_writes_bodies_receipts_and_source_without_a_key(self):
         clock = FakeClock()
-        with FakeCMC([(200, envelope([{"id": 1}]), {})]) as fake, tempfile.TemporaryDirectory() as tmp:
+        asset = {"id": 1, "symbol": "X", "quote": {"USD": 1}, "platform": {"id": 2, "token_address": "0xabc"}}
+        with FakeCMC([(200, envelope([asset]), {})]) as fake, tempfile.TemporaryDirectory() as tmp:
             cfg = fake_config(fake.url)
             out = Path(tmp)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -35,10 +35,11 @@ class FixtureToolTest(unittest.TestCase):
             self.assertEqual([r["name"] for r in records], [c["name"] for c in calls])
             for rec in records:
                 self.assertNotIn("raw_path", rec)
-                self.assertEqual(
-                    hashlib.sha256(gzip.decompress((out / rec["file"]).read_bytes())).hexdigest(), rec["sha256"]
-                )
-            self.assertIn("| map_active.json.gz |", (out / "SOURCE.md").read_text())
+                fixture = (out / rec["file"]).read_bytes()
+                self.assertEqual(hashlib.sha256(fixture).hexdigest(), rec["fixture_sha256"])
+                self.assertNotEqual(rec["fixture_sha256"], rec["sha256"])
+                self.assertEqual(json.loads(fixture)["data"], [{"id": 1, "symbol": "X", "platform": {"id": 2}}])
+            self.assertIn("| map_active.json |", (out / "SOURCE.md").read_text())
             interval = config.get(cfg, "api.keyless_min_interval_seconds")
             self.assertEqual(clock.sleeps, [interval] * (len(calls) - 1))
 
@@ -55,7 +56,7 @@ class FixtureToolTest(unittest.TestCase):
             records = json.loads((out / "receipts.json").read_text())
             self.assertEqual(
                 [(r["name"], r["http_status"], r["file"]) for r in records],
-                [("info_pepe", 429, None), ("info_pepe", 200, "info_pepe.json.gz")],
+                [("info_pepe", 429, None), ("info_pepe", 200, "info_pepe.json")],
             )
             self.assertIn("(failed)", (out / "SOURCE.md").read_text())
 
@@ -76,8 +77,9 @@ class CommittedFixturesTest(unittest.TestCase):
             self.assertNotIn("raw_path", rec)
         for rec in fetched:
             self.assertEqual(rec["http_status"], 200, rec["name"])
-            raw = gzip.decompress((self.dir / rec["file"]).read_bytes())
-            self.assertEqual(hashlib.sha256(raw).hexdigest(), rec["sha256"], rec["file"])
+            raw = (self.dir / rec["file"]).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), rec["fixture_sha256"], rec["file"])
+            self.assertNotIn(b"token_address", raw)
             # v3 listings sends error_code as the string "0"; receipts normalise it to an integer.
             self.assertEqual(receipts.parse_status(raw)[1], 0, rec["name"])
             self.assertEqual(rec["error_code"], 0, rec["name"])

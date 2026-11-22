@@ -45,6 +45,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "api.listings_historical.month_days": list,
     "fixtures.keyless_dir": str,
     "fixtures.keyless": list,
+    "fixtures.keep_fields": list,
+    "fixtures.keep_platform_fields": list,
     "definitions.birth_field": str,
     "definitions.birth_fallback_field": str,
     "definitions.death_status": str,

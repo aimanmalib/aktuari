@@ -1,7 +1,7 @@
 [
   {
     "name": "map_active",
-    "file": "map_active.json.gz",
+    "file": "map_active.json",
     "endpoint": "/v1/cryptocurrency/map",
     "params": {
       "aux": "platform,first_historical_data,last_historical_data,is_active,status",
@@ -16,7 +16,8 @@
     "sha256": "a7a0dcf963600521645f22978747a38873acf92d23b13946645fd1cc8072a5aa",
     "bytes": 4692,
     "mode": "keyless",
-    "attempt": 1
+    "attempt": 1,
+    "fixture_sha256": "ea333cdaad1e54040d22def6e6e6d51e415b1caa2214a7ac3ea34529e8a90198"
   },
   {
     "name": "map_inactive",
@@ -39,7 +40,7 @@
   },
   {
     "name": "map_untracked",
-    "file": "map_untracked.json.gz",
+    "file": "map_untracked.json",
     "endpoint": "/v1/cryptocurrency/map",
     "params": {
       "aux": "platform,first_historical_data,last_historical_data,is_active,status",
@@ -54,7 +55,8 @@
     "sha256": "1d533d3098b087359c2a96bd67b2d9c9046e6035a5f2c13fd2065e37322ad0ca",
     "bytes": 2644,
     "mode": "keyless",
-    "attempt": 1
+    "attempt": 1,
+    "fixture_sha256": "07aed1d7177d9b89984a86c154b246cba0bf3c80595699626a42c58876d6fda8"
   },
   {
     "name": "info_pepe",
@@ -111,7 +113,7 @@
   },
   {
     "name": "info_pepe",
-    "file": "info_pepe.json.gz",
+    "file": "info_pepe.json",
     "endpoint": "/v2/cryptocurrency/info",
     "params": {
       "symbol": "PEPE"
@@ -124,11 +126,12 @@
     "sha256": "b8125d8eb248bcd52e3acaa3dc32960365a62c173b77c42bf046f74c890b8fea",
     "bytes": 53210,
     "mode": "keyless",
-    "attempt": 1
+    "attempt": 1,
+    "fixture_sha256": "56e1a97c75855d21aab8a86d754984a3845d565356511451853e91ce92255f22"
   },
   {
     "name": "listings_latest",
-    "file": "listings_latest.json.gz",
+    "file": "listings_latest.json",
     "endpoint": "/v3/cryptocurrency/listings/latest",
     "params": {
       "limit": "20"
@@ -141,11 +144,12 @@
     "sha256": "38e8e3d3c8679629f68ad2cf155bb3fc77b38c6e172778c8930f9290f6fba426",
     "bytes": 32637,
     "mode": "keyless",
-    "attempt": 1
+    "attempt": 1,
+    "fixture_sha256": "3e70b0a13fa11920ee531a2267151271e3bef13eba8801336a207c4e77f7d008"
   },
   {
     "name": "map_inactive",
-    "file": "map_inactive.json.gz",
+    "file": "map_inactive.json",
     "endpoint": "/v1/cryptocurrency/map",
     "params": {
       "aux": "platform,first_historical_data,last_historical_data,is_active,status",
@@ -160,6 +164,7 @@
     "sha256": "f5a3dc3c979fc6be418b8236d7de2d93cb79847896e0b0f35ea17a13ea77fc3a",
     "bytes": 2615,
     "mode": "keyless",
-    "attempt": 1
+    "attempt": 1,
+    "fixture_sha256": "1e0ee642f02089b238702dcb8a99b0aadd92b6342754d2af7f7522ebc3bc1fab"
   }
 ]

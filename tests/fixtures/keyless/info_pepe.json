@@ -1,0 +1,613 @@
+{
+ "status": {
+  "timestamp": "2026-11-22T16:03:08.588Z",
+  "error_code": 0,
+  "error_message": null,
+  "elapsed": 13,
+  "credit_count": 1,
+  "notice": null
+ },
+ "data": {
+  "PEPE": [
+   {
+    "id": 24478,
+    "name": "Pepe",
+    "symbol": "PEPE",
+    "slug": "pepe",
+    "date_added": "2023-04-17T06:18:08.000Z",
+    "date_launched": "2023-04-14T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "ethereum-ecosystem",
+     "solana-ecosystem",
+     "binance-ecosystem",
+     "binance-listing",
+     "etherlink-ecosystem"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 24549,
+    "name": "Arbi Pepe",
+    "symbol": "PEPE",
+    "slug": "arbi-pepe",
+    "date_added": "2023-04-19T11:44:02.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "arbitrum-ecosystem"
+    ],
+    "platform": {
+     "id": "11841",
+     "name": "Arbitrum",
+     "symbol": "ARB",
+     "slug": "arbitrum"
+    }
+   },
+   {
+    "id": 22454,
+    "name": "PepePAD",
+    "symbol": "PEPE",
+    "slug": "pepepad-vip",
+    "date_added": "2022-10-31T04:08:33.000Z",
+    "date_launched": "2023-05-10T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "arbitrum-ecosystem",
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 30890,
+    "name": "PEPE 0x69 ON BASE",
+    "symbol": "PEPE",
+    "slug": "pepe-0x69-on-base",
+    "date_added": "2024-04-24T10:03:47.000Z",
+    "date_launched": "2024-04-21T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "base-ecosystem"
+    ],
+    "platform": {
+     "id": "27716",
+     "name": "Base",
+     "symbol": "-",
+     "slug": "base"
+    }
+   },
+   {
+    "id": 33050,
+    "name": "Based Pepe",
+    "symbol": "PEPE",
+    "slug": "based-pepe",
+    "date_added": "2024-09-17T13:05:26.000Z",
+    "date_launched": "2024-08-07T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "base-ecosystem"
+    ],
+    "platform": {
+     "id": "27716",
+     "name": "Base",
+     "symbol": "-",
+     "slug": "base"
+    }
+   },
+   {
+    "id": 32527,
+    "name": "Pepe of Solana",
+    "symbol": "PEPE",
+    "slug": "pepe-of-solana",
+    "date_added": "2024-08-02T04:45:36.000Z",
+    "date_launched": "2024-07-31T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "solana-ecosystem"
+    ],
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 29084,
+    "name": "pepecoin on SOL",
+    "symbol": "PEPE",
+    "slug": "pepecoin-on-sol",
+    "date_added": "2024-01-19T03:57:37.000Z",
+    "date_launched": "2023-12-22T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "solana-ecosystem"
+    ],
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 31616,
+    "name": "Pepe",
+    "symbol": "PEPE",
+    "slug": "pepe-solana",
+    "date_added": "2024-06-04T07:52:02.000Z",
+    "date_launched": "2024-05-24T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "solana-ecosystem"
+    ],
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 23450,
+    "name": "PepeSol",
+    "symbol": "PEPE",
+    "slug": "pepesol",
+    "date_added": "2023-02-08T09:58:59.000Z",
+    "category": "token",
+    "tags": [
+     "solana-ecosystem"
+    ],
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 25359,
+    "name": "Pepe Coin",
+    "symbol": "PEPE",
+    "slug": "pepe-coin-bsc2",
+    "date_added": "2023-05-17T19:03:54.000Z",
+    "date_launched": "2023-05-16T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 25912,
+    "name": "PepeCoin",
+    "symbol": "PEPE",
+    "slug": "pepecoinbsc",
+    "date_added": "2023-05-25T03:39:19.000Z",
+    "date_launched": "2023-05-22T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 27928,
+    "name": "Pepe Community",
+    "symbol": "PEPE",
+    "slug": "pepe-community",
+    "date_added": "2023-08-27T03:21:38.000Z",
+    "date_launched": "2023-08-24T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "ethereum-ecosystem"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 29783,
+    "name": "SUPER PEPE",
+    "symbol": "PEPE",
+    "slug": "super-pepe",
+    "date_added": "2024-03-12T08:10:11.000Z",
+    "date_launched": "2024-03-06T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 32982,
+    "name": "SEXY PEPE",
+    "symbol": "PEPE",
+    "slug": "sexy-pepe",
+    "date_added": "2024-09-10T15:31:58.000Z",
+    "date_launched": "2024-09-07T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 34519,
+    "name": "Pepe on Sui",
+    "symbol": "PEPE",
+    "slug": "pepe-on-sui",
+    "date_added": "2024-12-10T04:58:05.000Z",
+    "date_launched": "2024-10-12T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "sui-ecosystem",
+     "move-vm"
+    ],
+    "platform": {
+     "id": "20947",
+     "name": "Sui",
+     "symbol": "SUI",
+     "slug": "sui"
+    }
+   },
+   {
+    "id": 36548,
+    "name": "Pepe by Jason Furie",
+    "symbol": "PEPE",
+    "slug": "pepe-by-jason-furie",
+    "date_added": "2025-05-19T14:25:38.000Z",
+    "date_launched": "2025-05-17T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "ethereum-ecosystem"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 10268,
+    "name": "PepeMoon",
+    "symbol": "PEPE",
+    "slug": "pepemoon",
+    "date_added": "2021-06-03T00:00:00.000Z",
+    "date_launched": "2021-05-11T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "bnb-chain-ecosystem"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 21379,
+    "name": "PEPEGOLD",
+    "symbol": "PEPE",
+    "slug": "pepegold",
+    "date_added": "2022-08-15T05:40:15.000Z",
+    "category": "token",
+    "tags": null,
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 25057,
+    "name": "PEPEBSC",
+    "symbol": "PEPE",
+    "slug": "pepebsc",
+    "date_added": "2023-05-08T09:45:38.000Z",
+    "date_launched": "2023-05-05T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 25289,
+    "name": "Pepe Coin",
+    "symbol": "PEPE",
+    "slug": "pepe-coin",
+    "date_added": "2023-05-15T09:47:15.000Z",
+    "date_launched": "2023-05-13T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 26796,
+    "name": "Pepe Coin",
+    "symbol": "PEPE",
+    "slug": "pepecoinbsc-xyz",
+    "date_added": "2023-06-08T06:56:26.000Z",
+    "date_launched": "2023-06-06T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 29973,
+    "name": "PEPE World",
+    "symbol": "PEPE",
+    "slug": "pepe-world",
+    "date_added": "2024-03-19T14:03:29.000Z",
+    "date_launched": "2024-03-07T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 30341,
+    "name": "Pepe",
+    "symbol": "PEPE",
+    "slug": "pepe-on-base",
+    "date_added": "2024-04-03T09:16:34.000Z",
+    "date_launched": "2024-03-31T00:00:00.000Z",
+    "category": "token",
+    "tags": null,
+    "platform": {
+     "id": "27716",
+     "name": "Base",
+     "symbol": "-",
+     "slug": "base"
+    }
+   },
+   {
+    "id": 31011,
+    "name": "PEPEBOMB",
+    "symbol": "PEPE",
+    "slug": "pepebomb",
+    "date_added": "2024-05-02T02:04:12.000Z",
+    "date_launched": "2024-04-17T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 31147,
+    "name": "NEXT GEN PEPE",
+    "symbol": "PEPE",
+    "slug": "pepe-sol",
+    "date_added": "2024-05-08T09:24:52.000Z",
+    "date_launched": "2024-04-12T00:00:00.000Z",
+    "category": "token",
+    "tags": null,
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 31587,
+    "name": "Pepe on Sol",
+    "symbol": "PEPE",
+    "slug": "pepe-on-sol",
+    "date_added": "2024-06-03T11:25:34.000Z",
+    "date_launched": "2024-05-24T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes",
+     "solana-ecosystem"
+    ],
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 31611,
+    "name": "Real Pepe",
+    "symbol": "PEPE",
+    "slug": "real-pepe",
+    "date_added": "2024-06-04T06:36:54.000Z",
+    "date_launched": "2024-05-30T00:00:00.000Z",
+    "category": "token",
+    "tags": null,
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana"
+    }
+   },
+   {
+    "id": 32643,
+    "name": "MOG PEPE",
+    "symbol": "PEPE",
+    "slug": "mog-pepe",
+    "date_added": "2024-08-13T12:12:13.000Z",
+    "date_launched": "2024-08-15T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "binance-chain"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 33728,
+    "name": "Pepe Miner",
+    "symbol": "PEPE",
+    "slug": "pepe-miner",
+    "date_added": "2024-10-30T13:57:39.000Z",
+    "category": "token",
+    "tags": [
+     "communications-social-media",
+     "gaming",
+     "telegram-bot",
+     "toncoin-ecosystem",
+     "tap-to-earn"
+    ],
+    "platform": null
+   },
+   {
+    "id": 34702,
+    "name": "El Sapo Pepe",
+    "symbol": "PEPE",
+    "slug": "el-sapo-pepe",
+    "date_added": "2024-12-17T10:00:29.000Z",
+    "date_launched": "2024-12-14T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 36287,
+    "name": "PEPE AI (pepeai.one)",
+    "symbol": "PEPE",
+    "slug": "pepeai-one",
+    "date_added": "2025-04-17T06:34:41.000Z",
+    "date_launched": "2025-04-14T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1839",
+     "name": "BNB",
+     "symbol": "BNB",
+     "slug": "bnb"
+    }
+   },
+   {
+    "id": 37356,
+    "name": "BABY PEPE",
+    "symbol": "PEPE",
+    "slug": "baby-pepe-ethereum",
+    "date_added": "2025-07-14T17:21:55.000Z",
+    "date_launched": "2025-07-14T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   },
+   {
+    "id": 41890,
+    "name": "PEPECOIN (pepecoin.bar)",
+    "symbol": "PEPE",
+    "slug": "pepecoin-bar",
+    "date_added": "2026-08-21T02:51:06.000Z",
+    "date_launched": "2026-08-19T00:00:00.000Z",
+    "category": "token",
+    "tags": [
+     "memes"
+    ],
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,212 @@
+{
+ "status": {
+  "timestamp": "2026-11-22T16:05:30.110Z",
+  "error_code": 0,
+  "error_message": null,
+  "elapsed": 34,
+  "credit_count": 1,
+  "notice": null
+ },
+ "data": [
+  {
+   "id": 7,
+   "name": "Devcoin",
+   "symbol": "DVC",
+   "slug": "devcoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 12,
+   "name": "BBQCoin",
+   "symbol": "BQC",
+   "slug": "bbqcoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 15,
+   "name": "Bytecoin",
+   "symbol": "BTE",
+   "slug": "bytecoin-bte",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 17,
+   "name": "Yacoin",
+   "symbol": "YAC",
+   "slug": "yacoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 19,
+   "name": "Franko",
+   "symbol": "FRK",
+   "slug": "franko",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 20,
+   "name": "Elacoin",
+   "symbol": "ELC",
+   "slug": "elacoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 23,
+   "name": "Nibble [old]",
+   "symbol": "NBL",
+   "slug": "nibble-old",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 24,
+   "name": "AmericanCoin",
+   "symbol": "AMC",
+   "slug": "americancoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 27,
+   "name": "Hypercoin",
+   "symbol": "HYC",
+   "slug": "hypercoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 28,
+   "name": "Doubloons",
+   "symbol": "DBL",
+   "slug": "doubloons",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 29,
+   "name": "Bottlecaps",
+   "symbol": "CAP",
+   "slug": "bottlecaps",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 30,
+   "name": "Noirbits",
+   "symbol": "NRB",
+   "slug": "noirbits",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 33,
+   "name": "EZCoin",
+   "symbol": "EZC",
+   "slug": "ezcoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 34,
+   "name": "Bitgem",
+   "symbol": "BTG",
+   "slug": "bitgem",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 36,
+   "name": "AlphaCoin",
+   "symbol": "ALF",
+   "slug": "alphacoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 38,
+   "name": "Krugercoin",
+   "symbol": "KGC",
+   "slug": "krugercoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 39,
+   "name": "CraftCoin",
+   "symbol": "CRC",
+   "slug": "craftcoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 40,
+   "name": "StableCoin",
+   "symbol": "SBC",
+   "slug": "stablecoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 44,
+   "name": "NanoToken",
+   "symbol": "NAN",
+   "slug": "nanotoken",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  },
+  {
+   "id": 46,
+   "name": "XenCoin",
+   "symbol": "XNC",
+   "slug": "xencoin",
+   "rank": null,
+   "is_active": 0,
+   "status": "inactive",
+   "platform": null
+  }
+ ]
+}
