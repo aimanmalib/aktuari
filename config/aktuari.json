@@ -19,14 +19,17 @@
     "keyless_base_url": "https://pro-api.coinmarketcap.com/public-api",
     "key_env": "CMC_API_KEY",
     "key_header": "X-CMC_PRO_API_KEY",
+    "user_agent": "aktuari/0.1 (+https://aktuari.sasateguh.com)",
     "keyless_min_interval_seconds": 30,
+    "keyless_max_calls_per_run": 5,
     "keyed_min_interval_seconds": 2,
     "timeout_seconds": 30,
     "retry": {
       "max_attempts": 5,
       "backoff_seconds": 2,
       "backoff_factor": 2,
-      "statuses": [429, 500, 502, 503, 504]
+      "statuses": [429, 500, 502, 503, 504],
+      "stop_error_codes": [1009, 1010, 1022]
     },
     "map": {
       "page_size": 5000,
@@ -41,6 +44,36 @@
       "last_year": 2026,
       "month_days": ["01-01", "07-01"]
     }
+  },
+  "fixtures": {
+    "keyless_dir": "tests/fixtures/keyless",
+    "keyless": [
+      {
+        "name": "map_active",
+        "path": "/v1/cryptocurrency/map",
+        "params": {"listing_status": "active", "limit": 20}
+      },
+      {
+        "name": "map_inactive",
+        "path": "/v1/cryptocurrency/map",
+        "params": {"listing_status": "inactive", "limit": 20}
+      },
+      {
+        "name": "map_untracked",
+        "path": "/v1/cryptocurrency/map",
+        "params": {"listing_status": "untracked", "limit": 20}
+      },
+      {
+        "name": "info_pepe",
+        "path": "/v2/cryptocurrency/info",
+        "params": {"symbol": "PEPE"}
+      },
+      {
+        "name": "listings_latest",
+        "path": "/v3/cryptocurrency/listings/latest",
+        "params": {"limit": 20}
+      }
+    ]
   },
   "definitions": {
     "birth_field": "first_historical_data",

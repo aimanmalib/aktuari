@@ -24,6 +24,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "api.keyless_base_url": str,
     "api.key_env": str,
     "api.key_header": str,
+    "api.user_agent": str,
+    "api.keyless_max_calls_per_run": int,
     "api.keyless_min_interval_seconds": (int, float),
     "api.keyed_min_interval_seconds": (int, float),
     "api.timeout_seconds": (int, float),
@@ -31,6 +33,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "api.retry.backoff_seconds": (int, float),
     "api.retry.backoff_factor": (int, float),
     "api.retry.statuses": list,
+    "api.retry.stop_error_codes": list,
     "api.map.page_size": int,
     "api.map.listing_statuses": list,
     "api.map.aux": str,
@@ -40,6 +43,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "api.listings_historical.first_year": int,
     "api.listings_historical.last_year": int,
     "api.listings_historical.month_days": list,
+    "fixtures.keyless_dir": str,
+    "fixtures.keyless": list,
     "definitions.birth_field": str,
     "definitions.birth_fallback_field": str,
     "definitions.death_status": str,
@@ -137,9 +142,17 @@ def validate(cfg: dict) -> list[str]:
         errors.append("definitions.confidence_level must be between 0 and 1")
     if get(cfg, "findings.min_count") > get(cfg, "findings.max_count"):
         errors.append("findings.min_count is greater than findings.max_count")
-    for dotted in ("api.map.page_size", "api.info.batch_size", "definitions.min_n_per_curve", "proof.cache_seconds"):
+    for dotted in (
+        "api.map.page_size",
+        "api.info.batch_size",
+        "api.keyless_max_calls_per_run",
+        "definitions.min_n_per_curve",
+        "proof.cache_seconds",
+    ):
         if get(cfg, dotted) <= 0:
             errors.append(f"{dotted} must be positive")
+    if len(get(cfg, "fixtures.keyless")) > get(cfg, "api.keyless_max_calls_per_run"):
+        errors.append("fixtures.keyless lists more calls than api.keyless_max_calls_per_run allows")
     return errors
 
 
