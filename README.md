@@ -95,7 +95,7 @@ back-off on HTTP 429 and 5xx, and one receipt per HTTP response.
 ```python
 headers = {"Accept": "application/json", "User-Agent": self._user_agent}
 if self._key:
-    headers[self._header] = self._key          # X-CMC_PRO_API_KEY, read from the environment only
+    headers[self._header] = self._key  # X-CMC_PRO_API_KEY, read from the environment only
 request = urllib.request.Request(url, headers=headers, method="GET")
 self._pace()
 ```
