@@ -5,9 +5,10 @@ One bar per snapshot: the share now active, now inactive, and the rest (untracke
 
 from __future__ import annotations
 
+# "right" must hold half of the widest tick label ("100%", centred on the last grid line) at the shape's font.
 SHAPES = {
-    "wide": {"width": 720, "left": 92, "right": 16, "row": 22, "bar": 14, "top": 8, "bottom": 30, "font": 13},
-    "narrow": {"width": 300, "left": 80, "right": 8, "row": 20, "bar": 13, "top": 8, "bottom": 28, "font": 12},
+    "wide": {"width": 720, "left": 92, "right": 24, "row": 22, "bar": 14, "top": 8, "bottom": 30, "font": 13},
+    "narrow": {"width": 300, "left": 80, "right": 22, "row": 20, "bar": 13, "top": 8, "bottom": 28, "font": 12},
 }
 TICKS = (0, 25, 50, 75, 100)
 SEGMENTS = (("active", ("active",)), ("inactive", ("inactive",)), ("other", ("untracked", "unknown")))

@@ -39,8 +39,14 @@
   font-weight: 400;
 }
 .groups td,
-.fate td {
+.fate td,
+.fate th[scope="row"] {
   white-space: nowrap;
+}
+/* Table notes sit below the scrolling box so they wrap to the column, never scroll out of view. */
+.scroll + .caption {
+  margin: 0;
+  max-width: var(--wide);
 }
 .groups small {
   color: var(--ink-3);
@@ -56,7 +62,8 @@
   font-size: 0.92rem;
   color: var(--ink-2);
 }
-.scroll + .test {
+.scroll + .test,
+.caption + .test {
   margin-top: 0.6rem;
 }
 @media (max-width: 560px) {

@@ -68,6 +68,20 @@ five English pages).
 | Console errors | 0 of 65 |
 | Chart reading line answers pointer (desktop) and tap (WebKit phone) | 13 of 13 pages with a readable curve |
 
+Clipped text was not checked in W2: on WebKit phones the fate chart cut its `100%` tick, the fate and cohort table
+notes were cut by their scrolling box and the fate table broke snapshot dates over two lines. See W2b.
+
+## Site layout checks (W2b, 2026-11-22, fixture build)
+
+Same command, runs and 65 page loads as W2. New check: no clipped text (SVG labels inside their `<svg>`, table notes
+and captions inside the nearest box that hides or scrolls overflow, fate snapshot dates on one line).
+
+| Check | Before the fix (W2 code) | After |
+|---|---|---|
+| Pages with clipped text | 7 of 65 (`/nasib/`, `/kohort/` on WebKit iPhone 13 and 320 px, both languages) | 0 of 65 |
+| Horizontal overflow (`scrollWidth > clientWidth`) | 0 of 65 | 0 of 65 |
+| Console errors | 0 of 65 | 0 of 65 |
+
 Fixture build size: 144 HTML pages, 4.4 MB in total; the home page went from 393 KB to 96 KB once chart points were
 thinned to one per plot column (ADR 0007).
 

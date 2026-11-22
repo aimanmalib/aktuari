@@ -29,6 +29,7 @@ table,
 }
 .plate figcaption,
 caption,
+.caption,
 .ledger th[scope="col"],
 .life th[scope="col"],
 .defs dt {
@@ -144,7 +145,8 @@ table {
   border-collapse: collapse;
   width: 100%;
 }
-caption {
+caption,
+.caption {
   caption-side: bottom;
   text-align: left;
   padding-top: 0.5rem;

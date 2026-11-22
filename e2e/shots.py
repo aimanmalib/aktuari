@@ -3,7 +3,8 @@
     python e2e/shots.py <site folder> <screenshot folder>
 
 Serves the folder on a free local port, then for each page: no horizontal overflow (scrollWidth <= clientWidth), no
-console errors, and the chart readout answers the pointer wherever there is a readable curve. Exit 1 on any failure.
+console errors, no clipped text (chart labels inside their SVG, captions and notes inside their clipping box, snapshot
+dates on one line), and the chart readout answers the pointer wherever there is a readable curve. Exit 1 on any failure.
 """
 
 from __future__ import annotations
@@ -18,6 +19,36 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 FIXED = ["/", "/kohort/", "/nasib/", "/dapatan/", "/kaedah/", "/resit/", "/maklum-balas/"]
+# Text that a clipping ancestor would cut: SVG labels against their <svg>, captions against the nearest box that
+# hides or scrolls overflow. Row-header dates in the fate table must stay on one line. Hidden elements are skipped.
+CLIPPED_JS = """() => {
+  const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
+  const inside = (r, b) =>
+    r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5;
+  const name = el => {
+    const owner = el.closest("[id]");
+    return (owner ? "#" + owner.id + " " : "") + el.tagName.toLowerCase() + ": " + el.textContent.trim().slice(0, 40);
+  };
+  const out = [];
+  for (const text of document.querySelectorAll("svg text")) {
+    const r = seen(text), svg = text.ownerSVGElement && seen(text.ownerSVGElement);
+    if (r && svg && !inside(r, svg)) out.push("svg " + name(text));
+  }
+  for (const el of document.querySelectorAll("caption, figcaption, .caption")) {
+    const r = seen(el);
+    if (!r) continue;
+    for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX === "visible") continue;
+      if (!inside(r, box.getBoundingClientRect())) out.push("clip " + name(el));
+      break;
+    }
+  }
+  for (const th of document.querySelectorAll("table.fate th[scope=row]")) {
+    const range = document.createRange(); range.selectNodeContents(th);
+    if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push("wrap " + name(th));
+  }
+  return out;
+}"""
 DARK = ["/", "/kohort/", "/nasib/", "/kaedah/", "/resit/"]
 
 
@@ -53,6 +84,7 @@ def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
     page.wait_for_timeout(1300)  # let the one reveal animation finish
     width = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
     result = {"url": url, "scrollWidth": width[0], "clientWidth": width[1], "overflow": width[0] > width[1]}
+    result["clipped"] = page.evaluate(CLIPPED_JS)
     if page.locator(".plate .curve-data").count():
         svg = page.locator("svg.km:visible .km-hit").first
         svg.scroll_into_view_if_needed()
@@ -100,7 +132,9 @@ def run(site: Path, shots: Path) -> int:
                 results.append(result)
             browser.close()
     server.shutdown()
-    failed = [r for r in results if r["overflow"] or r["console_errors"] or r.get("readout_changed") is False]
+    failed = [
+        r for r in results if r["overflow"] or r["clipped"] or r["console_errors"] or r.get("readout_changed") is False
+    ]
     for r in results:
         print(json.dumps(r, ensure_ascii=False))
     print(f"shots: {len(results)} pages checked, {len(failed)} failed, screenshots in {shots}")

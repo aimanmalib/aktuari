@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from aktuari import cohorts, config, fate, findings, groups, model
-from aktuari.site import build, downloads, pages
+from aktuari.site import bars, build, downloads, pages
 from aktuari.site.fmt import markdown
 from tests.test_site import small
 
@@ -196,6 +196,22 @@ class DownloadsAndPagesTest(unittest.TestCase):
             self.assertFalse((Path(tmp) / "s" / "data" / "fate.csv").exists())
             self.assertFalse((Path(tmp) / "s" / "dapatan" / self.model["findings"][0]["id"]).exists())
         self.assertNotIn("<svg", fate_page.split('<main id="main"')[1])
+
+    def test_table_notes_sit_outside_the_scrolling_box(self):
+        # A caption inside an overflow box is cut off on a phone once the table is wider than the screen.
+        for page in ("nasib", "kohort", "ms/nasib", "ms/kohort"):
+            text = self.read(page)
+            boxes = re.findall(r'<div class="scroll".*?</div>', text, re.S)
+            self.assertTrue(boxes, page)
+            for box in boxes:
+                self.assertNotIn("<caption", box, page)
+            self.assertIn('<p class="caption"', text, page)
+
+    def test_bar_chart_margins_hold_the_tick_labels(self):
+        # The last tick label ("100%") is centred on the right edge of the plot; half of it must fit in the margin.
+        for kind, shape in bars.SHAPES.items():
+            half = len(f"{bars.TICKS[-1]}%") * 0.7 * shape["font"] / 2
+            self.assertGreaterEqual(shape["right"], half, kind)
 
     def test_feedback_page_reads_the_feedback_file(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,3 +11,5 @@ One line per day.
   to its source; `make check` builds the site. Groups by birth quarter, primary tag and chain with a minimum size, the
   findings rule, the top-100 fate table and CSV of derived statistics (ADR 0007): `/kohort/`, `/kohort/<key>/`,
   `/nasib/`, `/dapatan/`, `/dapatan/<id>/`, `/maklum-balas/`.
+  Layout fix after review: the fate bar chart keeps its `100%` tick inside the plot, table notes on `/nasib/` and
+  `/kohort/` sit below the scrolling box, snapshot dates stay on one line; `e2e/shots.py` now fails on clipped text.

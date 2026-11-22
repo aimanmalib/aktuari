@@ -47,12 +47,13 @@ def cohorts(ctx: Context) -> str:
 <section aria-labelledby="c-{dimension}">
   <h2 id="c-{dimension}">{t(f"cohorts.dim_{dimension}")}</h2>
   <p>{t(f"cohorts.dim_{dimension}_text")}</p>
-  <div class="scroll" tabindex="0" role="region" aria-labelledby="c-{dimension}"><table class="groups">
-  <caption>{t("cohorts.table_caption", link=_source(ctx))}</caption>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="c-{dimension}">
+  <table class="groups" aria-describedby="c-{dimension}-note">
   <thead><tr><th scope="col">{t("cohorts.col_group")}</th><th scope="col">{t("cohorts.col_n")}</th>
   <th scope="col" class="opt">{t("cohorts.col_inactive")}</th><th scope="col">{t("cohorts.col_at", months=at)}</th>
   <th scope="col">{t("cohorts.col_median")}</th></tr></thead>
   <tbody>{rows}</tbody></table></div>
+  <p class="caption" id="c-{dimension}-note">{t("cohorts.table_caption", link=_source(ctx))}</p>
   {_test_line(ctx, "cohorts.test", summary["test"], k=drawn)}
 </section>""")
     return f"""

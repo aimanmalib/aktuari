@@ -45,12 +45,12 @@ def fate(ctx: Context) -> str:
   <ul class="legend">{legend}</ul>
   <div class="plate-art">{svgs}</div>
 </figure>
-<div class="scroll" tabindex="0" role="region" aria-labelledby="n-table"><table class="fate">
-  <caption id="n-table">{t("fate.table_caption", top=top, link=link, latest=latest["date"])}</caption>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="n-table"><table class="fate" aria-labelledby="n-table">
   <thead><tr><th scope="col">{t("fate.col_date")}</th><th scope="col">{t("fate.col_n")}</th>
   <th scope="col">{t("fate.col_active")}</th><th scope="col">{t("fate.col_inactive")}</th>
   <th scope="col">{t("fate.col_other")}</th><th scope="col">{t("fate.col_still_top", top=top)}</th></tr></thead>
   <tbody>{body}</tbody></table></div>
+<p class="caption" id="n-table">{t("fate.table_caption", top=top, link=link, latest=latest["date"])}</p>
 <p class="downloads">{t("fate.download", link=f'<a href="/{DOWNLOADS}fate.csv" download>fate.csv</a>')}</p>
 """
 
