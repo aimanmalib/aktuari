@@ -1,0 +1,101 @@
+{
+  "site": {
+    "name": "Aktuari",
+    "tagline": {
+      "en": "Mortality tables for every coin CoinMarketCap has ever tracked.",
+      "ms": "Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap."
+    },
+    "url": "https://aktuari.sasateguh.com",
+    "default_locale": "en",
+    "locales": ["en", "ms"],
+    "attribution_url": "https://coinmarketcap.com/api/"
+  },
+  "event": {
+    "name": "Build with CMC: API Hackathon Round 2",
+    "track": "Data and Visualisation"
+  },
+  "api": {
+    "base_url": "https://pro-api.coinmarketcap.com",
+    "keyless_base_url": "https://pro-api.coinmarketcap.com/public-api",
+    "key_env": "CMC_API_KEY",
+    "key_header": "X-CMC_PRO_API_KEY",
+    "keyless_min_interval_seconds": 30,
+    "keyed_min_interval_seconds": 2,
+    "timeout_seconds": 30,
+    "retry": {
+      "max_attempts": 5,
+      "backoff_seconds": 2,
+      "backoff_factor": 2,
+      "statuses": [429, 500, 502, 503, 504]
+    },
+    "map": {
+      "page_size": 5000,
+      "listing_statuses": ["active", "inactive", "untracked"],
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status"
+    },
+    "info": {"batch_size": 100},
+    "listings_latest": {"limit": 200},
+    "listings_historical": {
+      "limit": 100,
+      "first_year": 2014,
+      "last_year": 2026,
+      "month_days": ["01-01", "07-01"]
+    }
+  },
+  "definitions": {
+    "birth_field": "first_historical_data",
+    "birth_fallback_field": "date_added",
+    "death_status": "inactive",
+    "death_time_field": "last_historical_data",
+    "excluded_statuses": ["untracked"],
+    "cohort": "birth_quarter",
+    "min_n_per_curve": 100,
+    "horizons_months": [12, 24, 36],
+    "confidence_level": 0.95
+  },
+  "groups": {
+    "tags": {
+      "top_n": 12,
+      "born_on_or_after": "2017-01-01",
+      "exclude_patterns": ["-portfolio", "-capital", "-ventures", "-launchpad", "-launchpool", "binance-"],
+      "no_tag_key": "no-tag",
+      "frozen": false,
+      "list": []
+    },
+    "chains": {
+      "top_n": 8,
+      "native_key": "native",
+      "other_key": "other",
+      "frozen": false,
+      "list": []
+    }
+  },
+  "findings": {
+    "min_n_per_group": 500,
+    "min_diff_points_12m": 10,
+    "require_non_overlapping_ci": true,
+    "min_count": 3,
+    "max_count": 5,
+    "order": []
+  },
+  "refresh": {
+    "daily_time_local": "03:00",
+    "timezone": "Asia/Kuala_Lumpur",
+    "basic_from": "2026-12-09T23:59:00Z",
+    "basic_daily_credit_budget": 300,
+    "uptime_monitor_until": "2026-12-25T23:59:00Z"
+  },
+  "proof": {
+    "endpoint": "/v2/cryptocurrency/info",
+    "cache_seconds": 900,
+    "global_per_minute": 6,
+    "per_ip_per_minute": 2,
+    "shutdown_below_monthly_credits": 2000,
+    "excerpt_fields": ["name", "symbol", "date_added", "tags", "platform"]
+  },
+  "paths": {
+    "database": "data/aktuari.sqlite",
+    "raw_dir": "data/mentah",
+    "site_dir": "_site"
+  }
+}

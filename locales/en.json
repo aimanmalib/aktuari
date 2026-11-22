@@ -1,0 +1,18 @@
+{
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "fate": "Top 100 fate",
+    "method": "Method",
+    "receipts": "Receipts",
+    "feedback": "API feedback"
+  },
+  "lang": {
+    "label": "Language",
+    "switch": "Bahasa Melayu"
+  },
+  "footer": {
+    "attribution": "Data: CoinMarketCap API",
+    "not_advice": "Not financial advice. Inactive on CoinMarketCap does not mean a project has ended."
+  }
+}

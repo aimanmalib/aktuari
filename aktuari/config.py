@@ -1,0 +1,174 @@
+"""Read and check config/aktuari.json. Every value that may change lives in that file; code only reads it."""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_PATH = ROOT / "config" / "aktuari.json"
+ENV_PATH = "AKTUARI_CONFIG"
+
+# Dotted path -> required type. A missing key or a wrong type is a config error.
+SCHEMA: dict[str, type | tuple[type, ...]] = {
+    "site.name": str,
+    "site.tagline": dict,
+    "site.url": str,
+    "site.default_locale": str,
+    "site.locales": list,
+    "site.attribution_url": str,
+    "event.name": str,
+    "api.base_url": str,
+    "api.keyless_base_url": str,
+    "api.key_env": str,
+    "api.key_header": str,
+    "api.keyless_min_interval_seconds": (int, float),
+    "api.keyed_min_interval_seconds": (int, float),
+    "api.timeout_seconds": (int, float),
+    "api.retry.max_attempts": int,
+    "api.retry.backoff_seconds": (int, float),
+    "api.retry.backoff_factor": (int, float),
+    "api.retry.statuses": list,
+    "api.map.page_size": int,
+    "api.map.listing_statuses": list,
+    "api.map.aux": str,
+    "api.info.batch_size": int,
+    "api.listings_latest.limit": int,
+    "api.listings_historical.limit": int,
+    "api.listings_historical.first_year": int,
+    "api.listings_historical.last_year": int,
+    "api.listings_historical.month_days": list,
+    "definitions.birth_field": str,
+    "definitions.birth_fallback_field": str,
+    "definitions.death_status": str,
+    "definitions.death_time_field": str,
+    "definitions.excluded_statuses": list,
+    "definitions.cohort": str,
+    "definitions.min_n_per_curve": int,
+    "definitions.horizons_months": list,
+    "definitions.confidence_level": float,
+    "groups.tags.top_n": int,
+    "groups.tags.born_on_or_after": str,
+    "groups.tags.exclude_patterns": list,
+    "groups.tags.no_tag_key": str,
+    "groups.tags.frozen": bool,
+    "groups.tags.list": list,
+    "groups.chains.top_n": int,
+    "groups.chains.native_key": str,
+    "groups.chains.other_key": str,
+    "groups.chains.frozen": bool,
+    "groups.chains.list": list,
+    "findings.min_n_per_group": int,
+    "findings.min_diff_points_12m": (int, float),
+    "findings.require_non_overlapping_ci": bool,
+    "findings.min_count": int,
+    "findings.max_count": int,
+    "findings.order": list,
+    "refresh.daily_time_local": str,
+    "refresh.timezone": str,
+    "refresh.basic_from": str,
+    "refresh.basic_daily_credit_budget": int,
+    "refresh.uptime_monitor_until": str,
+    "proof.endpoint": str,
+    "proof.cache_seconds": int,
+    "proof.global_per_minute": int,
+    "proof.per_ip_per_minute": int,
+    "proof.shutdown_below_monthly_credits": int,
+    "proof.excerpt_fields": list,
+    "paths.database": str,
+    "paths.raw_dir": str,
+    "paths.site_dir": str,
+}
+
+TIMESTAMP_KEYS = ("refresh.basic_from", "refresh.uptime_monitor_until")
+
+
+class ConfigError(ValueError):
+    """The config file is missing, unreadable or does not match SCHEMA."""
+
+
+def get(cfg: dict, dotted: str):
+    """Value at a dotted path such as 'api.map.page_size'. Raises KeyError when absent."""
+    node = cfg
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            raise KeyError(dotted)
+        node = node[part]
+    return node
+
+
+def parse_utc(text: str) -> datetime:
+    """ISO 8601 timestamp ending in Z -> aware UTC datetime."""
+    if not text.endswith("Z"):
+        raise ValueError(f"timestamp must end in Z (UTC): {text!r}")
+    return datetime.fromisoformat(text[:-1]).replace(tzinfo=UTC)
+
+
+def validate(cfg: dict) -> list[str]:
+    """Every problem found, as readable sentences. An empty list means the config is usable."""
+    errors: list[str] = []
+    for dotted, kind in SCHEMA.items():
+        try:
+            value = get(cfg, dotted)
+        except KeyError:
+            errors.append(f"missing key: {dotted}")
+            continue
+        # bool is a subclass of int; do not accept true/false where a number is expected.
+        if isinstance(value, bool) and kind is not bool:
+            errors.append(f"{dotted}: expected {_kind_name(kind)}, got bool")
+        elif not isinstance(value, kind):
+            errors.append(f"{dotted}: expected {_kind_name(kind)}, got {type(value).__name__}")
+    if errors:
+        return errors
+    for dotted in TIMESTAMP_KEYS:
+        try:
+            parse_utc(get(cfg, dotted))
+        except ValueError as exc:
+            errors.append(f"{dotted}: {exc}")
+    locales = get(cfg, "site.locales")
+    if get(cfg, "site.default_locale") not in locales:
+        errors.append("site.default_locale is not listed in site.locales")
+    missing = [loc for loc in locales if not str(get(cfg, "site.tagline").get(loc, "")).strip()]
+    if missing:
+        errors.append(f"site.tagline has no text for: {', '.join(missing)}")
+    if not 0 < get(cfg, "definitions.confidence_level") < 1:
+        errors.append("definitions.confidence_level must be between 0 and 1")
+    if get(cfg, "findings.min_count") > get(cfg, "findings.max_count"):
+        errors.append("findings.min_count is greater than findings.max_count")
+    for dotted in ("api.map.page_size", "api.info.batch_size", "definitions.min_n_per_curve", "proof.cache_seconds"):
+        if get(cfg, dotted) <= 0:
+            errors.append(f"{dotted} must be positive")
+    return errors
+
+
+def _kind_name(kind: type | tuple[type, ...]) -> str:
+    kinds = kind if isinstance(kind, tuple) else (kind,)
+    return " or ".join(k.__name__ for k in kinds)
+
+
+def config_path() -> Path:
+    return Path(os.environ.get(ENV_PATH) or DEFAULT_PATH)
+
+
+def load(path: Path | str | None = None) -> dict:
+    """Load and check the config. Raises ConfigError listing every problem."""
+    target = Path(path) if path else config_path()
+    try:
+        cfg = json.loads(target.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ConfigError(f"cannot read {target}: {exc.strerror}") from exc
+    except json.JSONDecodeError as exc:
+        raise ConfigError(f"{target} is not valid JSON: {exc}") from exc
+    if not isinstance(cfg, dict):
+        raise ConfigError(f"{target}: top level must be an object")
+    errors = validate(cfg)
+    if errors:
+        raise ConfigError(f"{target}: " + "; ".join(errors))
+    return cfg
+
+
+def refresh_mode(cfg: dict, now: datetime) -> str:
+    """'event' (full daily refresh) before refresh.basic_from, 'basic' (budgeted refresh) from then on."""
+    return "basic" if now >= parse_utc(get(cfg, "refresh.basic_from")) else "event"

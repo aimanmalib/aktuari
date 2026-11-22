@@ -1,0 +1,18 @@
+{
+  "nav": {
+    "home": "Utama",
+    "search": "Cari",
+    "fate": "Nasib 100 teratas",
+    "method": "Kaedah",
+    "receipts": "Resit",
+    "feedback": "Maklum balas API"
+  },
+  "lang": {
+    "label": "Bahasa",
+    "switch": "English"
+  },
+  "footer": {
+    "attribution": "Data: CoinMarketCap API",
+    "not_advice": "Bukan nasihat kewangan. Tidak aktif di CoinMarketCap tidak bermakna projek itu sudah tamat."
+  }
+}
