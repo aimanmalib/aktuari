@@ -6,3 +6,6 @@ One line per day.
   commands, secret scan with a sabotage test, offline gate for GitHub Actions and Depot CI (ADR 0001); CoinMarketCap
   client with pacing, retries and one receipt per call, SQLite + gzip raw store, keyless fixtures (ADR 0002); Kaplan–Meier
   with Greenwood log-log bands and log-rank on the standard library, checked against lifelines to 4e-15 (ADR 0003).
+- 2026-11-22 — Static site (ADR 0006): model of derived statistics, synthetic offline fixture, `/`, `/kaedah/`,
+  `/resit/` in English and Malay, build-time SVG Kaplan–Meier chart with a 95% band and life table, every number linked
+  to its source; `make check` builds the site.

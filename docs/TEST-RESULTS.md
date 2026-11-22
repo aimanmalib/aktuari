@@ -21,7 +21,8 @@ Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe
 
 ## Unit tests (offline gate)
 
-Command: `make check` on the host, 2026-11-22: 53 tests, OK, 15 s wall time (limit 60 s, H3).
+Command: `make check` on the host, 2026-11-22 (after W1): 89 tests, OK, and the site built from the fixture model;
+20 s wall time (limit 60 s, H3).
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
@@ -41,3 +42,16 @@ pandas 2.3.3. Four data sets: 300, 500, 25 and 27 subjects; 298 timeline points 
 Sabotage: replacing the log-log band with the plain linear Greenwood band turns the H2 test red (first difference
 0.0136 on the lower band); restoring it turns it green.
 
+
+## Site layout checks (W1, 2026-11-22, fixture build)
+
+Command: `python e2e/shots.py _site <folder>` after `make site` (Playwright; Chromium 1440×900 light and dark, WebKit
+iPhone 13, WebKit 320 px). 21 page loads: `/`, `/kaedah/`, `/resit/` in both languages (dark: English only).
+
+| Check | Result |
+|---|---|
+| Horizontal overflow (`scrollWidth > clientWidth`) | 0 of 21 |
+| Console errors | 0 of 21 |
+| Chart reading line answers pointer (desktop) and tap (WebKit phone) | 7 of 7 home pages |
+
+The numbers on these pages are synthetic (ADR 0006); the layout is what is measured here.
