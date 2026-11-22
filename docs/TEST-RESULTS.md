@@ -50,10 +50,24 @@ the fake API with a placeholder key, then `GET /api/bukti/1` twice and `GET /`.
 | Forged `CF-Connecting-IP` from a non-Cloudflare hop | ignored (sabotage: trusting it turns 5 tests red) |
 | Limits in tests | 3rd call from one visitor in a minute: 429 or last answer; 7th call overall: 429 |
 
+## Offline demo (J0, 2026-11-22, Docker on the build host)
+
+Command: `bash demo/run.sh --check` in a clean copy from `git archive HEAD` (commit `96968c6`), no `CMC_API_KEY`.
+
+| Check | Result |
+|---|---|
+| `/` and `/ms/` | HTTP 200, 200 (site built in the container from the sample fixture: 10,146 pages) |
+| `/api/bukti/24478` | HTTP 200, `"source": "cached"`, `"reason": "recorded"` |
+| `/api/bukti/1` (not recorded) | HTTP 503, `"reason": "no_key"`; `--check` exits 1 |
+| Start to check passed | 12.3 s wall time (image already pulled) |
+| Containers left after `--check`, a failed check, Ctrl-C | 0, 0, 0; dangling volumes 8 before and 8 after |
+| Edited recording | refused (`tests.test_recorded`: changing one name in the fixture stops loading) |
+
 ## Unit tests (offline gate)
 
-Command: `make check` on the host, 2026-11-22 (after W4): 145 tests, OK, and the site built from the fixture model
-and catalogue (10,146 pages); 24.3 s wall time for the whole check (limit 60 s, H3).
+Command: `make check` on the host, 2026-11-22 (after J0): 155 tests, OK, and the site built from the fixture model
+and catalogue (10,146 pages); 45.1 s wall time for the whole check on a shared, busy host (limit 60 s, H3; 24.3 s after
+W4 on a quieter host).
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
