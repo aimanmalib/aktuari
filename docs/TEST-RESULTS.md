@@ -63,6 +63,24 @@ Command: `bash demo/run.sh --check` in a clean copy from `git archive HEAD` (com
 | Containers left after `--check`, a failed check, Ctrl-C | 0, 0, 0; dangling volumes 8 before and 8 after |
 | Edited recording | refused (`tests.test_recorded`: changing one name in the fixture stops loading) |
 
+## Deploy (D1, 2026-11-22, https://aktuari.sasateguh.com, sample build — no API key on the host yet)
+
+Command: `bash deploy/deploy.sh` (image `9bc3b32`, then `f936e8c`); checks with `curl` from the build host.
+
+| Check | Result |
+|---|---|
+| H4 pages `/`, `/ms/`, `/cari/`, `/nasib/`, `/kaedah/`, `/resit/`, `/maklum-balas/` | HTTP 200 on all 7, first public check after each deploy |
+| HTML `Cache-Control` | `no-cache, no-transform` |
+| `Content-Encoding` with `Accept-Encoding: gzip` | `gzip` on `/` and on `/static/base.css` |
+| `http://` | 301 to `https://` |
+| Time to first byte on `/`, 20 requests | p50 131 ms, p95 277 ms, max 288 ms (target p95 < 500 ms) |
+| `/api/bukti/24478` | HTTP 200, recorded keyless answer labelled cached (no key on the host) |
+| `deploy.sh --rollback` | previous image `9bc3b32` running again, 7/7 pages 200 |
+| Refresh under cron's environment (`env -i HOME PATH=/usr/bin:/bin`) | no key: "skipped", exit 0, no container run |
+| Refresh chain in the image with a placeholder key | `aktuari ambil: not built yet`, exit 2 (skipped quietly until K1) |
+| Uptime check under cron's environment | exit 0, state `0 0`, nothing on stderr |
+| Cron entries | refresh `0 19 * * *` UTC (03:00 Asia/Kuala_Lumpur), uptime every 5 minutes |
+
 ## Unit tests (offline gate)
 
 Command: `make check` on the host, 2026-11-22 (after J0): 155 tests, OK, and the site built from the fixture model
