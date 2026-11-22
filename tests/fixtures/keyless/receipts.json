@@ -1,0 +1,165 @@
+[
+  {
+    "name": "map_active",
+    "file": "map_active.json.gz",
+    "endpoint": "/v1/cryptocurrency/map",
+    "params": {
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+      "limit": "20",
+      "listing_status": "active"
+    },
+    "fetched_at": "2026-11-22T15:58:27.457487Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": null,
+    "sha256": "a7a0dcf963600521645f22978747a38873acf92d23b13946645fd1cc8072a5aa",
+    "bytes": 4692,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "map_inactive",
+    "file": null,
+    "endpoint": "/v1/cryptocurrency/map",
+    "params": {
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+      "limit": "20",
+      "listing_status": "inactive"
+    },
+    "fetched_at": "2026-11-22T15:58:57.457592Z",
+    "http_status": 429,
+    "credit_count": 0,
+    "error_code": 1022,
+    "error_message": "You've reached the limit for anonymous access. Sign in to activate a free API plan or upgrade for higher limits.",
+    "sha256": "32a355aed8ea9bdac5c5fe4f6eebe35aa8a338b385f6eb58080f0f738c77662b",
+    "bytes": 243,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "map_untracked",
+    "file": "map_untracked.json.gz",
+    "endpoint": "/v1/cryptocurrency/map",
+    "params": {
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+      "limit": "20",
+      "listing_status": "untracked"
+    },
+    "fetched_at": "2026-11-22T15:59:27.458662Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": null,
+    "sha256": "1d533d3098b087359c2a96bd67b2d9c9046e6035a5f2c13fd2065e37322ad0ca",
+    "bytes": 2644,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "info_pepe",
+    "file": null,
+    "endpoint": "/v2/cryptocurrency/info",
+    "params": {
+      "symbol": "PEPE"
+    },
+    "fetched_at": "2026-11-22T15:59:57.458765Z",
+    "http_status": 429,
+    "credit_count": 0,
+    "error_code": 1022,
+    "error_message": "You've reached the limit for anonymous access. Sign in to activate a free API plan or upgrade for higher limits.",
+    "sha256": "93799235a5a3d5908c794a54efbdd120f54233a6338bfda1bbf1b68e6605a8b3",
+    "bytes": 243,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "listings_latest",
+    "file": null,
+    "endpoint": "/v3/cryptocurrency/listings/latest",
+    "params": {
+      "limit": "20"
+    },
+    "fetched_at": "2026-11-22T16:00:27.458861Z",
+    "http_status": 429,
+    "credit_count": 0,
+    "error_code": 1022,
+    "error_message": "You've reached the limit for anonymous access. Sign in to activate a free API plan or upgrade for higher limits.",
+    "sha256": "a516cbab1068fa173c7f61c69f883edbe1cb49372c63cee5a57c73f2db0d6f26",
+    "bytes": 231,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "map_inactive",
+    "file": null,
+    "endpoint": "/v1/cryptocurrency/map",
+    "params": {
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+      "limit": "20",
+      "listing_status": "inactive"
+    },
+    "fetched_at": "2026-11-22T16:01:38.376667Z",
+    "http_status": 429,
+    "credit_count": 0,
+    "error_code": 1022,
+    "error_message": "You've reached the limit for anonymous access. Sign in to activate a free API plan or upgrade for higher limits.",
+    "sha256": "6b1268629413d779a640ad4c3f05fc447f459786b18b4a2e63bbf05a496d98e7",
+    "bytes": 243,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "info_pepe",
+    "file": "info_pepe.json.gz",
+    "endpoint": "/v2/cryptocurrency/info",
+    "params": {
+      "symbol": "PEPE"
+    },
+    "fetched_at": "2026-11-22T16:03:08.376769Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": null,
+    "sha256": "b8125d8eb248bcd52e3acaa3dc32960365a62c173b77c42bf046f74c890b8fea",
+    "bytes": 53210,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "listings_latest",
+    "file": "listings_latest.json.gz",
+    "endpoint": "/v3/cryptocurrency/listings/latest",
+    "params": {
+      "limit": "20"
+    },
+    "fetched_at": "2026-11-22T16:04:38.376889Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": "",
+    "sha256": "38e8e3d3c8679629f68ad2cf155bb3fc77b38c6e172778c8930f9290f6fba426",
+    "bytes": 32637,
+    "mode": "keyless",
+    "attempt": 1
+  },
+  {
+    "name": "map_inactive",
+    "file": "map_inactive.json.gz",
+    "endpoint": "/v1/cryptocurrency/map",
+    "params": {
+      "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+      "limit": "20",
+      "listing_status": "inactive"
+    },
+    "fetched_at": "2026-11-22T16:05:29.653192Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": null,
+    "sha256": "f5a3dc3c979fc6be418b8236d7de2d93cb79847896e0b0f35ea17a13ea77fc3a",
+    "bytes": 2615,
+    "mode": "keyless",
+    "attempt": 1
+  }
+]
