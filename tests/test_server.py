@@ -1,5 +1,6 @@
 """`aktuari layan`: static files with no-transform headers, the proof route, and which visitor address is trusted."""
 
+import http.client
 import json
 import tempfile
 import threading
@@ -34,6 +35,8 @@ class ServerTest(unittest.TestCase):
         (self.site / "index.html").write_text("<!doctype html><title>home</title>", encoding="utf-8")
         (self.site / "base.css").write_text("body{}", encoding="utf-8")
         (self.site / "empty").mkdir()
+        (self.site / "cari").mkdir()
+        (self.site / "cari" / "index.html").write_text("<!doctype html><title>search</title>", encoding="utf-8")
         self.proof = StubProof()
         self.start()
 
@@ -65,6 +68,20 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers["Cache-Control"], config.get(self.cfg, "server.asset_cache_control"))
         self.assertIn("no-transform", headers["Cache-Control"])
+
+    def test_page_without_trailing_slash_is_served_not_redirected(self):
+        port = self.server.server_address[1]
+        for method in ("GET", "HEAD"):
+            for path in ("/cari", "/cari?q=x", "/cari/"):
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                self.addCleanup(conn.close)
+                conn.request(method, path)
+                reply = conn.getresponse()
+                body = reply.read()
+                self.assertEqual(reply.status, 200, f"{method} {path}")
+                self.assertIn("no-transform", reply.getheader("Cache-Control"))
+                if method == "GET":
+                    self.assertIn(b"search", body)
 
     def test_no_directory_listing_and_no_escape(self):
         self.assertEqual(self.get("/empty/")[0], 404)

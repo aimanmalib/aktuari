@@ -55,13 +55,27 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith(API_PREFIX) or path.rstrip("/") == API_PREFIX.rstrip("/"):
             self._proof(path[len(API_PREFIX) :])
             return
+        self._serve_folder_in_place()
         super().do_GET()
 
     def do_HEAD(self):  # noqa: N802 (http.server API)
         if urllib.parse.urlsplit(self.path).path.startswith(API_PREFIX):
             self.send_error(405)
             return
+        self._serve_folder_in_place()
         super().do_HEAD()
+
+    def _serve_folder_in_place(self) -> None:
+        """Answer `/cari` with `/cari/index.html` directly instead of the stock 301 to `/cari/` (PRD H4).
+
+        Every link in the built pages is root-relative, so serving a page without its trailing slash is safe.
+        """
+        parts = urllib.parse.urlsplit(self.path)
+        if parts.path.endswith("/"):
+            return
+        folder = Path(self.translate_path(parts.path))
+        if folder.is_dir() and (folder / "index.html").is_file():
+            self.path = urllib.parse.urlunsplit(parts._replace(path=parts.path + "/"))
 
     def list_directory(self, path):
         self.send_error(404)
