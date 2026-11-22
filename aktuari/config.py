@@ -19,6 +19,10 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.default_locale": str,
     "site.locales": list,
     "site.attribution_url": str,
+    "site.life_table_months": list,
+    "site.chart_tick_months.wide": int,
+    "site.chart_tick_months.narrow": int,
+    "site.days_per_month": (int, float),
     "event.name": str,
     "api.base_url": str,
     "api.keyless_base_url": str,
@@ -87,6 +91,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.database": str,
     "paths.raw_dir": str,
     "paths.site_dir": str,
+    "paths.model": str,
+    "paths.fixture_model": str,
 }
 
 TIMESTAMP_KEYS = ("refresh.basic_from", "refresh.uptime_monitor_until")
@@ -150,6 +156,9 @@ def validate(cfg: dict) -> list[str]:
         "api.keyless_max_calls_per_run",
         "definitions.min_n_per_curve",
         "proof.cache_seconds",
+        "site.days_per_month",
+        "site.chart_tick_months.wide",
+        "site.chart_tick_months.narrow",
     ):
         if get(cfg, dotted) <= 0:
             errors.append(f"{dotted} must be positive")

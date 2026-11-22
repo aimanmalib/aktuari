@@ -8,7 +8,10 @@
     "url": "https://aktuari.sasateguh.com",
     "default_locale": "en",
     "locales": ["en", "ms"],
-    "attribution_url": "https://coinmarketcap.com/api/"
+    "attribution_url": "https://coinmarketcap.com/api/",
+    "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
+    "chart_tick_months": {"wide": 12, "narrow": 24},
+    "days_per_month": 30.4375
   },
   "event": {
     "name": "Build with CMC: API Hackathon Round 2",
@@ -131,6 +134,8 @@
   "paths": {
     "database": "data/aktuari.sqlite",
     "raw_dir": "data/mentah",
-    "site_dir": "_site"
+    "site_dir": "_site",
+    "model": "data/model.json",
+    "fixture_model": "tests/fixtures/site/model.json"
   }
 }
