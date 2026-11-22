@@ -81,12 +81,23 @@ def cmd_layan(args: argparse.Namespace) -> int:
     database = _resolve(config.get(cfg, "paths.proof_database"))
     raw_dir = _resolve(config.get(cfg, "paths.proof_raw_dir"))
     key = os.environ.get(config.get(cfg, "api.key_env"), "").strip() or None
-    proof = Proof(cfg, key, store_factory=lambda: Store(database, raw_dir))
+    recordings = None
+    if args.recorded:
+        from aktuari import recorded
+
+        try:
+            recordings = recorded.load(cfg)
+        except recorded.RecordedError as exc:
+            print(f"layan: FAIL: {exc}", file=sys.stderr)
+            return 1
+    proof = Proof(cfg, key, store_factory=lambda: Store(database, raw_dir), recordings=recordings)
     host = args.host or config.get(cfg, "server.host")
     port = config.get(cfg, "server.port") if args.port is None else args.port
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     server = make_server(cfg, site, proof, host, port)
     mode = "with a key" if key else "without a key (live proof off)"
+    if recordings and not key:
+        mode += f", {len(recordings)} recorded answers"
     print(f"layan: serving {site} on http://{host}:{server.server_address[1]} {mode}", flush=True)
     try:
         server.serve_forever()
@@ -129,6 +140,11 @@ def build_parser() -> argparse.ArgumentParser:
     layan.add_argument("--site", default=None, help="site folder to serve (default: config paths.site_dir)")
     layan.add_argument("--host", default=None, help="address to bind (default: config server.host)")
     layan.add_argument("--port", type=int, default=None, help="port (default: config server.port; 0 = any free port)")
+    layan.add_argument(
+        "--recorded",
+        action="store_true",
+        help="offline demo: with no key, answer /api/bukti for the ids in config proof.recorded, labelled cached",
+    )
     return parser
 
 

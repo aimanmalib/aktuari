@@ -7,6 +7,7 @@ uses. Answers are cached per id for `proof.cache_seconds`. A cache miss costs a 
 (from `proof.key_info_endpoint`, checked every `proof.key_info_seconds`) are below
 `proof.shutdown_below_monthly_credits`. When a limit or an error stops a call, the last answer for that id is returned
 labelled "cached" with the reason; with no earlier answer the reply is an error document with the same reason.
+With no key, ids in an offline recording (`aktuari layan --recorded`, see `aktuari.recorded`) answer from it instead.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from aktuari import cmc
+from aktuari import cmc, recorded
 from aktuari import config as cfgmod
 
 LIVE, CACHED = "live", "cached"
@@ -71,6 +72,7 @@ class Proof:
         store_factory: Callable[[], object] | None = None,
         clock: Callable[[], float] = time.monotonic,
         client_kwargs: dict | None = None,
+        recordings: dict[str, dict] | None = None,
     ):
         proof = cfgmod.get(cfg, "proof")
         self._cfg = copy.deepcopy(cfg)
@@ -93,6 +95,7 @@ class Proof:
         self._clock = clock
         self._client_kwargs = dict(client_kwargs or {})
         self._cache: dict[str, Entry] = {}
+        self._recordings = dict(recordings or {})  # offline demo only (aktuari.recorded)
         self._lock = threading.Lock()
         self._call_lock = threading.Lock()
         self._credits_left: int | None = None
@@ -156,6 +159,8 @@ class Proof:
     ) -> tuple[int, dict]:
         if entry is not None:
             return 200, self._cached(entry, now, reason)
+        if reason == NO_KEY and asset_id in self._recordings:
+            return 200, recorded.answer(self._recordings[asset_id])
         document = {"id": asset_id, "source": None, "reason": reason, "request": {"curl": self.curl(asset_id)}}
         if receipt is not None:
             document["receipt"] = _receipt_fields(receipt)

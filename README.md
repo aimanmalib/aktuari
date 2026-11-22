@@ -4,6 +4,18 @@ Mortality tables for every coin CoinMarketCap has ever tracked.
 
 Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, November–December 2026). Work in progress.
 
+## Try it offline
+
+Needs Docker only. No API key, no calls to CoinMarketCap: the site is built from bundled sample data.
+
+```sh
+demo/run.sh            # prints a local URL; Ctrl-C stops and removes the container
+demo/run.sh --check    # start, check /, /ms/ and /api/bukti/24478, stop
+```
+
+`/api/bukti/24478` returns a real keyless CoinMarketCap answer recorded on 2026-11-22 with its receipt, labelled
+`"source": "cached"`, `"reason": "recorded"`. With a key, `aktuari layan` calls the API live instead.
+
 ## Development
 
 Requires Python 3.12, [uv](https://docs.astral.sh/uv/) and, for the secret scan, [gitleaks](https://github.com/gitleaks/gitleaks).

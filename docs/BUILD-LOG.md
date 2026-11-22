@@ -18,3 +18,5 @@ One line per day.
   `aktuari layan` (ADR 0009): one standard-library server for the site and `/api/bukti/<id>`, with a per-id cache,
   per-visitor and global limits, a monthly credit floor, the last answer labelled "cached" when a call is refused,
   and the visitor address read from `CF-Connecting-IP` only through a Cloudflare hop.
+  Offline demo (ADR 0010): `demo/run.sh` serves the sample site from the stock Python image with Docker only, and
+  `aktuari layan --recorded` answers `/api/bukti/<id>` for the 33 ids in a recorded keyless response, labelled cached.
