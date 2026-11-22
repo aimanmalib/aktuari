@@ -22,3 +22,4 @@ One line per day.
   `aktuari layan --recorded` answers `/api/bukti/<id>` for the 33 ids in a recorded keyless response, labelled cached.
   Deploy (ADR 0011): one container behind Traefik with `compress`, `deploy/deploy.sh --rollback`, a daily refresh
   and an uptime check from host cron.
+  2026-11-22 (later): folder pages answer without the trailing slash (no 301); deploy checks cover both forms.

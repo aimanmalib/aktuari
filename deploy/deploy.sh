@@ -19,7 +19,7 @@ export AKTUARI_NETWORK AKTUARI_DATA_DIR AKTUARI_UID="${AKTUARI_UID:-$(id -u)}" A
 DC="docker compose -f compose.yaml"
 URL="https://$AKTUARI_DOMAIN"
 HOLDER=aktuari-undur
-CHECK_PATHS=(/ /ms/ /cari/ /nasib/ /kaedah/ /resit/ /maklum-balas/)
+CHECK_PATHS=(/ /ms/ /cari/ /nasib/ /kaedah/ /resit/ /maklum-balas/ /cari /nasib /kaedah /resit /maklum-balas)
 
 # Certificates use the HTTP-01 challenge: a name that does not resolve fails it.
 dns_ok() { getent ahosts "$AKTUARI_DOMAIN" >/dev/null; }
