@@ -1,0 +1,28 @@
+name: Bug report
+description: A wrong number, a broken page, or a command that does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (page URL or command)
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Live site, Offline demo (demo/run.sh), Command line (aktuari), Tests or CI]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or error text (remove any API key first)
+      render: text

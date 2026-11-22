@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- CoinMarketCap API client on the Python standard library: keyed or keyless, paced, retry with back-off on 429 and
+  5xx, one receipt per HTTP response (endpoint, parameters without the key, time, status, `credit_count`, SHA-256).
+- Kaplan–Meier with Greenwood log-log 95% bands, median with interval, and log-rank for two or more groups, checked
+  against a `lifelines` reference fixture.
+- Groups by quarter of birth, tag and chain; findings chosen by fixed rules; the fate of each year's top 100.
+- Static site in English and Malay: home, cohorts, fate table, findings, method, receipts, API feedback, search and one
+  page per asset, with SVG charts drawn on the server and CSV downloads of derived statistics.
+- `aktuari layan`: serves the site and `/api/bukti/<id>`, a rate-limited, cached live call to
+  `/v2/cryptocurrency/info`.
+- `demo/run.sh`: the whole site from sample data in Docker, no key needed.
+- Deploy to https://aktuari.sasateguh.com with rollback, a daily refresh and an uptime check.
+- README for judges, contributing guide, code of conduct, security policy, issue and pull request templates.
