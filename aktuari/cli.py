@@ -8,7 +8,7 @@ from pathlib import Path
 
 from aktuari import __version__, config, i18n
 
-EXIT_NOT_BUILT = 2
+EXIT_NO_KEY = 2  # deploy/refresh.sh treats 2 as "skipped"
 
 COMMANDS = {
     "ambil": "fetch CoinMarketCap data into the local store, with a receipt per call",
@@ -108,16 +108,78 @@ def cmd_layan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _store(cfg: dict):
+    from aktuari.store import Store
+
+    return Store(_resolve(config.get(cfg, "paths.database")), _resolve(config.get(cfg, "paths.raw_dir")))
+
+
+def cmd_ambil(args: argparse.Namespace) -> int:
+    import logging
+    import os
+
+    from aktuari import fetch, receipts, snapshot
+    from aktuari.cmc import Client, CMCError
+
+    try:
+        cfg = config.load(args.config)
+    except config.ConfigError as exc:
+        print(f"config: FAIL: {exc}", file=sys.stderr)
+        return 1
+    mode = args.mode or config.refresh_mode(cfg, receipts.utc_now())
+    key_env = config.get(cfg, "api.key_env")
+    key = os.environ.get(key_env, "").strip() or None
+    if not key and not args.dry_run:
+        print(f"ambil: no key in ${key_env}; nothing fetched", file=sys.stderr)
+        return EXIT_NO_KEY
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    with _store(cfg) as store:
+        previous = snapshot.read(store, cfg)
+        if args.dry_run:
+            summary = fetch.dry_run(cfg, mode, previous)
+        else:
+            try:
+                summary = fetch.Fetcher(Client(cfg, key, store=store), cfg, mode).run(previous)
+            except CMCError as exc:
+                print(f"ambil: FAIL: {exc}", file=sys.stderr)
+                return 1
+    for line in summary.lines():
+        print(f"ambil: {line}")
+    return 0
+
+
+def cmd_kira(args: argparse.Namespace) -> int:
+    from aktuari import compute
+
+    try:
+        cfg = config.load(args.config)
+    except config.ConfigError as exc:
+        print(f"config: FAIL: {exc}", file=sys.stderr)
+        return 1
+    try:
+        with _store(cfg) as store:
+            document, assets, snap = compute.compute(store, cfg)
+    except compute.ComputeError as exc:
+        print(f"kira: FAIL: {exc}", file=sys.stderr)
+        return 1
+    compute.write_json(_resolve(config.get(cfg, "paths.model")), document)
+    compute.write_json(_resolve(config.get(cfg, "paths.catalogue")), assets)
+    counts = document["counts"]
+    statuses = ", ".join(f"{name} {n}" for name, n in counts["by_status"].items())
+    print(
+        f"kira: OK snapshot {snap.snapshot_at}: {counts['assets']} assets ({statuses}); {counts['used']} on the curve"
+    )
+    print(
+        f"kira: {len(snap.receipts)} receipts, {len(document['findings'])} findings, {snap.duplicates} ids listed twice"
+    )
+    return 0
+
+
 def _resolve(text: str) -> Path:
     return Path(text) if Path(text).is_absolute() else config.ROOT / text
 
 
-def cmd_not_built(args: argparse.Namespace) -> int:
-    print(f"aktuari {args.command}: not built yet", file=sys.stderr)
-    return EXIT_NOT_BUILT
-
-
-HANDLERS = {"semak": cmd_semak, "bina": cmd_bina, "layan": cmd_layan}
+HANDLERS = {"ambil": cmd_ambil, "kira": cmd_kira, "semak": cmd_semak, "bina": cmd_bina, "layan": cmd_layan}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -136,6 +198,21 @@ def build_parser() -> argparse.ArgumentParser:
     bina.add_argument("--model", dest="fixture", default=None, help="build from this model JSON file")
     bina.add_argument("--catalogue", default=None, help="build asset pages from this catalogue JSON file")
     bina.add_argument("--out", default=None, help="output folder (default: config paths.site_dir)")
+    ambil = commands["ambil"]
+    ambil.add_argument(
+        "--mode",
+        "--mod",
+        choices=("event", "basic"),
+        default=None,
+        help="event = info for every id; basic = changed ids within the daily credit budget "
+        "(default: from config refresh.basic_from)",
+    )
+    ambil.add_argument(
+        "--dry-run",
+        "--kering",
+        action="store_true",
+        help="send nothing: plan the calls from the stored snapshot and estimate credits (config api.credits)",
+    )
     layan = commands["layan"]
     layan.add_argument("--site", default=None, help="site folder to serve (default: config paths.site_dir)")
     layan.add_argument("--host", default=None, help="address to bind (default: config server.host)")
@@ -150,4 +227,4 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return HANDLERS.get(args.command, cmd_not_built)(args)
+    return HANDLERS[args.command](args)

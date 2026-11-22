@@ -36,12 +36,20 @@
       "stop_error_codes": [1009, 1010, 1022]
     },
     "map": {
+      "path": "/v1/cryptocurrency/map",
       "page_size": 5000,
       "listing_statuses": ["active", "inactive", "untracked"],
       "aux": "platform,first_historical_data,last_historical_data,is_active,status"
     },
-    "info": {"batch_size": 100},
-    "listings_latest": {"limit": 200},
+    "info": {"path": "/v2/cryptocurrency/info", "batch_size": 100, "params": {"skip_invalid": "true"}},
+    "listings_latest": {"path": "/v3/cryptocurrency/listings/latest", "limit": 200},
+    "credits": {
+      "note": "Estimates for dry runs, from the per-endpoint credit rules in the CoinMarketCap API docs; real runs read credit_count from each response.",
+      "map_per_call": 1,
+      "info_ids_per_credit": 100,
+      "listings_per_credit": 200,
+      "key_info_per_call": 0
+    },
     "listings_historical": {
       "limit": 100,
       "first_year": 2014,

@@ -1,11 +1,13 @@
-"""Command line skeleton: the five commands exist; semak checks config and locales."""
+"""Command line: the five commands exist; semak checks config and locales; ambil and kira on an empty store."""
 
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from aktuari import cli, config
 
@@ -46,11 +48,32 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("missing key: paths.database", err)
 
-    def test_unbuilt_commands_say_so(self):
-        for name in ("ambil", "kira"):
-            code, _, err = run(name)
-            self.assertEqual(code, cli.EXIT_NOT_BUILT)
-            self.assertIn("not built yet", err)
+    def _empty_store_config(self, tmp: str) -> str:
+        cfg = json.loads(config.DEFAULT_PATH.read_text(encoding="utf-8"))
+        for name in ("database", "raw_dir", "model", "catalogue"):
+            cfg["paths"][name] = str(Path(tmp, name))
+        path = Path(tmp, "c.json")
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        return str(path)
+
+    def test_ambil_without_key_fetches_nothing_and_exits_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"CMC_API_KEY": ""}):
+            code, _, err = run("--config", self._empty_store_config(tmp), "ambil")
+        self.assertEqual(code, cli.EXIT_NO_KEY)
+        self.assertIn("no key", err)
+
+    def test_ambil_dry_run_needs_no_key(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"CMC_API_KEY": ""}):
+            code, out, _ = run("--config", self._empty_store_config(tmp), "ambil", "--mod", "basic", "--kering")
+        self.assertEqual(code, 0)
+        self.assertIn("mode basic (simulated)", out)
+
+    def test_kira_on_an_empty_store_fails_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, err = run("--config", self._empty_store_config(tmp), "kira")
+            self.assertFalse(Path(tmp, "model").exists())
+        self.assertEqual(code, 1)
+        self.assertIn("run `aktuari ambil` first", err)
 
 
 if __name__ == "__main__":

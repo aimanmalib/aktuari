@@ -27,3 +27,6 @@ One line per day.
   README for judges (endpoints, API evidence, measured results, limits, AI disclosure), Malay summary, community files.
   FEEDBACK.md from the keyless receipts (what the API made possible, where it got in the way, a curl for each issue),
   shown on `/maklum-balas/`; a test checks that every receipt it cites exists.
+- 2026-11-23 — Fetch and compute (ADR 0012): `aktuari ambil` (map pages, info batches that skip or split on a 400,
+  listings, key info before and after; Basic mode within the daily credit budget; dry run with estimated credits) and
+  `aktuari kira` (latest snapshot in the store -> model + catalogue), tested against a stand-in API; no key yet.
