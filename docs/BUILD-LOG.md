@@ -25,3 +25,5 @@ One line per day.
   2026-11-22 (later): folder pages answer without the trailing slash (no 301); deploy checks cover both forms.
   Browser checks run against the live URL too (pages found from the site, remembered language, proof button).
   README for judges (endpoints, API evidence, measured results, limits, AI disclosure), Malay summary, community files.
+  FEEDBACK.md from the keyless receipts (what the API made possible, where it got in the way, a curl for each issue),
+  shown on `/maklum-balas/`; a test checks that every receipt it cites exists.

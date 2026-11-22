@@ -18,4 +18,6 @@ All notable changes to this project are documented here. The format follows
   `/v2/cryptocurrency/info`.
 - `demo/run.sh`: the whole site from sample data in Docker, no key needed.
 - Deploy to https://aktuari.sasateguh.com with rollback, a daily refresh and an uptime check.
+- `FEEDBACK.md`: notes on the CoinMarketCap API with a `curl` for each issue and the receipt of each response it
+  cites; the site's API feedback page shows the same file.
 - README for judges, contributing guide, code of conduct, security policy, issue and pull request templates.

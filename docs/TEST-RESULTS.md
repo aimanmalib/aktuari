@@ -19,6 +19,19 @@ Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe
 | `info?symbol=PEPE` | 33 distinct assets |
 | `status.error_code` type | integer on 4 endpoints; string `"0"` on `/v3/cryptocurrency/listings/latest` |
 
+## API feedback page (F2, 2026-11-22, fixture build)
+
+Command: `python -m unittest tests.test_feedback`, then a Playwright check of `/maklum-balas/` and `/ms/maklum-balas/`
+on Chromium 1440, WebKit iPhone 13 and WebKit 320 px.
+
+| Check | Result |
+|---|---|
+| Issues under "Where it got in the way" | 5, each with a `curl` command |
+| Receipt hashes cited in `FEEDBACK.md` | 9 (every keyless receipt), all found in `tests/fixtures/keyless/receipts.json` |
+| Sabotage: one cited hash changed / one `curl` removed | test fails both times |
+| Horizontal overflow, 6 page loads | 0 (`scrollWidth` = `clientWidth`; code blocks scroll inside their box) |
+| Console errors | 0 |
+
 ## Search and asset pages (W3, 2026-11-22, fixture build)
 
 Same command and four runs as W1. 101 checks: the W2 pages plus `/cari/`, `/cari/?q=SAMPLE` and three asset pages
