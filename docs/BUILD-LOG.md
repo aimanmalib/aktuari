@@ -13,3 +13,5 @@ One line per day.
   `/nasib/`, `/dapatan/`, `/dapatan/<id>/`, `/maklum-balas/`.
   Layout fix after review: the fate bar chart keeps its `100%` tick inside the plot, table notes on `/nasib/` and
   `/kohort/` sit below the scrolling box, snapshot dates stay on one line; `e2e/shots.py` now fails on clipped text.
+  Asset search and asset pages (ADR 0008): a separate asset catalogue, a search index split by first character,
+  `/cari/` and `/aset/<id>/` with group odds at 12 and 24 months, the 10 most similar assets and the live-call button.

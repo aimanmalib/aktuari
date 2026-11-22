@@ -19,10 +19,27 @@ Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe
 | `info?symbol=PEPE` | 33 distinct assets |
 | `status.error_code` type | integer on 4 endpoints; string `"0"` on `/v3/cryptocurrency/listings/latest` |
 
+## Search and asset pages (W3, 2026-11-22, fixture build)
+
+Same command and four runs as W1. 101 checks: the W2 pages plus `/cari/`, `/cari/?q=SAMPLE` and three asset pages
+(one sharing the repeated symbol, one active with similar assets, one untracked), in both languages, and in each
+language on Chromium 1440, WebKit iPhone 13 and WebKit 320 px: type `SAMPLE` on `/cari/`, expect several results,
+follow the first to its asset page.
+
+| Check | Result |
+|---|---|
+| Horizontal overflow (`scrollWidth > clientWidth`) | 0 of 101 |
+| Clipped text | 0 of 101 |
+| Console errors | 0 of 101 |
+| Search `SAMPLE` → results → asset page | 6 of 6 (12 results each time) |
+
+Fixture build: 10,146 HTML pages (10,000 asset pages), 148 MB on disk, 27 s. Search index: 37 shards, largest
+10,865 bytes. `make check`: 122 tests OK and the site build, 22.6 s wall time.
+
 ## Unit tests (offline gate)
 
-Command: `make check` on the host, 2026-11-22 (after W2): 104 tests, OK, and the site built from the fixture model
-(144 pages); unit tests 24 s wall time with the host under load (limit 60 s for the whole check, H3).
+Command: `make check` on the host, 2026-11-22 (after W3): 122 tests, OK, and the site built from the fixture model
+and catalogue (10,146 pages); 22.6 s wall time for the whole check (limit 60 s, H3).
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
