@@ -43,5 +43,5 @@ result=$(grep -E '^(OK|FAILED)' "$WORK/check.log" | tail -n 1)
 echo "make check: $ran tests, $result, ${elapsed}s"
 [ "$elapsed" -lt 60 ] || fail "make check took ${elapsed}s (limit 60 s)"
 
-gitleaks git --redact --no-banner --config .gitleaks.toml . || fail "secret scan found a leak in the git history"
+gitleaks git --redact --no-banner --config config/gitleaks.toml . || fail "secret scan found a leak in the git history"
 echo "gate: OK"

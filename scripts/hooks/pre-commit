@@ -6,7 +6,7 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-commit: gitleaks is not installed; install it (https://github.com/gitleaks/gitleaks) before committing." >&2
   exit 1
 fi
-if ! gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml . >&2; then
+if ! gitleaks git --pre-commit --staged --redact --no-banner --config config/gitleaks.toml . >&2; then
   echo "pre-commit: a secret was found in the staged changes; remove it before committing." >&2
   exit 1
 fi

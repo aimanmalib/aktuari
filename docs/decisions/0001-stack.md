@@ -21,7 +21,7 @@ judging without it spending API credits, and anyone must be able to run the chec
   dependency group and the lock file. Tests use `unittest`.
 - **Every changeable value in `config/aktuari.json`**, every interface string in `locales/<code>.json`; the code reads
   them and `python -m aktuari semak` checks both.
-- **Secret scan**: gitleaks with a CoinMarketCap key rule (`.gitleaks.toml`) in a pre-commit hook (`make hooks`) and in
+- **Secret scan**: gitleaks with a CoinMarketCap key rule (`config/gitleaks.toml`, no allowlist) in a pre-commit hook (`make hooks`) and in
   the CI gate over the whole history. A test stages a generated key in a throwaway repository and expects the hook to
   block it.
 - **Gate** (`scripts/gerbang-ujian.sh`, run by GitHub Actions and Depot CI): `make check` (config + locales, ruff,

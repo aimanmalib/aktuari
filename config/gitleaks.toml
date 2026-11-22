@@ -1,4 +1,5 @@
 # Secret scan for this repository: gitleaks default rules plus a rule for CoinMarketCap API keys.
+# No allowlist: anything the scan flags is fixed in the change, not excused here.
 # Used by the pre-commit hook (scripts/hooks/pre-commit) and the CI gate (scripts/gerbang-ujian.sh).
 title = "aktuari"
 
@@ -12,6 +13,3 @@ regex = '''(?i)(?:cmc[_-]?(?:pro[_-]?)?api[_-]?key|x-cmc_pro_api_key)["']?\s*[:=
 secretGroup = 1
 keywords = ["cmc", "x-cmc_pro_api_key"]
 
-[allowlist]
-description = "Lock file hashes are not secrets"
-paths = ['''^uv\.lock$''']

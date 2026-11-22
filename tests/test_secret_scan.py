@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 import uuid
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HOOK = ROOT / "scripts" / "hooks" / "pre-commit"
 GITLEAKS = shutil.which("gitleaks")
+SCAN_CONFIG = "config/gitleaks.toml"
 # The CI gate sets this so a missing scanner fails instead of skipping.
 REQUIRED = os.environ.get("AKTUARI_REQUIRE_GITLEAKS") == "1"
 
@@ -32,9 +34,10 @@ class PreCommitHookTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="aktuari-scan-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.git("init", "-q")
-        shutil.copy(ROOT / ".gitleaks.toml", self.tmp / ".gitleaks.toml")
+        (self.tmp / "config").mkdir()
+        shutil.copy(ROOT / SCAN_CONFIG, self.tmp / SCAN_CONFIG)
         shutil.copy(ROOT / ".gitignore", self.tmp / ".gitignore")
-        self.git("add", ".gitleaks.toml", ".gitignore")
+        self.git("add", SCAN_CONFIG, ".gitignore")
 
     def git(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(["git", *args], cwd=self.tmp, env=clean_env(), check=True, capture_output=True, text=True)
@@ -61,6 +64,21 @@ class PreCommitHookTest(unittest.TestCase):
     def test_header_key_in_code_is_blocked(self):
         self.stage("client.py", f'HEADERS = {{"X-CMC_PRO_API_KEY": "{fake_key()}"}}\n')
         self.assertNotEqual(self.hook().returncode, 0)
+
+
+class ScanConfigTest(unittest.TestCase):
+    def test_scan_config_has_no_allowlist(self):
+        config = tomllib.loads((ROOT / SCAN_CONFIG).read_text(encoding="utf-8"))
+        self.assertNotIn("allowlist", config)
+        self.assertNotIn("allowlists", config)
+        for rule in config.get("rules", []):
+            self.assertNotIn("allowlist", rule, rule.get("id"))
+            self.assertNotIn("allowlists", rule, rule.get("id"))
+
+    def test_no_auto_loaded_gitleaks_files(self):
+        # gitleaks loads these from the scanned folder by itself; this repository passes its config explicitly.
+        for name in (".gitleaks.toml", ".gitleaksignore"):
+            self.assertFalse((ROOT / name).exists(), name)
 
 
 class IgnoreRulesTest(unittest.TestCase):
