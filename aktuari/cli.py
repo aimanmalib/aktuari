@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from aktuari import __version__, config, i18n
 
@@ -35,8 +36,6 @@ def cmd_semak(args: argparse.Namespace) -> int:
 
 
 def cmd_bina(args: argparse.Namespace) -> int:
-    from pathlib import Path
-
     from aktuari.site import build
 
     try:
@@ -45,14 +44,13 @@ def cmd_bina(args: argparse.Namespace) -> int:
         print(f"config: FAIL: {exc}", file=sys.stderr)
         return 1
 
-    def resolve(text: str) -> Path:
-        return Path(text) if Path(text).is_absolute() else config.ROOT / text
-
-    source_path = resolve(args.fixture or config.get(cfg, "paths.fixture_model" if args.use_fixture else "paths.model"))
-    assets_path = resolve(
+    source_path = _resolve(
+        args.fixture or config.get(cfg, "paths.fixture_model" if args.use_fixture else "paths.model")
+    )
+    assets_path = _resolve(
         args.catalogue or config.get(cfg, "paths.fixture_catalogue" if args.use_fixture else "paths.catalogue")
     )
-    out = resolve(args.out or config.get(cfg, "paths.site_dir"))
+    out = _resolve(args.out or config.get(cfg, "paths.site_dir"))
     try:
         document = build.load_model(source_path)
         written = build.build(cfg, document, out, assets_document=build.load_catalogue(assets_path))
@@ -63,12 +61,52 @@ def cmd_bina(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_layan(args: argparse.Namespace) -> int:
+    import logging
+    import os
+
+    from aktuari.proof import Proof
+    from aktuari.server import make_server
+    from aktuari.store import Store
+
+    try:
+        cfg = config.load(args.config)
+    except config.ConfigError as exc:
+        print(f"config: FAIL: {exc}", file=sys.stderr)
+        return 1
+    site = _resolve(args.site or config.get(cfg, "paths.site_dir"))
+    if not (site / "index.html").is_file():
+        print(f"layan: FAIL: {site} has no index.html (run `aktuari bina` first)", file=sys.stderr)
+        return 1
+    database = _resolve(config.get(cfg, "paths.proof_database"))
+    raw_dir = _resolve(config.get(cfg, "paths.proof_raw_dir"))
+    key = os.environ.get(config.get(cfg, "api.key_env"), "").strip() or None
+    proof = Proof(cfg, key, store_factory=lambda: Store(database, raw_dir))
+    host = args.host or config.get(cfg, "server.host")
+    port = config.get(cfg, "server.port") if args.port is None else args.port
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    server = make_server(cfg, site, proof, host, port)
+    mode = "with a key" if key else "without a key (live proof off)"
+    print(f"layan: serving {site} on http://{host}:{server.server_address[1]} {mode}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+def _resolve(text: str) -> Path:
+    return Path(text) if Path(text).is_absolute() else config.ROOT / text
+
+
 def cmd_not_built(args: argparse.Namespace) -> int:
     print(f"aktuari {args.command}: not built yet", file=sys.stderr)
     return EXIT_NOT_BUILT
 
 
-HANDLERS = {"semak": cmd_semak, "bina": cmd_bina}
+HANDLERS = {"semak": cmd_semak, "bina": cmd_bina, "layan": cmd_layan}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -87,6 +125,10 @@ def build_parser() -> argparse.ArgumentParser:
     bina.add_argument("--model", dest="fixture", default=None, help="build from this model JSON file")
     bina.add_argument("--catalogue", default=None, help="build asset pages from this catalogue JSON file")
     bina.add_argument("--out", default=None, help="output folder (default: config paths.site_dir)")
+    layan = commands["layan"]
+    layan.add_argument("--site", default=None, help="site folder to serve (default: config paths.site_dir)")
+    layan.add_argument("--host", default=None, help="address to bind (default: config server.host)")
+    layan.add_argument("--port", type=int, default=None, help="port (default: config server.port; 0 = any free port)")
     return parser
 
 

@@ -47,7 +47,7 @@ class CliTest(unittest.TestCase):
         self.assertIn("missing key: paths.database", err)
 
     def test_unbuilt_commands_say_so(self):
-        for name in ("ambil", "kira", "layan"):
+        for name in ("ambil", "kira"):
             code, _, err = run(name)
             self.assertEqual(code, cli.EXIT_NOT_BUILT)
             self.assertIn("not built yet", err)

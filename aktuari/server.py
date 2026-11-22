@@ -1,0 +1,124 @@
+"""`aktuari layan`: serve the built site and `/api/bukti/<id>` from one ThreadingHTTPServer (PRD K4).
+
+Static files come from the site folder only (no directory listings). Every reply carries `no-transform` in
+`Cache-Control` (config `server.*_cache_control`), so Cloudflare neither rewrites HTML nor injects scripts; Traefik
+compresses. Rate limits use the visitor address from `aktuari.clientip`.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import posixpath
+import re
+import urllib.parse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from aktuari import config as cfgmod
+from aktuari.clientip import ClientAddress
+from aktuari.proof import Proof
+
+log = logging.getLogger("aktuari.server")
+
+API_PREFIX = "/api/bukti/"
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+}
+
+
+TEXT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".csv": "text/csv; charset=utf-8",
+    ".svg": "image/svg+xml",
+}
+
+
+class Handler(SimpleHTTPRequestHandler):
+    server_version = "aktuari"
+    sys_version = ""
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, **TEXT_TYPES}
+
+    def __init__(self, *args, app: App, **kwargs):
+        self.app = app
+        super().__init__(*args, directory=str(app.site_dir), **kwargs)
+
+    def do_GET(self):  # noqa: N802 (http.server API)
+        self._api_reply = False
+        path = urllib.parse.urlsplit(self.path).path
+        if path.startswith(API_PREFIX) or path.rstrip("/") == API_PREFIX.rstrip("/"):
+            self._proof(path[len(API_PREFIX) :])
+            return
+        super().do_GET()
+
+    def do_HEAD(self):  # noqa: N802 (http.server API)
+        if urllib.parse.urlsplit(self.path).path.startswith(API_PREFIX):
+            self.send_error(405)
+            return
+        super().do_HEAD()
+
+    def list_directory(self, path):
+        self.send_error(404)
+        return None
+
+    def end_headers(self):
+        for name, value in SECURITY_HEADERS.items():
+            self.send_header(name, value)
+        if not getattr(self, "_api_reply", False):
+            html = posixpath.splitext(urllib.parse.urlsplit(self.path).path)[1] in ("", ".html")
+            self.send_header("Cache-Control", self.app.html_cache if html else self.app.asset_cache)
+        super().end_headers()
+
+    def _proof(self, rest: str) -> None:
+        asset_id = rest.strip("/")
+        if not self.app.id_pattern.fullmatch(asset_id):
+            self._json(404, {"id": asset_id[:32], "reason": "bad_id"})
+            return
+        asset_id = str(int(asset_id))
+        bucket = self.app.addresses.bucket(
+            self.client_address[0], self.headers.get("X-Real-Ip"), self.headers.get("CF-Connecting-IP")
+        )
+        status, document = self.app.proof.lookup(asset_id, bucket)
+        extra = {}
+        if "retry_after_seconds" in document:
+            extra["Retry-After"] = str(document["retry_after_seconds"])
+        self._json(status, document, extra)
+
+    def _json(self, status: int, document: dict, extra: dict | None = None) -> None:
+        body = json.dumps(document, ensure_ascii=False, indent=2).encode("utf-8")
+        self._api_reply = True
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", self.app.api_cache)
+        for name, value in (extra or {}).items():
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):  # noqa: A002 (http.server API)
+        log.info("%s %s", self.command, format % args)
+
+
+class App:
+    def __init__(self, cfg: dict, site_dir: Path, proof: Proof):
+        self.site_dir = Path(site_dir)
+        self.proof = proof
+        self.addresses = ClientAddress(cfg)
+        self.id_pattern = re.compile(rf"[0-9]{{1,{cfgmod.get(cfg, 'proof.max_id_digits')}}}")
+        self.html_cache = cfgmod.get(cfg, "server.html_cache_control")
+        self.asset_cache = cfgmod.get(cfg, "server.asset_cache_control")
+        self.api_cache = cfgmod.get(cfg, "server.api_cache_control")
+
+
+def make_server(cfg: dict, site_dir: Path, proof: Proof, host: str, port: int) -> ThreadingHTTPServer:
+    app = App(cfg, site_dir, proof)
+    server = ThreadingHTTPServer((host, port), partial(Handler, app=app))
+    server.daemon_threads = True
+    return server

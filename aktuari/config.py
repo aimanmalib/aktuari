@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 from datetime import UTC, datetime
@@ -89,6 +90,18 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "proof.per_ip_per_minute": int,
     "proof.shutdown_below_monthly_credits": int,
     "proof.excerpt_fields": list,
+    "proof.max_attempts": int,
+    "proof.key_info_endpoint": str,
+    "proof.key_info_seconds": int,
+    "proof.cache_max_entries": int,
+    "proof.max_id_digits": int,
+    "proof.cloudflare_ranges": list,
+    "proof.proxy_ranges": list,
+    "server.host": str,
+    "server.port": int,
+    "server.html_cache_control": str,
+    "server.asset_cache_control": str,
+    "server.api_cache_control": str,
     "paths.database": str,
     "paths.raw_dir": str,
     "paths.site_dir": str,
@@ -96,6 +109,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.fixture_model": str,
     "paths.catalogue": str,
     "paths.fixture_catalogue": str,
+    "paths.proof_database": str,
+    "paths.proof_raw_dir": str,
     "assets.similar_count": int,
     "assets.horizons_months": list,
     "search.max_results": int,
@@ -163,12 +178,24 @@ def validate(cfg: dict) -> list[str]:
         "api.keyless_max_calls_per_run",
         "definitions.min_n_per_curve",
         "proof.cache_seconds",
+        "proof.key_info_seconds",
+        "proof.max_attempts",
+        "proof.cache_max_entries",
+        "proof.max_id_digits",
+        "proof.global_per_minute",
+        "proof.per_ip_per_minute",
         "site.days_per_month",
         "site.chart_tick_months.wide",
         "site.chart_tick_months.narrow",
     ):
         if get(cfg, dotted) <= 0:
             errors.append(f"{dotted} must be positive")
+    for dotted in ("proof.cloudflare_ranges", "proof.proxy_ranges"):
+        for text in get(cfg, dotted):
+            try:
+                ipaddress.ip_network(str(text))
+            except ValueError:
+                errors.append(f"{dotted}: not a network: {text}")
     if len(get(cfg, "fixtures.keyless")) > get(cfg, "api.keyless_max_calls_per_run"):
         errors.append("fixtures.keyless lists more calls than api.keyless_max_calls_per_run allows")
     return errors
