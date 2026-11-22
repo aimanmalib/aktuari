@@ -15,3 +15,6 @@ One line per day.
   `/kohort/` sit below the scrolling box, snapshot dates stay on one line; `e2e/shots.py` now fails on clipped text.
   Asset search and asset pages (ADR 0008): a separate asset catalogue, a search index split by first character,
   `/cari/` and `/aset/<id>/` with group odds at 12 and 24 months, the 10 most similar assets and the live-call button.
+  `aktuari layan` (ADR 0009): one standard-library server for the site and `/api/bukti/<id>`, with a per-id cache,
+  per-visitor and global limits, a monthly credit floor, the last answer labelled "cached" when a call is refused,
+  and the visitor address read from `CF-Connecting-IP` only through a Cloudflare hop.

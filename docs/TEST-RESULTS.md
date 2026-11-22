@@ -36,10 +36,24 @@ follow the first to its asset page.
 Fixture build: 10,146 HTML pages (10,000 asset pages), 148 MB on disk, 27 s. Search index: 37 shards, largest
 10,865 bytes. `make check`: 122 tests OK and the site build, 22.6 s wall time.
 
+## Server and live proof (W4, 2026-11-22, fake CoinMarketCap on 127.0.0.1)
+
+Command: `python -m unittest tests.test_proof tests.test_server` (25 tests, OK), and `aktuari layan` started against
+the fake API with a placeholder key, then `GET /api/bukti/1` twice and `GET /`.
+
+| Check | Result |
+|---|---|
+| First `/api/bukti/1` | HTTP 200, `"source": "live"`, receipt `credit_count` 1, excerpt of 5 fields |
+| Second `/api/bukti/1` | HTTP 200, `"source": "cached"`, `"reason": "fresh_cache"`, no new call |
+| `Cache-Control` | HTML `no-cache, no-transform`; API `no-store, no-transform` |
+| Key in any answer, receipt or stored body | 0 (sabotage: putting the key in the `curl` line turns the test red) |
+| Forged `CF-Connecting-IP` from a non-Cloudflare hop | ignored (sabotage: trusting it turns 5 tests red) |
+| Limits in tests | 3rd call from one visitor in a minute: 429 or last answer; 7th call overall: 429 |
+
 ## Unit tests (offline gate)
 
-Command: `make check` on the host, 2026-11-22 (after W3): 122 tests, OK, and the site built from the fixture model
-and catalogue (10,146 pages); 22.6 s wall time for the whole check (limit 60 s, H3).
+Command: `make check` on the host, 2026-11-22 (after W4): 145 tests, OK, and the site built from the fixture model
+and catalogue (10,146 pages); 24.3 s wall time for the whole check (limit 60 s, H3).
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
