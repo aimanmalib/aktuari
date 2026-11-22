@@ -1,16 +1,17 @@
-"""Screenshots and layout checks of a built site, Chromium desktop and WebKit iPhone 13, every page in every language.
+"""Screenshots and layout checks of the site, Chromium desktop and WebKit phones, every checked page in both languages.
 
-    python e2e/shots.py <site folder> <screenshot folder>
+    python e2e/shots.py <site folder | https://live.site> <screenshot folder> [--require-live-proof]
 
-Serves the folder on a free local port, then for each page: no horizontal overflow (scrollWidth <= clientWidth), no
-console errors, no clipped text (chart labels inside their SVG, captions and notes inside their clipping box, snapshot
-dates on one line), and the chart readout answers the pointer wherever there is a readable curve. In each language it
-also types a symbol that several assets share into the search page and follows the first result to its asset page.
-Exit 1 on any failure.
+A folder is served on a free local port; a URL is checked as it is. For each page: no horizontal overflow
+(scrollWidth <= clientWidth), no console errors, no clipped text (chart labels inside their SVG, captions and notes
+inside their clipping box, snapshot dates on one line), and the chart readout answers the pointer wherever there is a
+readable curve. Then the journeys in `flows.py`: search by a shared symbol in each language, the remembered language
+choice, and (live URL only) the "Show the live CoinMarketCap call" button. Exit 1 on any failure.
 """
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import sys
@@ -18,11 +19,10 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import flows
+import sources
 from playwright.sync_api import sync_playwright
 
-FIXED = ["/", "/cari/", "/kohort/", "/nasib/", "/dapatan/", "/kaedah/", "/resit/", "/maklum-balas/"]
-# Text that a clipping ancestor would cut: SVG labels against their <svg>, captions against the nearest box that
-# hides or scrolls overflow. Row-header dates in the fate table must stay on one line. Hidden elements are skipped.
 CLIPPED_JS = """() => {
   const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
   const inside = (r, b) =>
@@ -51,41 +51,10 @@ CLIPPED_JS = """() => {
   }
   return out;
 }"""
-DARK = ["/", "/kohort/", "/nasib/", "/kaedah/", "/resit/"]
 # A symbol several fixture assets share (tools/make_site_fixture.py SHARED_SYMBOL); with real data, a symbol like it.
 SHARED_SYMBOL = "SAMPLE"
-
-
-def index_rows(site: Path) -> list[list]:
-    rows = {}
-    for shard in sorted((site / "indeks").glob("*.json")):
-        for row in json.loads(shard.read_text(encoding="utf-8"))["rows"]:
-            rows[row[0]] = row
-    return [rows[k] for k in sorted(rows)]
-
-
-def asset_pages(site: Path) -> list[str]:
-    """A search with results, one asset that shares its symbol, one active asset with similar assets, one untracked."""
-    rows = index_rows(site)
-    shared = next(r for r in rows if r[1] == SHARED_SYMBOL)
-    active = next(
-        r
-        for r in rows
-        if r[3] == "active" and 'class="peers"' in (site / "aset" / str(r[0]) / "index.html").read_text("utf-8")
-    )
-    untracked = next(r for r in rows if r[3] == "untracked")
-    return [f"/cari/?q={SHARED_SYMBOL}"] + [f"/aset/{r[0]}/" for r in (shared, active, untracked)]
-
-
-def pages(site: Path) -> list[str]:
-    """The fixed pages plus one drawn group, one undrawn group and the first finding, in both languages."""
-    groups = sorted(p for p in (site / "kohort").iterdir() if p.is_dir())
-    drawn = [g for g in groups if 'class="km-line"' in (g / "index.html").read_text(encoding="utf-8")]
-    undrawn = [g for g in groups if g not in drawn]
-    findings = sorted(p for p in (site / "dapatan").iterdir() if p.is_dir())
-    picked = [f"/kohort/{g.name}/" for g in (drawn[-1:] + undrawn[:1])] + [f"/dapatan/{f.name}/" for f in findings[:1]]
-    english = FIXED + picked + asset_pages(site)
-    return english + ["/ms" + path for path in english]
+# The page the language check opens after choosing Malay on the home page.
+LANG_CHECK_PAGE = "/kaedah/"
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -130,30 +99,14 @@ def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
     return result
 
 
-def search_flow(page, base: str, prefix: str) -> dict:
-    """Type the shared symbol, expect several results, follow the first to its asset page."""
-    page.goto(f"{base}{prefix}/cari/", wait_until="networkidle")
-    page.locator(".search input").first.fill(SHARED_SYMBOL)
-    result = {"url": f"{prefix}/cari/ type {SHARED_SYMBOL}", "results": 0, "landed": ""}
-    try:
-        page.wait_for_function("document.querySelectorAll('.results li').length > 1", timeout=8000)
-        result["results"] = page.locator(".results li").count()
-        page.locator(".results li a").first.click()
-        page.wait_for_url(f"**{prefix}/aset/*/", timeout=8000)
-        result["landed"] = page.url.removeprefix(base)
-        result["symbol"] = page.locator("h1 .sym").inner_text()
-    except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
-        result["error"] = str(exc).splitlines()[0]
-    result["search_ok"] = result["results"] > 1 and result.get("symbol") == SHARED_SYMBOL
-    return result
-
-
-def run(site: Path, shots: Path) -> int:
+def run(where: str, shots: Path, require_live_proof: bool = False) -> int:
     shots.mkdir(parents=True, exist_ok=True)
-    server = serve(site)
-    base = f"http://127.0.0.1:{server.server_address[1]}"
+    src = sources.source(where)
+    server = serve(src.root) if isinstance(src, sources.Folder) else None
+    base = f"http://127.0.0.1:{server.server_address[1]}" if server else src.base
+    paths_all = sources.pages(src, SHARED_SYMBOL)
+    proof_page = next(p for p in paths_all if p.startswith("/aset/"))
     results = []
-    paths_all = pages(site)
     with sync_playwright() as p:
         runs = [
             ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 900}}),
@@ -168,33 +121,53 @@ def run(site: Path, shots: Path) -> int:
             errors: list[str] = []
             page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda exc, e=errors: e.append(str(exc)))
-            paths = paths_all if not name.endswith("dark") else DARK
-            for path in paths:
+            dark = name.endswith("dark")
+            for path in sources.DARK if dark else paths_all:
                 result = check_page(page, base + path, shots / f"{name}-{slug(path)}.png", errors)
                 result["run"] = name
                 results.append(result)
-            if not name.endswith("dark"):
-                for prefix in ("", "/ms"):
-                    result = search_flow(page, base, prefix)
-                    result.update(run=name, overflow=False, clipped=[], console_errors=list(errors))
+            if not dark:
+                journeys = [
+                    functools.partial(flows.search_flow, page, base, prefix, SHARED_SYMBOL) for prefix in ("", "/ms")
+                ]
+                journeys.append(functools.partial(flows.lang_flow, page, base, LANG_CHECK_PAGE))
+                if server is None:
+                    journeys.append(functools.partial(flows.proof_flow, page, base, proof_page, require_live_proof))
+                for journey in journeys:
+                    result = journey()
+                    # A refused proof call is logged by the browser as a failed resource; the row reports the status.
+                    proof = result["url"].endswith("proof button")
+                    result.update(run=name, console_errors=[e for e in errors if not (proof and "status of" in e)])
                     errors.clear()
                     results.append(result)
+                    if proof:
+                        page.screenshot(path=str(shots / f"{name}-proof.png"), full_page=True, animations="disabled")
             browser.close()
-    server.shutdown()
+    if server:
+        server.shutdown()
     failed = [
         r
         for r in results
-        if r["overflow"]
-        or r["clipped"]
+        if r.get("overflow")
+        or r.get("clipped")
         or r["console_errors"]
         or r.get("readout_changed") is False
-        or r.get("search_ok") is False
+        or r.get("ok") is False
     ]
     for r in results:
         print(json.dumps(r, ensure_ascii=False))
-    print(f"shots: {len(results)} pages checked, {len(failed)} failed, screenshots in {shots}")
+    print(f"shots: {len(results)} checks on {base}, {len(failed)} failed, screenshots in {shots}")
     return 1 if failed else 0
 
 
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("where", help="a built site folder, or the live site URL")
+    parser.add_argument("shots", type=Path, help="folder for the screenshots")
+    parser.add_argument("--require-live-proof", action="store_true", help="the proof button must get HTTP 200")
+    args = parser.parse_args(argv)
+    return run(args.where, args.shots, args.require_live_proof)
+
+
 if __name__ == "__main__":
-    sys.exit(run(Path(sys.argv[1]), Path(sys.argv[2])))
+    sys.exit(main(sys.argv[1:]))

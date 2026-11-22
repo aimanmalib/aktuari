@@ -82,6 +82,29 @@ Command: `bash deploy/deploy.sh` (image `9bc3b32`, then `f936e8c`); checks with 
 | Uptime check under cron's environment | exit 0, state `0 0`, nothing on stderr |
 | Cron entries | refresh `0 19 * * *` UTC (03:00 Asia/Kuala_Lumpur), uptime every 5 minutes |
 
+## Browser checks on the live site (D2/G2, 2026-11-22, https://aktuari.sasateguh.com, sample build — no API key yet)
+
+Command: `python e2e/shots.py https://aktuari.sasateguh.com <folder>` (Playwright; Chromium 1440×900 light and dark,
+WebKit iPhone 13, WebKit 320 px). Pages are found from the live site itself (`e2e/sources.py`): the 8 fixed pages, one
+drawn and one undrawn group, the first finding, a search with results and three asset pages, in English and Malay.
+The same command on the local fixture build: 104 checks, 0 failed (no proof button there).
+
+| Check | Result |
+|---|---|
+| Checks run | 107: 95 page loads + 12 journeys; 0 failed; about 4–5 minutes on the shared build host |
+| Horizontal overflow (`scrollWidth > clientWidth`) | 0 of 95 (largest `scrollWidth − clientWidth` = 0) |
+| Console errors | 0 apart from the expected failed-resource line for the refused proof call |
+| Chart reading line answers pointer or tap | 13 of 13 pages with a readable curve |
+| Search for a shared symbol, both languages | 12 results, first result opens its asset page, 6 of 6 runs |
+| Language choice remembered | choose Malay on `/`, open `/kaedah/` → `/ms/kaedah/` with `lang="ms"`; choose English, open `/ms/` → `/`; 3 of 3 engines |
+| "Show the live CoinMarketCap call" on `/aset/29/` | HTTP 503 `no_key` (no key on the server yet); the page says "not available right now (HTTP 503)", no overflow after the answer; 3 of 3 engines |
+
+Not yet measured: the button with a real CoinMarketCap answer. After the key is on the server, rerun with
+`--require-live-proof` (the proof must be HTTP 200 with a live or cached answer).
+
+The first live run reported the refused proof call's console line against the search row: the journeys ran first and
+their console lines were sorted afterwards. Each journey's lines are now read as soon as it ends.
+
 ## Unit tests (offline gate)
 
 Command: `make check` on the host, 2026-11-22 (after J0): 155 tests, OK, and the site built from the fixture model

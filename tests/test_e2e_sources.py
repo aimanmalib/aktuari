@@ -1,0 +1,65 @@
+"""The browser checks pick their pages the same way from a site folder and from a live URL (e2e/sources.py)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+_SPEC = importlib.util.spec_from_file_location("e2e_sources", Path(__file__).parent.parent / "e2e" / "sources.py")
+sources = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(sources)
+
+
+def page(path: Path, text: str) -> None:
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "index.html").write_text(text, encoding="utf-8")
+
+
+class SourcesTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        r = self.root
+        index = '<a href="/kohort/">x</a><a href="/kohort/b/">b</a><a href="/kohort/a/">a</a><a href="/kohort/b/">'
+        page(r / "kohort", index)
+        page(r / "kohort" / "a", '<path class="km-line"/>')
+        page(r / "kohort" / "b", "<p>too few</p>")
+        page(r / "dapatan", '<a href="/dapatan/f1/">f</a>')
+        rows = [
+            [1, "X", "X one", "active", "", "c"],
+            [2, "X", "X two", "untracked", "", "c"],
+            [3, "Y", "Y", "active", "", "c"],
+        ]
+        (r / "indeks").mkdir()
+        (r / "indeks" / "x.json").write_text(json.dumps({"rows": rows[:2]}), encoding="utf-8")
+        (r / "indeks" / "y.json").write_text(json.dumps({"rows": rows[2:]}), encoding="utf-8")
+        page(r / "aset" / "1", "<p>no peers</p>")
+        page(r / "aset" / "3", '<ul class="peers"></ul>')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_links_keep_page_order_without_repeats_or_the_index_itself(self):
+        self.assertEqual(sources.links(sources.Folder(self.root), "kohort"), ["/kohort/b/", "/kohort/a/"])
+
+    def test_pages_pick_drawn_and_undrawn_groups_and_the_three_assets_in_both_languages(self):
+        got = sources.pages(sources.Folder(self.root), "X")
+        english = sources.FIXED + ["/kohort/a/", "/kohort/b/", "/dapatan/f1/", "/cari/?q=X", "/aset/1/", "/aset/3/"]
+        english.append("/aset/2/")
+        self.assertEqual(got, english + ["/ms" + p for p in english])
+
+    def test_missing_page_reads_as_none(self):
+        self.assertIsNone(sources.Folder(self.root).read("/nasib/"))
+
+    def test_source_chooses_live_for_urls_only(self):
+        self.assertIsInstance(sources.source("https://example.test"), sources.Live)
+        self.assertIsInstance(sources.source(str(self.root)), sources.Folder)
+        with self.assertRaises(ValueError):
+            sources.Live("file:///etc")
+
+
+if __name__ == "__main__":
+    unittest.main()
