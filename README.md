@@ -25,8 +25,8 @@ and shows what became of each year's top 100. You can search any asset and see t
 active 12 and 24 months after birth, and the fate of the 10 most similar assets. Every number links to the API calls
 behind it.
 
-> **Not financial advice.** Aktuari reports what happened to past listings. It makes no price prediction, gives no
-> buy or sell signal and labels no coin safe or unsafe. "Inactive on CoinMarketCap" is CoinMarketCap's status flag,
+> **Not financial advice.** Aktuari reports what happened to past listings. It makes no price prediction, does not tell
+> anyone to buy or sell, and labels no coin safe or unsafe. "Inactive on CoinMarketCap" is CoinMarketCap's status flag,
 > not a claim that a project has ended.
 
 ## Where it stands today
