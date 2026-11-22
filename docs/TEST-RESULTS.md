@@ -110,7 +110,7 @@ their console lines were sorted afterwards. Each journey's lines are now read as
 Command: `make check` on the host, 2026-11-22 (after J0): 155 tests, OK, and the site built from the fixture model
 and catalogue (10,146 pages); 45.1 s wall time for the whole check on a shared, busy host (limit 60 s, H3; 24.3 s after
 W4 on a quieter host). After `a913829`: 168 tests, OK, but 171 s wall time with a load average of 25 on 16 cores
-(the H3 60 s limit was missed on that run; the same suite took 45.1 s earlier the same day).
+(the H3 60 s limit was missed on that run; the same suite took 45.1 s earlier the same day). After the README work (J1, no code change): 172 tests, OK, 10,146 pages, 26.1 s.
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
