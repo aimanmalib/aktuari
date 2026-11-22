@@ -84,9 +84,9 @@ server; the site build and server already run from the sample model.
 | Endpoint | Parameters | What Aktuari reads |
 |---|---|---|
 | `GET /v1/cryptocurrency/map` | `listing_status` = `active`, `inactive`, `untracked`; `aux=platform,first_historical_data,last_historical_data,is_active,status` | the catalogue, status and the first and last data dates |
-| `GET /v2/cryptocurrency/info` | `id` in batches of 100 (the proof button: one `id`) | `tags`, `category`, `platform`, `date_added`, `date_launched` |
+| `GET /v2/cryptocurrency/info` | `id` in batches of 100 (the proof button: one `id`) | `tags`, `category`, `platform`, `date_added` |
 | `GET /v1/cryptocurrency/listings/historical` | `date` = 1 January and 1 July of each year 2014–2026, `limit=100` | each year's top 100, for the fate table |
-| `GET /v3/cryptocurrency/listings/latest` | `limit=200` | current rank of the top 200 |
+| `GET /v3/cryptocurrency/listings/latest` (the v3 path, not `/v1/cryptocurrency/listings/latest`) | `limit=200` | current rank of the top 200; its status block differs from the other endpoints (see [FEEDBACK.md](FEEDBACK.md)) |
 | `GET /v1/key/info` | none | plan and credit use, for the receipts and the credit budget |
 
 The client is `aktuari/cmc.py`: Python standard library, one call at a time with a pause between calls, retry with
