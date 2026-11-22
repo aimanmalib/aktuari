@@ -12,4 +12,4 @@ Kiraan disemak dengan pelaksanaan rujukan bebas; beza terbesar pada empat set uj
 
 ## Maksud "tidak aktif"
 
-Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran bagi aset itu. Projek boleh terus berjalan, berpindah rantai atau menukar nama. Aset yang kembali aktif dikira dan dilapor. Aktuari menerangkan katalog; ia tidak menilai syiling dan tidak memberi isyarat beli atau jual.
+Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran bagi aset itu. Projek boleh terus berjalan, berpindah rantai atau menukar nama. Aset yang kembali aktif dikira dan dilapor. Aktuari menerangkan katalog; ia tidak menilai syiling dan tidak mencadangkan membeli atau menjual mana-mana syiling.

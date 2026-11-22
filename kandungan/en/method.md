@@ -12,4 +12,4 @@ The calculation is checked against an independent reference implementation; the 
 
 ## What "inactive" means
 
-Inactive on CoinMarketCap means CoinMarketCap no longer tracks a market for the asset. A project can keep running, move to another chain or rename itself. An asset that becomes active again is counted and reported. Aktuari describes the catalogue; it does not rate coins and gives no buy or sell signal.
+Inactive on CoinMarketCap means CoinMarketCap no longer tracks a market for the asset. A project can keep running, move to another chain or rename itself. An asset that becomes active again is counted and reported. Aktuari describes the catalogue; it does not rate coins or suggest buying or selling any of them.
