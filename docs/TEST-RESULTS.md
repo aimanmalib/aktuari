@@ -22,3 +22,22 @@ Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe
 ## Unit tests (offline gate)
 
 Command: `make check` on the host, 2026-11-22: 53 tests, OK, 15 s wall time (limit 60 s, H3).
+
+## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
+
+Command: `uv run --frozen python -m unittest tests.test_stats_km -v` (the maximum differences print at the end).
+Reference: `tests/fixtures/km_reference.json`, made by `tools/make_km_reference.py` with lifelines 0.30.3, numpy 2.5.5,
+pandas 2.3.3. Four data sets: 300, 500, 25 and 27 subjects; 298 timeline points in total. Target: at most 1e-6.
+
+| Quantity compared | Max absolute difference |
+|---|---|
+| S(t) at every timeline point and at 12/24/36 | 1.3e-15 |
+| Lower band (log-log, 95 %) | 3.8e-15 |
+| Upper band | 1.3e-15 |
+| Median and its interval (time) | 0 |
+| Log-rank statistic (df 1 and df 3) | 2.1e-14 |
+| Log-rank p value | 3.5e-18 |
+
+Sabotage: replacing the log-log band with the plain linear Greenwood band turns the H2 test red (first difference
+0.0136 on the lower band); restoring it turns it green.
+
