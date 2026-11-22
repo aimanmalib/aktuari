@@ -6,7 +6,9 @@
     "fate": "Top 100 fate",
     "method": "Method",
     "receipts": "Receipts",
-    "feedback": "API feedback"
+    "feedback": "API feedback",
+    "cohorts": "Cohorts",
+    "findings": "Findings"
   },
   "lang": {
     "label": "Language",
@@ -44,11 +46,11 @@
     "col_survival": "Still active",
     "col_ci": "95% CI",
     "findings_title": "Findings",
-    "findings_pending": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each group compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share still active at 12 months.",
     "check_title": "Check it in 60 seconds",
     "check_headline": "Read the headline: each number links to the calls behind it.",
     "check_method": "Open the method: every definition is read from one config file.",
-    "check_receipts": "Open the receipts: endpoint, parameters, time, credits and the SHA-256 of each response."
+    "check_receipts": "Open the receipts: endpoint, parameters, time, credits and the SHA-256 of each response.",
+    "check_finding": "Open a finding: two groups, their sizes, 95% intervals and the test behind the gap."
   },
   "method": {
     "title": "Method",
@@ -97,5 +99,81 @@
     "mode_keyless": "keyless",
     "mode_keyed": "API key",
     "empty": "No calls recorded yet."
+  },
+  "cohorts": {
+    "title": "Survival by group",
+    "lede": "The same Kaplan–Meier estimate, split three ways: by the quarter of an asset's first data point, by its primary tag, and by the chain its token lives on. A group needs at least {n} assets with a known start date before its curve is drawn.",
+    "dim_quarter": "Birth quarter",
+    "dim_quarter_text": "The calendar quarter of the first data point CoinMarketCap holds for the asset.",
+    "dim_tag": "Primary tag",
+    "dim_tag_text": "The first of the listed CoinMarketCap tags the asset carries, in the order the method page gives. Assets with none of them form one group.",
+    "dim_chain": "Chain",
+    "dim_chain_text": "Native coins, the most common token platforms, and all other platforms together.",
+    "col_group": "Group",
+    "col_n": "Assets",
+    "col_inactive": "Inactive",
+    "col_at": "Still active at {months} months (95% CI)",
+    "col_median": "Median, months",
+    "not_drawn": "too few to draw",
+    "table_caption": "Counts and estimates per group. Source: {link}.",
+    "test": "Log-rank test across the {k} drawn groups: χ² {stat}, {df} degrees of freedom, p {p}.",
+    "label_no_tag": "No listed tag",
+    "label_native": "Native coin",
+    "label_other": "Other platforms",
+    "download": "Download the life tables of every drawn curve: {link} (derived statistics only, no asset rows).",
+    "noun_quarter": "birth quarter",
+    "noun_tag": "primary tag",
+    "noun_chain": "chain"
+  },
+  "cohort": {
+    "title": "{dimension}: {label}",
+    "lede": "{n} assets with a known start date; {inactive} are now inactive on CoinMarketCap.",
+    "not_drawn": "That is fewer than {min}, so no curve is drawn for this group.",
+    "chart_caption": "Share still active, by months since first data: {label}",
+    "table_caption": "Life table for this group. Source: {link}.",
+    "vs_rest": "Log-rank test, {label} against all other groups of this kind: χ² {stat}, {df} degree of freedom, p {p}.",
+    "siblings": "Other groups by {dimension}"
+  },
+  "findings": {
+    "title": "Findings",
+    "rule": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each group compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share still active at 12 months. At most {max} are shown, largest gap first.",
+    "list_title": "Comparisons that pass the rule",
+    "none": "No comparison passes the rule yet. The rule: at least {n} assets in each group, 95% intervals that do not overlap, and a gap of at least {d} percentage points at 12 months.",
+    "card": "{sa} against {sb} still active at {months} months: a gap of {d} points."
+  },
+  "finding": {
+    "title": "{a} and {b}: share still active at {months} months",
+    "statement": "{months} months after their first data point, {sa} (95% CI {ca}) of the {na} assets in {a} were still active on CoinMarketCap, against {sb} (95% CI {cb}) of the {nb} assets in {b}: a gap of {d} percentage points.",
+    "terms_title": "Exactly what was asked",
+    "question_term": "Question",
+    "question": "Grouping assets by {dimension}, what share of {a} and of {b} had not become inactive on CoinMarketCap {months} months after their first data point? Kaplan–Meier estimate; assets still active at the snapshot are censored.",
+    "test_term": "Test",
+    "test": "Log-rank over the whole curves: χ² {stat}, {df} degree of freedom, p {p}. The test compares curves; it says nothing about why they differ.",
+    "rule_term": "Selection",
+    "rule_link": "Chosen by the fixed findings rule"
+  },
+  "fate": {
+    "title": "What became of the top 100",
+    "lede": "For each snapshot of CoinMarketCap's historical rankings, the 100 assets ranked highest that day, and where each stands in today's catalogue.",
+    "pending": "The historical rankings have not been fetched yet, so this table is empty.",
+    "summary": "Of the {n} assets ranked in the top {top} on {date}, {inactive} are now inactive on CoinMarketCap and {still} are still in the top {top}.",
+    "chart_title": "Status today of each historical top {top}",
+    "chart_desc": "One bar per snapshot date: the share of that day's top {top} now active, now inactive, and untracked or no longer listed.",
+    "legend_active": "Active today",
+    "legend_inactive": "Inactive today",
+    "legend_other": "Untracked or not listed",
+    "table_caption": "Share of each historical top {top} by status today (latest snapshot {latest}). Source: {link}.",
+    "col_date": "Snapshot",
+    "col_n": "Ranked",
+    "col_active": "Active",
+    "col_inactive": "Inactive",
+    "col_other": "Untracked or not listed",
+    "col_still_top": "Still top {top}",
+    "download": "Download this table: {link}."
+  },
+  "feedback": {
+    "title": "Feedback on the CoinMarketCap API",
+    "lede": "What the API made possible, and where it got in the way, with the call that shows each point. The same text is in FEEDBACK.md in the repository.",
+    "pending": "The feedback write-up is not ready yet. Each point will come with a curl command and the receipt of the response it describes."
   }
 }

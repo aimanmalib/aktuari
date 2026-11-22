@@ -55,12 +55,36 @@ def inline(text: str) -> str:
 
 
 def markdown(text: str) -> str:
-    """Paragraphs, `## ` headings and `- ` lists, with inline code, emphasis and links. Enough for kandungan/."""
+    """Paragraphs, `## `/`### ` headings, `- ` lists and fenced code blocks, with inline code, emphasis and links."""
+    out = []
+    prose: list[str] = []
+    fence: list[str] | None = None
+    for line in text.strip().splitlines():
+        if line.startswith("```"):
+            if fence is None:
+                out.append(_blocks("\n".join(prose)))
+                prose, fence = [], []
+            else:
+                out.append(f"<pre><code>{esc(chr(10).join(fence))}</code></pre>")
+                fence = None
+        elif fence is not None:
+            fence.append(line)
+        else:
+            prose.append(line)
+    if fence is not None:
+        prose += ["```", *fence]
+    out.append(_blocks("\n".join(prose)))
+    return "\n".join(part for part in out if part)
+
+
+def _blocks(text: str) -> str:
     blocks = [b.strip("\n") for b in re.split(r"\n\s*\n", text.strip()) if b.strip()]
     out = []
     for block in blocks:
         lines = block.splitlines()
-        if block.startswith("## "):
+        if block.startswith("### "):
+            out.append(f"<h3>{inline(block[4:].strip())}</h3>")
+        elif block.startswith("## "):
             out.append(f"<h2>{inline(block[3:].strip())}</h2>")
         elif all(line.startswith("- ") for line in lines):
             items = "".join(f"<li>{inline(line[2:].strip())}</li>" for line in lines)
@@ -68,3 +92,17 @@ def markdown(text: str) -> str:
         else:
             out.append(f"<p>{inline(' '.join(line.strip() for line in lines))}</p>")
     return "\n".join(out)
+
+
+def p_value(p: float) -> str:
+    """Log-rank p-values: four decimals, or '< 0.0001' below that."""
+    return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
+
+
+def statistic(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def points(value: float) -> str:
+    """A gap between two shares, in percentage points."""
+    return f"{value:.1f}"

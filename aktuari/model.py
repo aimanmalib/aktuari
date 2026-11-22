@@ -13,10 +13,11 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
-from aktuari import config
+from aktuari import config, fate, findings, groups
+from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -27,36 +28,37 @@ def parse_moment(text: str) -> datetime:
     return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
 
 
+def lifetime(asset: dict, cfg: dict, snapshot: datetime) -> tuple[float | None, bool, str]:
+    """(months, is_event, outcome) for one asset following the definitions in config (PRD K6). `months` is None
+    when the asset is left out; `outcome` then names why ('excluded', 'no_birth', 'no_end', 'negative')."""
+    status = asset.get("status")
+    if status in config.get(cfg, "definitions.excluded_statuses"):
+        return None, False, "excluded"
+    if not asset.get("birth"):
+        return None, False, "no_birth"
+    birth = parse_moment(asset["birth"])
+    is_event = status == config.get(cfg, "definitions.death_status")
+    if is_event and not asset.get("last"):
+        return None, True, "no_end"
+    end = parse_moment(asset["last"]) if is_event else snapshot
+    months = (end - birth).total_seconds() / 86400 / float(config.get(cfg, "site.days_per_month"))
+    if months < 0:
+        return None, is_event, "negative"
+    return months, is_event, "used"
+
+
 def durations(assets: Iterable[dict], cfg: dict, snapshot: datetime) -> tuple[list[float], list[bool], Counter]:
     """(durations in months, event flags, counts by outcome) following the definitions in config (PRD K6)."""
-    death_status = config.get(cfg, "definitions.death_status")
-    excluded = set(config.get(cfg, "definitions.excluded_statuses"))
-    per_month = float(config.get(cfg, "site.days_per_month"))
     times: list[float] = []
     events: list[bool] = []
     counts: Counter = Counter()
     for asset in assets:
-        status = asset.get("status")
-        counts[f"status:{status}"] += 1
-        if status in excluded:
-            counts["excluded"] += 1
-            continue
-        if not asset.get("birth"):
-            counts["no_birth"] += 1
-            continue
-        birth = parse_moment(asset["birth"])
-        is_event = status == death_status
-        if is_event and not asset.get("last"):
-            counts["no_end"] += 1
-            continue
-        end = parse_moment(asset["last"]) if is_event else snapshot
-        months = (end - birth).total_seconds() / 86400 / per_month
-        if months < 0:
-            counts["negative"] += 1
-            continue
-        times.append(months)
-        events.append(is_event)
-        counts["used"] += 1
+        counts[f"status:{asset.get('status')}"] += 1
+        months, is_event, outcome = lifetime(asset, cfg, snapshot)
+        counts[outcome] += 1
+        if months is not None:
+            times.append(months)
+            events.append(is_event)
     return times, events, counts
 
 
@@ -103,15 +105,23 @@ def build(
     snapshot_at: str,
     source_kind: str,
     data_receipts: list[str] | None = None,
+    history: list[dict] | None = None,
+    current: dict | None = None,
 ) -> dict:
     """The full model. `receipts` are receipt dicts (see aktuari.receipts); `data_receipts` lists the SHA-256 of the
-    responses the assets came from (empty for a synthetic source)."""
+    responses the assets came from (empty for a synthetic source). `history` and `current` feed the fate table (see
+    aktuari.fate); without them the model has no fate table."""
     if source_kind not in SOURCE_KINDS:
         raise ValueError(f"unknown source kind: {source_kind}")
     snapshot = parse_moment(snapshot_at)
     times, events, counts = durations(assets, cfg, snapshot)
     curve = kaplan_meier(times, events, config.get(cfg, "definitions.confidence_level"))
     statuses = config.get(cfg, "api.map.listing_statuses")
+    grouper = Grouper.from_assets(assets, cfg, parse_moment)
+    data = groups.split(assets, cfg, snapshot, grouper, lifetime)
+    dimensions, drawn = {}, {}
+    for name in DIMENSIONS:
+        dimensions[name], drawn[name] = groups.dimension(name, data[name], cfg, grouper, summarise)
     return {
         "schema": SCHEMA_VERSION,
         "snapshot_at": snapshot_at,
@@ -125,6 +135,9 @@ def build(
             "no_end": counts["no_end"],
         },
         "overall": summarise(curve, times, cfg),
+        "groups": dimensions,
+        "findings": findings.select(dimensions, drawn, cfg),
+        "fate": fate.table(history or [], current or {}, cfg),
         "receipts": [_receipt_row(r) for r in receipts],
     }
 
@@ -141,7 +154,7 @@ def check(model: dict) -> list[str]:
     errors = []
     if model.get("schema") != SCHEMA_VERSION:
         errors.append(f"schema: expected {SCHEMA_VERSION}, got {model.get('schema')!r}")
-    for key in ("snapshot_at", "source", "counts", "overall", "receipts"):
+    for key in ("snapshot_at", "source", "counts", "overall", "groups", "findings", "fate", "receipts"):
         if key not in model:
             errors.append(f"missing key: {key}")
     if errors:
@@ -152,4 +165,7 @@ def check(model: dict) -> list[str]:
     for key in ("n", "events", "points", "table", "horizons", "median", "max_months", "confidence"):
         if key not in overall:
             errors.append(f"overall: missing key {key}")
+    for name in DIMENSIONS:
+        if name not in model["groups"]:
+            errors.append(f"groups: missing dimension {name}")
     return errors

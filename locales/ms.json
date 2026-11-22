@@ -6,7 +6,9 @@
     "fate": "Nasib 100 teratas",
     "method": "Kaedah",
     "receipts": "Resit",
-    "feedback": "Maklum balas API"
+    "feedback": "Maklum balas API",
+    "cohorts": "Kohort",
+    "findings": "Dapatan"
   },
   "lang": {
     "label": "Bahasa",
@@ -44,11 +46,11 @@
     "col_survival": "Masih aktif",
     "col_ci": "95% CI",
     "findings_title": "Dapatan",
-    "findings_pending": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap kumpulan yang dibanding, selang 95% yang tidak bertindih, dan beza sekurang-kurangnya {d} mata peratusan dalam bahagian yang masih aktif pada 12 bulan.",
     "check_title": "Semak dalam 60 saat",
     "check_headline": "Baca tajuk: setiap angka memaut ke panggilan di sebaliknya.",
     "check_method": "Buka kaedah: setiap takrif dibaca daripada satu fail config.",
-    "check_receipts": "Buka resit: titik akhir, parameter, masa, kredit dan SHA-256 setiap jawapan."
+    "check_receipts": "Buka resit: titik akhir, parameter, masa, kredit dan SHA-256 setiap jawapan.",
+    "check_finding": "Buka satu dapatan: dua kumpulan, saiznya, selang 95% dan ujian di sebalik jurangnya."
   },
   "method": {
     "title": "Kaedah",
@@ -97,5 +99,81 @@
     "mode_keyless": "tanpa kunci",
     "mode_keyed": "kunci API",
     "empty": "Belum ada panggilan direkod."
+  },
+  "cohorts": {
+    "title": "Kemandirian ikut kumpulan",
+    "lede": "Anggaran Kaplan–Meier yang sama, dipecah tiga cara: ikut suku tahun titik data pertama aset, ikut tag utamanya, dan ikut rantai tempat tokennya berada. Sesuatu kumpulan perlukan sekurang-kurangnya {n} aset bertarikh mula sebelum lengkungnya dilukis.",
+    "dim_quarter": "Suku tahun lahir",
+    "dim_quarter_text": "Suku tahun kalendar bagi titik data pertama yang CoinMarketCap simpan untuk aset itu.",
+    "dim_tag": "Tag utama",
+    "dim_tag_text": "Tag CoinMarketCap tersenarai yang pertama dibawa aset, ikut susunan di halaman kaedah. Aset tanpa mana-mana tag itu menjadi satu kumpulan.",
+    "dim_chain": "Rantai",
+    "dim_chain_text": "Syiling asli, platform token yang paling biasa, dan semua platform lain bersama.",
+    "col_group": "Kumpulan",
+    "col_n": "Aset",
+    "col_inactive": "Tidak aktif",
+    "col_at": "Masih aktif pada {months} bulan (SK 95%)",
+    "col_median": "Median, bulan",
+    "not_drawn": "terlalu sedikit untuk dilukis",
+    "table_caption": "Kiraan dan anggaran setiap kumpulan. Sumber: {link}.",
+    "test": "Ujian log-rank merentas {k} kumpulan yang dilukis: χ² {stat}, {df} darjah kebebasan, p {p}.",
+    "label_no_tag": "Tiada tag tersenarai",
+    "label_native": "Syiling asli",
+    "label_other": "Platform lain",
+    "download": "Muat turun jadual hayat setiap lengkung yang dilukis: {link} (statistik terbitan sahaja, tiada baris aset).",
+    "noun_quarter": "suku tahun lahir",
+    "noun_tag": "tag utama",
+    "noun_chain": "rantai"
+  },
+  "cohort": {
+    "title": "{dimension}: {label}",
+    "lede": "{n} aset bertarikh mula; {inactive} kini tidak aktif di CoinMarketCap.",
+    "not_drawn": "Itu kurang daripada {min}, jadi tiada lengkung dilukis untuk kumpulan ini.",
+    "chart_caption": "Bahagian masih aktif, ikut bulan sejak data pertama: {label}",
+    "table_caption": "Jadual hayat kumpulan ini. Sumber: {link}.",
+    "vs_rest": "Ujian log-rank, {label} berbanding semua kumpulan lain jenis ini: χ² {stat}, {df} darjah kebebasan, p {p}.",
+    "siblings": "Kumpulan lain ikut {dimension}"
+  },
+  "findings": {
+    "title": "Dapatan",
+    "rule": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap kumpulan yang dibanding, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang masih aktif pada 12 bulan. Paling banyak {max} dipapar, jurang terbesar dahulu.",
+    "list_title": "Perbandingan yang lulus peraturan",
+    "none": "Belum ada perbandingan yang lulus peraturan. Peraturannya: sekurang-kurangnya {n} aset dalam setiap kumpulan, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus pada 12 bulan.",
+    "card": "{sa} berbanding {sb} masih aktif pada {months} bulan: jurang {d} mata."
+  },
+  "finding": {
+    "title": "{a} dan {b}: bahagian masih aktif pada {months} bulan",
+    "statement": "{months} bulan selepas titik data pertama, {sa} (SK 95% {ca}) daripada {na} aset dalam {a} masih aktif di CoinMarketCap, berbanding {sb} (SK 95% {cb}) daripada {nb} aset dalam {b}: jurang {d} mata peratus.",
+    "terms_title": "Apa yang ditanya, dengan tepat",
+    "question_term": "Soalan",
+    "question": "Mengumpulkan aset ikut {dimension}, berapa bahagian {a} dan {b} yang belum menjadi tidak aktif di CoinMarketCap {months} bulan selepas titik data pertama? Anggaran Kaplan–Meier; aset yang masih aktif pada masa snapshot ditapis.",
+    "test_term": "Ujian",
+    "test": "Log-rank atas keseluruhan lengkung: χ² {stat}, {df} darjah kebebasan, p {p}. Ujian ini membandingkan lengkung; ia tidak menerangkan sebab perbezaannya.",
+    "rule_term": "Pemilihan",
+    "rule_link": "Dipilih oleh peraturan dapatan yang tetap"
+  },
+  "fate": {
+    "title": "Nasib 100 teratas",
+    "lede": "Untuk setiap snapshot kedudukan sejarah CoinMarketCap, 100 aset berkedudukan tertinggi pada hari itu, dan kedudukan setiap satu dalam katalog hari ini.",
+    "pending": "Kedudukan sejarah belum diambil, jadi jadual ini kosong.",
+    "summary": "Daripada {n} aset dalam {top} teratas pada {date}, {inactive} kini tidak aktif di CoinMarketCap dan {still} masih dalam {top} teratas.",
+    "chart_title": "Status hari ini bagi setiap {top} teratas sejarah",
+    "chart_desc": "Satu jalur setiap tarikh snapshot: bahagian {top} teratas hari itu yang kini aktif, kini tidak aktif, dan tidak dijejak atau tidak lagi tersenarai.",
+    "legend_active": "Aktif hari ini",
+    "legend_inactive": "Tidak aktif hari ini",
+    "legend_other": "Tidak dijejak atau tidak tersenarai",
+    "table_caption": "Bahagian setiap {top} teratas sejarah ikut status hari ini (snapshot terkini {latest}). Sumber: {link}.",
+    "col_date": "Snapshot",
+    "col_n": "Berkedudukan",
+    "col_active": "Aktif",
+    "col_inactive": "Tidak aktif",
+    "col_other": "Tidak dijejak atau tidak tersenarai",
+    "col_still_top": "Masih {top} teratas",
+    "download": "Muat turun jadual ini: {link}."
+  },
+  "feedback": {
+    "title": "Maklum balas tentang API CoinMarketCap",
+    "lede": "Apa yang API ini mungkinkan, dan di mana ia menghalang, dengan panggilan yang menunjukkan setiap perkara. Teks maklum balas ditulis dalam bahasa Inggeris; teks yang sama ada dalam FEEDBACK.md di repositori.",
+    "pending": "Tulisan maklum balas belum siap. Setiap perkara akan disertai arahan curl dan resit jawapan yang diterangkannya."
   }
 }

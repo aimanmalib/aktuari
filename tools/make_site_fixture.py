@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from aktuari import config, model  # noqa: E402
 
 SEED = 20261122
-ASSETS = 1500
+ASSETS = 5000
 SNAPSHOT = "2026-11-22T00:00:00Z"
 FIRST_BIRTH = datetime(2014, 1, 1, tzinfo=UTC)
 # Weibull lifetimes with shape < 1: most failures come early, as in a catalogue of new listings.
@@ -29,6 +29,27 @@ SHAPE = 0.7
 SCALE_DAYS = 1500
 UNTRACKED_SHARE = 0.08
 NO_BIRTH_SHARE = 0.02
+# Neutral group names: the sample build must not read as a claim about any real tag or chain.
+# (tag slug, share of assets, lifetime scale multiplier); assets past the last share have no tag.
+TAGS = (
+    ("sample-tag-a", 0.22, 0.45),
+    ("sample-tag-b", 0.18, 1.6),
+    ("sample-tag-c", 0.12, 1.0),
+    ("sample-tag-d", 0.03, 1.0),
+)
+# (platform slug, share of assets, lifetime scale multiplier); the rest are native coins.
+CHAINS = (("sample-chain-1", 0.36, 0.7), ("sample-chain-2", 0.14, 1.2), ("sample-chain-3", 0.04, 1.0))
+TOP = 100
+HISTORY_FIRST_YEAR = 2014
+
+
+def _pick(rng: random.Random, table: tuple) -> tuple[str | None, float]:
+    roll, edge = rng.random(), 0.0
+    for key, share, scale in table:
+        edge += share
+        if roll < edge:
+            return key, scale
+    return None, 1.0
 
 
 def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
@@ -39,7 +60,9 @@ def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
     for i in range(count):
         # Births skew recent: the catalogue grows each year.
         birth = FIRST_BIRTH + timedelta(days=int(span * rng.random() ** 0.6))
-        end = birth + timedelta(days=int(rng.weibullvariate(SCALE_DAYS, SHAPE)))
+        tag, tag_scale = _pick(rng, TAGS)
+        chain, chain_scale = _pick(rng, CHAINS)
+        end = birth + timedelta(days=int(rng.weibullvariate(SCALE_DAYS * tag_scale * chain_scale, SHAPE)))
         roll = rng.random()
         if roll < UNTRACKED_SHARE:
             status = "untracked"
@@ -55,9 +78,40 @@ def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
                 "birth": None if no_birth else birth.date().isoformat(),
                 "birth_source": "synthetic",
                 "last": end.date().isoformat() if status == "inactive" else None,
+                "end": end.date().isoformat(),
+                "tags": [tag] if tag else [],
+                "platform": {"slug": chain, "name": chain.replace("-", " ").capitalize()} if chain else None,
             }
         )
     return assets
+
+
+def history(assets: list[dict], seed: int = SEED) -> tuple[list[dict], dict]:
+    """Synthetic top-100 snapshots on the configured days of each year, and today's status and rank of each asset."""
+    rng = random.Random(seed + 1)  # noqa: S311 - reproducible test data, not security
+    cfg = config.load()
+    days = config.get(cfg, "api.listings_historical.month_days")
+    snapshot = model.parse_moment(SNAPSHOT)
+    snapshots = []
+    for year in range(HISTORY_FIRST_YEAR, snapshot.year + 1):
+        for day in days:
+            date = model.parse_moment(f"{year}-{day}")
+            if date > snapshot:
+                continue
+            alive = [
+                a["id"]
+                for a in assets
+                if a["birth"] and model.parse_moment(a["birth"]) <= date < model.parse_moment(a["end"])
+            ]
+            # Older assets are more likely to rank high: sort by a noisy age.
+            alive.sort(key=lambda i: assets[i - 1]["birth"] + str(rng.random())[:4])
+            if alive:
+                snapshots.append({"date": date.date().isoformat(), "ids": alive[:TOP]})
+    active = [a["id"] for a in assets if a["status"] == "active"]
+    active.sort(key=lambda i: (assets[i - 1]["birth"] or "9999") + str(rng.random())[:3])
+    rank = {asset_id: position + 1 for position, asset_id in enumerate(active)}
+    current = {a["id"]: {"status": a["status"], "rank": rank.get(a["id"])} for a in assets}
+    return snapshots, current
 
 
 def keyless_receipts(cfg: dict) -> list[dict]:
@@ -66,7 +120,17 @@ def keyless_receipts(cfg: dict) -> list[dict]:
 
 
 def build(cfg: dict) -> dict:
-    return model.build(synthetic_assets(), keyless_receipts(cfg), cfg, snapshot_at=SNAPSHOT, source_kind="synthetic")
+    assets = synthetic_assets()
+    snapshots, current = history(assets)
+    return model.build(
+        assets,
+        keyless_receipts(cfg),
+        cfg,
+        snapshot_at=SNAPSHOT,
+        source_kind="synthetic",
+        history=snapshots,
+        current=current,
+    )
 
 
 def render(document: dict) -> str:

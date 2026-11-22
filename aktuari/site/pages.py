@@ -2,44 +2,21 @@
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass
-from pathlib import Path
-
 from aktuari import config
-from aktuari.site import chart
-from aktuari.site.fmt import Text, esc, integer, markdown, months, percent, percent_range
+from aktuari.site import pages_fate, pages_groups
+from aktuari.site.context import DATA_ANCHOR, PATHS, Context
+from aktuari.site.figure import figure
+from aktuari.site.fmt import Text, esc, integer, months, percent
 
-# Page key -> path under the locale root. Paths follow the project plan, the same in every language.
-PATHS = {"home": "", "method": "kaedah/", "receipts": "resit/"}
-DATA_ANCHOR = "data"
-# 60-second check: step key -> page it sends the reader to. Steps whose page is not built are left out.
-CHECK_STEPS = (("check_headline", "home"), ("check_method", "method"), ("check_receipts", "receipts"))
+__all__ = ["DATA_ANCHOR", "PATHS", "Context", "PAGES", "instances", "title"]
 
-
-@dataclass(frozen=True)
-class Context:
-    t: Text
-    cfg: dict
-    model: dict
-    root: Path
-    built: tuple[str, ...]
-
-    @property
-    def code(self) -> str:
-        return self.t.code
-
-    def href(self, page: str, code: str | None = None, anchor: str = "") -> str:
-        code = code or self.code
-        prefix = "" if code == config.get(self.cfg, "site.default_locale") else f"{code}/"
-        return f"/{prefix}{PATHS[page]}" + (f"#{anchor}" if anchor else "")
-
-    def num(self, text: str) -> str:
-        """A published number: always a link to where it comes from (PRD H6)."""
-        return f'<a class="num" href="{self.href("receipts", anchor=DATA_ANCHOR)}">{esc(text)}</a>'
-
-    def content(self, name: str) -> str:
-        return markdown((self.root / "kandungan" / self.code / f"{name}.md").read_text(encoding="utf-8"))
+# 60-second check (PRD M4): step key -> page it sends the reader to. Steps whose page is not built are left out.
+CHECK_STEPS = (
+    ("check_headline", "home"),
+    ("check_finding", "findings"),
+    ("check_method", "method"),
+    ("check_receipts", "receipts"),
+)
 
 
 def home(ctx: Context) -> str:
@@ -60,7 +37,6 @@ def home(ctx: Context) -> str:
     first = overall["horizons"][0] if overall["horizons"] else None
     if first:
         lede.append(t("home.lede_horizon", share=ctx.num(percent(first["survival"])), months=first["months"]))
-    findings = config.get(ctx.cfg, "findings")
     steps = "".join(
         f'<li><a href="{ctx.href(page, anchor="headline" if page == "home" else "")}">{t("home." + key)}</a></li>'
         for key, page in CHECK_STEPS
@@ -75,47 +51,13 @@ def home(ctx: Context) -> str:
 <div class="pair">
   <section aria-labelledby="h-findings">
     <h2 id="h-findings">{t("home.findings_title")}</h2>
-    <p>{t("home.findings_pending", n=integer(findings["min_n_per_group"]), d=findings["min_diff_points_12m"])}</p>
+    {pages_groups.finding_cards(ctx, config.get(ctx.cfg, "site.home_findings"))}
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">{t("home.check_title")}</h2>
     <ol class="steps">{steps}</ol>
   </section>
 </div>
-"""
-
-
-def figure(ctx: Context, curve: dict, chart_id: str) -> str:
-    t = ctx.t
-    labels = {
-        "title": t("home.chart_title"),
-        "desc": t("home.chart_desc"),
-        "axis_x": t("home.axis_x"),
-        "at": t("home.chart_at", s="{s}", m="{m}"),
-        "median": t("home.chart_median", m="{m}"),
-    }
-    ticks = config.get(ctx.cfg, "site.chart_tick_months")
-    svgs = "".join(chart.render(curve, kind, ticks[kind], labels, f"{chart_id}-{kind}") for kind in chart.SHAPES)
-    data = json.dumps({"points": curve["points"], "readout": t.raw("home.readout")}, separators=(",", ":"))
-    link = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
-    rows = "".join(
-        f'<tr><th scope="row">{row["months"]}</th><td>{integer(row["at_risk"])}</td>'
-        f"<td>{percent(row['survival'])}</td><td>{percent_range(row['lower'], row['upper'])}</td></tr>"
-        for row in curve["table"]
-    )
-    return f"""
-<figure class="plate" data-curve="{chart_id}">
-  <figcaption>{t("home.chart_title")}</figcaption>
-  <div class="plate-art">{svgs}</div>
-  <p class="readout" aria-live="polite" data-hint="{t("home.readout_hint")}">{t("home.readout_hint")}</p>
-  <script type="application/json" class="curve-data">{data.replace("</", "<\\/")}</script>
-</figure>
-<table class="life">
-  <caption>{t("home.table_caption", link=link)}</caption>
-  <thead><tr><th scope="col">{t("home.col_months")}</th><th scope="col">{t("home.col_at_risk")}</th>
-  <th scope="col">{t("home.col_survival")}</th><th scope="col">{t("home.col_ci")}</th></tr></thead>
-  <tbody>{rows}</tbody>
-</table>
 """
 
 
@@ -228,4 +170,36 @@ def _receipt_row(t: Text, r: dict, used: bool) -> str:
     return f'<tr id="r-{esc(sha[:12])}">{tds}</tr>'
 
 
-PAGES = {"home": home, "method": method, "receipts": receipts}
+PAGES = {
+    "home": home,
+    "cohorts": pages_groups.cohorts,
+    "cohort": pages_groups.cohort,
+    "fate": pages_fate.fate,
+    "findings": pages_groups.findings,
+    "finding": pages_groups.finding,
+    "method": method,
+    "receipts": receipts,
+    "feedback": pages_fate.feedback,
+}
+TITLES = {"cohort": pages_groups.cohort_title, "finding": pages_groups.finding_title}
+
+
+def instances(document: dict) -> list[tuple[str, str]]:
+    """Every (page, slug) the model calls for: one page per group and per finding, one of each other page."""
+    out = []
+    for page, path in PATHS.items():
+        if page == "cohort":
+            out += [(page, f"{d}-{g['key']}") for d, s in document["groups"].items() for g in s["groups"]]
+        elif page == "finding":
+            out += [(page, f["id"]) for f in document["findings"]]
+        elif "{slug}" not in path:
+            out.append((page, ""))
+    return out
+
+
+def title(ctx: Context) -> str:
+    return (
+        TITLES[ctx.page](ctx)
+        if ctx.page in TITLES
+        else ctx.t("home.title" if ctx.page == "home" else f"{ctx.page}.title")
+    )

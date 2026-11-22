@@ -30,6 +30,15 @@ class Collector(HTMLParser):
         return [(t, a) for t, a in self.tags if name in (a.get("class") or "").split()]
 
 
+def small(document: dict) -> dict:
+    """The fixture without group and finding pages: for tests about the builder itself, which need no 140 pages."""
+    out = copy.deepcopy(document)
+    for summary in out["groups"].values():
+        summary["groups"] = []
+    out["findings"] = []
+    return out
+
+
 def parse(text: str) -> Collector:
     collector = Collector()
     collector.feed(text)
@@ -51,34 +60,39 @@ class SiteBuildTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def page(self, code: str, key: str) -> str:
+    def page(self, code: str, key: str, slug: str = "") -> str:
         prefix = "" if code == self.default else f"{code}/"
-        return (self.out / prefix / pages.PATHS[key] / "index.html").read_text(encoding="utf-8")
+        path = pages.PATHS[key].replace("{slug}", slug)
+        return (self.out / prefix / path / "index.html").read_text(encoding="utf-8")
 
     def test_every_page_in_every_locale(self):
-        self.assertEqual(len(self.written), len(self.codes) * len(pages.PAGES))
+        instances = pages.instances(self.model)
+        self.assertEqual(len(self.written), len(self.codes) * len(instances))
+        self.assertEqual({key for key, _ in instances}, set(pages.PAGES))
         for code in self.codes:
-            for key in pages.PAGES:
-                text = self.page(code, key)
+            for key, slug in instances:
+                text = self.page(code, key, slug)
                 self.assertIn(f'<html lang="{code}">', text)
                 # The chart readout template (JSON for the script) keeps its placeholders on purpose.
                 visible = re.sub(r'<script type="application/json".*?</script>', "", text, flags=re.S)
                 found = re.search(r"\{[a-z_]+\}", visible)
-                self.assertIsNone(found, f"unfilled placeholder in {code}/{key}")
+                self.assertIsNone(found, f"unfilled placeholder in {code}/{key}/{slug}")
 
     def test_numbers_link_to_their_source(self):
         for code in self.codes:
             receipts = pages.Context(fmt.Text(code, {}), self.cfg, self.model, config.ROOT, ()).href(
                 "receipts", anchor=pages.DATA_ANCHOR
             )
-            for key in ("home", "method"):
-                nums = parse(self.page(code, key)).having_class("num")
-                self.assertTrue(nums, f"no published numbers on {code}/{key}")
+            for key, slug in pages.instances(self.model):
+                nums = parse(self.page(code, key, slug)).having_class("num")
+                if key in ("home", "method", "cohort", "finding", "fate"):
+                    self.assertTrue(nums, f"no published numbers on {code}/{key}/{slug}")
                 for tag, attrs in nums:
                     self.assertEqual((tag, attrs.get("href")), ("a", receipts))
-        en = [len(parse(self.page(self.default, k)).having_class("num")) for k in pages.PAGES]
+        instances = pages.instances(self.model)
+        en = [len(parse(self.page(self.default, k, s)).having_class("num")) for k, s in instances]
         for code in self.codes:
-            self.assertEqual([len(parse(self.page(code, k)).having_class("num")) for k in pages.PAGES], en)
+            self.assertEqual([len(parse(self.page(code, k, s)).having_class("num")) for k, s in instances], en)
 
     def test_receipts_page_lists_every_call_and_the_data_source(self):
         text = self.page(self.default, "receipts")
@@ -92,9 +106,10 @@ class SiteBuildTest(unittest.TestCase):
             self.assertRegex(self.page(code, "home"), r'<caption>[^<]*<a href="[^"]*#data">')
 
     def test_language_switch_points_to_the_same_page(self):
-        for key, path in pages.PATHS.items():
-            self.assertIn(f'href="/ms/{path}" hreflang="ms"', self.page("en", key))
-            self.assertIn(f'href="/{path}" hreflang="en"', self.page("ms", key))
+        for key, slug in pages.instances(self.model):
+            path = pages.PATHS[key].replace("{slug}", slug)
+            self.assertIn(f'href="/ms/{path}" hreflang="ms"', self.page("en", key, slug))
+            self.assertIn(f'href="/{path}" hreflang="en"', self.page("ms", key, slug))
 
     def test_static_assets_are_versioned_by_content(self):
         text = self.page(self.default, "home")
@@ -106,12 +121,12 @@ class SiteBuildTest(unittest.TestCase):
     def test_attribution_on_every_page(self):
         url = config.get(self.cfg, "site.attribution_url")
         for code in self.codes:
-            for key in pages.PAGES:
-                self.assertIn(f'<a href="{url}">Data: CoinMarketCap API</a>', self.page(code, key))
+            for key, slug in pages.instances(self.model):
+                self.assertIn(f'<a href="{url}">Data: CoinMarketCap API</a>', self.page(code, key, slug))
 
     def test_synthetic_notice_follows_the_source(self):
         self.assertIn('class="notice"', self.page(self.default, "home"))
-        real = copy.deepcopy(self.model)
+        real = small(self.model)
         real["source"] = {"kind": "store", "data_receipts": [self.model["receipts"][0]["sha256"]]}
         with tempfile.TemporaryDirectory() as tmp:
             build.build(self.cfg, real, Path(tmp) / "s")
@@ -126,13 +141,18 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn(f'class="km km-{kind}"', text)
         self.assertEqual(text.count('class="km-line"'), len(chart.SHAPES))
         data = re.search(r'<script type="application/json" class="curve-data">(.*?)</script>', text, re.S)
-        self.assertEqual(len(json.loads(data.group(1))["points"]), len(self.model["overall"]["points"]))
+        reading = json.loads(data.group(1))["points"]
+        wide = chart.SHAPES["wide"]
+        t_max = chart.axis_max(self.model["overall"]["max_months"], config.get(self.cfg, "site.chart_tick_months.wide"))
+        columns = wide["width"] - wide["left"] - wide["right"]
+        self.assertEqual(reading, chart.thin(self.model["overall"]["points"], t_max, columns))
+        self.assertLessEqual(len(reading), columns + 1)
 
 
 class OutputFolderTest(unittest.TestCase):
     def test_refuses_a_foreign_non_empty_folder(self):
         cfg = config.load()
-        doc = build.load_model(config.ROOT / config.get(cfg, "paths.fixture_model"))
+        doc = small(build.load_model(config.ROOT / config.get(cfg, "paths.fixture_model")))
         with tempfile.TemporaryDirectory() as tmp:
             foreign = Path(tmp) / "mine"
             foreign.mkdir()
@@ -171,6 +191,17 @@ class HelpersTest(unittest.TestCase):
         expected = [(frame.x(0), ys[0]), (frame.x(2), ys[0]), (frame.x(2), ys[1]), (frame.x(5), ys[1])]
         expected += [(frame.x(5), ys[2]), (frame.x(8), ys[2])]
         self.assertEqual(vertices, expected)
+
+    def test_thin_keeps_the_last_step_in_each_column(self):
+        points = [
+            [0, 1.0, 1.0, 1.0],
+            [0.1, 0.9, 0.8, 1.0],
+            [0.2, 0.8, 0.7, 0.9],
+            [5.0, 0.5, 0.4, 0.6],
+            [9.9, 0.2, 0.1, 0.3],
+        ]
+        self.assertEqual(chart.thin(points, 10, 10), [points[0], points[2], points[3], points[4]])
+        self.assertEqual(chart.thin(points[:2], 10, 10), points[:2])
 
     def test_axis_rounds_up_to_a_tick(self):
         self.assertEqual(chart.axis_max(143.3, 12), 144)

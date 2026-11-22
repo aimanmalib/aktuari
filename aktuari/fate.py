@@ -1,0 +1,35 @@
+"""Fate of the top 100 (PRD K8): what became of the assets ranked at each historical snapshot.
+
+A snapshot is `{"date": "2018-01-01", "ids": [id, ...]}` with ids in rank order, as read from
+`/v1/cryptocurrency/listings/historical`. `current` maps an asset id to `{"status", "rank"}` from today's map and
+listings; an id missing from it is counted as `unknown`.
+"""
+
+from __future__ import annotations
+
+from aktuari import config
+
+OUTCOMES = ("active", "inactive", "untracked", "unknown")
+
+
+def row(snapshot: dict, current: dict, top: int) -> dict:
+    ids = snapshot["ids"][:top]
+    counts = dict.fromkeys(OUTCOMES, 0)
+    still_top = 0
+    for asset_id in ids:
+        now = current.get(asset_id)
+        status = now["status"] if now and now.get("status") in OUTCOMES else "unknown"
+        counts[status] += 1
+        rank = now.get("rank") if now else None
+        if status == "active" and rank is not None and rank <= top:
+            still_top += 1
+    return {"date": snapshot["date"], "n": len(ids), **counts, "still_top": still_top}
+
+
+def table(snapshots: list[dict], current: dict, cfg: dict) -> dict | None:
+    """The fate table, oldest snapshot first; None when there are no historical snapshots yet."""
+    if not snapshots:
+        return None
+    top = config.get(cfg, "api.listings_historical.limit")
+    rows = [row(s, current, top) for s in sorted(snapshots, key=lambda s: s["date"])]
+    return {"top": top, "outcomes": list(OUTCOMES), "rows": rows}

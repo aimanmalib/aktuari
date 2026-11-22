@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -10,7 +11,8 @@ from pathlib import Path
 from string import Template
 
 from aktuari import config, i18n, model
-from aktuari.site import pages
+from aktuari.site import downloads, pages
+from aktuari.site.context import DOWNLOADS, NAV, PARENT
 from aktuari.site.fmt import Text, esc
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +21,7 @@ LAYOUT = HERE / "templates" / "layout.html"
 MARKER = ".aktuari-site"
 LANG_STORAGE_KEY = "aktuari.lang"
 PRELOAD_FONT = "fonts/source-serif-4-latin.woff2"
-STYLESHEETS = ("base.css", "data.css")
+STYLESHEETS = ("base.css", "data.css", "groups.css")
 
 
 class BuildError(RuntimeError):
@@ -45,21 +47,24 @@ def asset_version(path: Path) -> str:
 
 def _nav(ctx: pages.Context, current: str) -> str:
     items = []
-    for page in ctx.built:
+    current = PARENT.get(current, current)
+    for page in NAV:
+        if page not in ctx.built:
+            continue
         aria = ' aria-current="page"' if page == current else ""
         items.append(f'<li><a href="{ctx.href(page)}"{aria}>{ctx.t("nav." + page)}</a></li>')
     return "".join(items)
 
 
-def _alternates(ctx: pages.Context, page: str, codes: list[str]) -> str:
+def _alternates(ctx: pages.Context, codes: list[str]) -> str:
     base = config.get(ctx.cfg, "site.url").rstrip("/")
-    links = [f'<link rel="alternate" hreflang="{c}" href="{base}{ctx.href(page, c)}">' for c in codes]
+    links = [f'<link rel="alternate" hreflang="{c}" href="{base}{ctx.here(c)}">' for c in codes]
     return "\n".join(links)
 
 
-def _lang_redirect(ctx: pages.Context, page: str, codes: list[str]) -> str:
+def _lang_redirect(ctx: pages.Context, codes: list[str]) -> str:
     """Send a reader who chose another language to the same page in that language, before first paint."""
-    targets = json.dumps({c: ctx.href(page, c) for c in codes})
+    targets = json.dumps({c: ctx.here(c) for c in codes})
     key = json.dumps(LANG_STORAGE_KEY)
     return (
         f"try{{var l=localStorage.getItem({key}),a={targets};"
@@ -67,10 +72,9 @@ def _lang_redirect(ctx: pages.Context, page: str, codes: list[str]) -> str:
     )
 
 
-def render_page(ctx: pages.Context, page: str, codes: list[str], urls: dict[str, str]) -> str:
-    t, cfg = ctx.t, ctx.cfg
+def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> str:
+    t, cfg, page = ctx.t, ctx.cfg, ctx.page
     other = next(c for c in codes if c != ctx.code) if len(codes) > 1 else ctx.code
-    title_key = "home.title" if page == "home" else f"{page}.title"
     site_name = config.get(cfg, "site.name")
     notice = ""
     if ctx.model["source"]["kind"] == "synthetic":
@@ -78,20 +82,20 @@ def render_page(ctx: pages.Context, page: str, codes: list[str], urls: dict[str,
         notice = f'<aside class="notice" role="note"><p>{t("sample.notice", n=n)}</p></aside>'
     values = {
         "lang": ctx.code,
-        "title": f"{t(title_key)} · {esc(site_name)}",
+        "title": f"{pages.title(ctx)} · {esc(site_name)}",
         "description": t("meta.description"),
-        "alternates": _alternates(ctx, page, codes),
+        "alternates": _alternates(ctx, codes),
         "font_url": urls["font"],
         "stylesheets": urls["css"],
         "js_url": urls["js"],
-        "lang_redirect": _lang_redirect(ctx, page, codes).replace("</", "<\\/"),
+        "lang_redirect": _lang_redirect(ctx, codes).replace("</", "<\\/"),
         "skip": t("skip"),
         "home_url": ctx.href("home"),
         "site_name": esc(site_name),
         "tagline": esc(config.get(cfg, "site.tagline")[ctx.code]),
         "nav_label": t("nav.label"),
         "nav": _nav(ctx, page),
-        "other_url": ctx.href(page, other),
+        "other_url": ctx.here(other),
         "other_lang": other,
         "lang_label": t("lang.label"),
         "lang_switch": t("lang.switch"),
@@ -134,12 +138,16 @@ def build(cfg: dict, document: dict, out: Path, root: Path = config.ROOT) -> lis
         built = tuple(pages.PAGES)
         written = []
         for code in codes:
-            ctx = pages.Context(Text(code, i18n.load(code)), cfg, document, root, built)
-            for page in built:
-                target = staging / ctx.href(page).lstrip("/") / "index.html"
+            base = pages.Context(Text(code, i18n.load(code)), cfg, document, root, built)
+            for page, slug in pages.instances(document):
+                ctx = dataclasses.replace(base, page=page, slug=slug)
+                target = staging / ctx.here().lstrip("/") / "index.html"
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(render_page(ctx, page, codes, urls), encoding="utf-8")
+                target.write_text(render_page(ctx, codes, urls), encoding="utf-8")
                 written.append(out / target.relative_to(staging))
+        (staging / DOWNLOADS).mkdir(parents=True, exist_ok=True)
+        for name, text in downloads.files(document).items():
+            (staging / DOWNLOADS / name).write_text(text, encoding="utf-8")
         (staging / MARKER).write_text("built by aktuari bina\n", encoding="utf-8")
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)

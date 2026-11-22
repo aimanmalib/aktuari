@@ -11,7 +11,8 @@
     "attribution_url": "https://coinmarketcap.com/api/",
     "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
     "chart_tick_months": {"wide": 12, "narrow": 24},
-    "days_per_month": 30.4375
+    "days_per_month": 30.4375,
+    "home_findings": 3
   },
   "event": {
     "name": "Build with CMC: API Hackathon Round 2",

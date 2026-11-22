@@ -45,6 +45,17 @@ def axis_max(max_months: float, tick: int) -> float:
     return max(tick, math.ceil(max_months / tick) * tick)
 
 
+def thin(points: list[list[float]], t_max: float, columns: float) -> list[list[float]]:
+    """Keep the first point and the last point in each plot column. The curve is a step function that only falls, so
+    the dropped points change nothing a reader can see; the page stays small for catalogues of thousands of assets."""
+    if len(points) <= 2:
+        return points
+    kept: dict[int, list[float]] = {}
+    for point in points[1:]:
+        kept[int(min(point[0], t_max) / t_max * columns)] = point
+    return [points[0], *kept.values()]
+
+
 def step_path(frame: Frame, times: list[float], values: list[float], end: float) -> list[tuple[float, float]]:
     """Vertices of a right-continuous step function from times[0] to `end`."""
     vertices = [(frame.x(times[0]), frame.y(values[0]))]
@@ -61,11 +72,14 @@ def _d(vertices: list[tuple[float, float]], close: bool = False) -> str:
     return f"M{head[0]:g} {head[1]:g} {body}{' Z' if close else ''}"
 
 
-def render(curve: dict, kind: str, tick: int, labels: dict[str, str], chart_id: str) -> str:
-    """One SVG. `labels` holds escaped text: title, desc, axis_x, at (with {s} and {m}), median (with {m})."""
+def render(
+    curve: dict, kind: str, tick: int, labels: dict[str, str], chart_id: str, max_months: float | None = None
+) -> str:
+    """One SVG. `labels` holds escaped text: title, desc, axis_x, at (with {s} and {m}), median (with {m}).
+    `max_months` widens the time axis, so that charts shown side by side share one scale."""
     shape = SHAPES[kind]
-    frame = Frame(shape, axis_max(curve["max_months"], tick))
-    points = curve["points"]
+    frame = Frame(shape, axis_max(max(curve["max_months"], max_months or 0), tick))
+    points = thin(curve["points"], frame.t_max, frame.x1 - frame.x0)
     times = [p[0] for p in points]
     end = curve["max_months"]
     line = step_path(frame, times, [p[1] for p in points], end)

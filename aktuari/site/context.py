@@ -1,0 +1,78 @@
+"""What every page function receives: locale text, config, model, and how to link to other pages."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from aktuari import config
+from aktuari.site.fmt import Text, esc, markdown
+
+# Page key -> path under the locale root, the same in every language. `{slug}` pages are built once per group or
+# finding in the model.
+PATHS = {
+    "home": "",
+    "cohorts": "kohort/",
+    "cohort": "kohort/{slug}/",
+    "fate": "nasib/",
+    "findings": "dapatan/",
+    "finding": "dapatan/{slug}/",
+    "method": "kaedah/",
+    "receipts": "resit/",
+    "feedback": "maklum-balas/",
+}
+# Pages listed in the navigation; a detail page marks its index page as current.
+NAV = ("home", "cohorts", "fate", "findings", "method", "receipts", "feedback")
+PARENT = {"cohort": "cohorts", "finding": "findings"}
+DATA_ANCHOR = "data"
+DOWNLOADS = "data/"
+
+
+@dataclass(frozen=True)
+class Context:
+    t: Text
+    cfg: dict
+    model: dict
+    root: Path
+    built: tuple[str, ...]
+    page: str = "home"
+    slug: str = ""
+
+    @property
+    def code(self) -> str:
+        return self.t.code
+
+    def href(self, page: str, code: str | None = None, anchor: str = "", slug: str = "") -> str:
+        code = code or self.code
+        prefix = "" if code == config.get(self.cfg, "site.default_locale") else f"{code}/"
+        path = PATHS[page].replace("{slug}", slug)
+        return f"/{prefix}{path}" + (f"#{anchor}" if anchor else "")
+
+    def here(self, code: str | None = None) -> str:
+        """This page in another language."""
+        return self.href(self.page, code, slug=self.slug)
+
+    def num(self, text: str) -> str:
+        """A published number: always a link to where it comes from (PRD H6)."""
+        return f'<a class="num" href="{self.href("receipts", anchor=DATA_ANCHOR)}">{esc(text)}</a>'
+
+    def content(self, name: str) -> str:
+        return markdown((self.root / "kandungan" / self.code / f"{name}.md").read_text(encoding="utf-8"))
+
+    def optional_content(self, name: str) -> str:
+        path = self.root / "kandungan" / self.code / f"{name}.md"
+        return markdown(path.read_text(encoding="utf-8")) if path.exists() else ""
+
+    def group_label(self, dimension: str, entry: dict) -> str:
+        """A group's display label: its own label, or the locale text for the catch-all groups."""
+        if entry.get("label"):
+            return esc(entry["label"])
+        roles = {
+            config.get(self.cfg, "groups.tags.no_tag_key"): "no_tag",
+            config.get(self.cfg, "groups.chains.native_key"): "native",
+            config.get(self.cfg, "groups.chains.other_key"): "other",
+        }
+        return self.t(f"cohorts.label_{roles.get(entry['key'], 'other')}")
+
+    def group(self, dimension: str, key: str) -> dict | None:
+        return next((g for g in self.model["groups"][dimension]["groups"] if g["key"] == key), None)

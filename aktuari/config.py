@@ -23,6 +23,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.chart_tick_months.wide": int,
     "site.chart_tick_months.narrow": int,
     "site.days_per_month": (int, float),
+    "site.home_findings": int,
     "event.name": str,
     "api.base_url": str,
     "api.keyless_base_url": str,
