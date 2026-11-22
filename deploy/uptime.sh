@@ -12,7 +12,7 @@ until_utc=$(/usr/bin/python3 -I -c 'import json,sys; print(json.load(open(sys.ar
 notify() { [ -z "${NOTIFY_CMD:-}" ] || "$NOTIFY_CMD" "$1" "$2" || true; }
 
 code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "https://$AKTUARI_DOMAIN/" || true)
-read -r fails alerted < .uptime-state 2>/dev/null || { fails=0; alerted=0; }
+{ read -r fails alerted < .uptime-state; } 2>/dev/null || { fails=0; alerted=0; }
 if [ "$code" = 200 ]; then
   [ "$alerted" = 0 ] || notify "aktuari is back: https://$AKTUARI_DOMAIN/ answers 200 again." info
   echo "0 0" > .uptime-state; exit 0

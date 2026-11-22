@@ -90,6 +90,19 @@ class ImageAndRouteTest(unittest.TestCase):
         self.assertIn("compress: {}", text)
 
 
+class EntrypointTest(unittest.TestCase):
+    def test_a_given_command_runs_instead_of_the_server(self):
+        # deploy/refresh.sh runs fetch/compute/build through the same image: the entrypoint must hand over.
+        result = subprocess.run(
+            ["sh", str(DEPLOY / "entrypoint.sh"), "echo", "handed-over"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        self.assertEqual((result.returncode, result.stdout), (0, "handed-over\n"), result.stderr)
+
+
 class CronTest(unittest.TestCase):
     def test_refresh_time_follows_config_in_utc_and_paths_are_absolute(self):
         box = Sandbox(self)
@@ -123,7 +136,8 @@ class UptimeTest(unittest.TestCase):
 
     def test_one_failure_is_not_reported(self):
         box = Sandbox(self)
-        box.run("uptime.sh", STUB_CODE="000")
+        first = box.run("uptime.sh", STUB_CODE="000")
+        self.assertEqual(first.stderr, "")
         box.run("uptime.sh", STUB_CODE="200")
         self.assertFalse([line for line in box.log() if line.startswith("notify")])
 
