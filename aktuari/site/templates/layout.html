@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<meta name="color-scheme" content="light dark">
+$alternates
+<link rel="preload" href="$font_url" as="font" type="font/woff2" crossorigin>
+$stylesheets
+<script>$lang_redirect</script>
+<script src="$js_url" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">$skip</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="mark"><a href="$home_url">$site_name</a></p>
+    <p class="tagline">$tagline</p>
+    <nav class="nav" aria-label="$nav_label">
+      <ul>$nav</ul>
+      <a class="lang" href="$other_url" hreflang="$other_lang" lang="$other_lang" data-lang="$other_lang" aria-label="$lang_label: $lang_switch">$lang_switch</a>
+    </nav>
+  </div>
+</header>
+$notice
+<main id="main" class="page page-$page">
+$body
+</main>
+<footer class="colophon">
+  <p><a href="$attribution_url">$attribution</a></p>
+  <p>$not_advice</p>
+  <p class="snapshot">$snapshot</p>
+</footer>
+</body>
+</html>

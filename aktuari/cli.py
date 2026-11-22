@@ -34,12 +34,35 @@ def cmd_semak(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bina(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from aktuari.site import build
+
+    try:
+        cfg = config.load(args.config)
+    except config.ConfigError as exc:
+        print(f"config: FAIL: {exc}", file=sys.stderr)
+        return 1
+    source = args.fixture or config.get(cfg, "paths.fixture_model" if args.use_fixture else "paths.model")
+    source_path = Path(source) if Path(source).is_absolute() else config.ROOT / source
+    out = Path(args.out or config.get(cfg, "paths.site_dir"))
+    out = out if out.is_absolute() else config.ROOT / out
+    try:
+        written = build.build(cfg, build.load_model(source_path), out)
+    except build.BuildError as exc:
+        print(f"bina: FAIL: {exc}", file=sys.stderr)
+        return 1
+    print(f"bina: OK ({len(written)} pages from {source_path.name} into {out})")
+    return 0
+
+
 def cmd_not_built(args: argparse.Namespace) -> int:
     print(f"aktuari {args.command}: not built yet", file=sys.stderr)
     return EXIT_NOT_BUILT
 
 
-HANDLERS = {"semak": cmd_semak}
+HANDLERS = {"semak": cmd_semak, "bina": cmd_bina}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,8 +70,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"aktuari {__version__}")
     parser.add_argument("--config", default=None, help="path to the config file (default: config/aktuari.json)")
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
-    for name, summary in COMMANDS.items():
-        sub.add_parser(name, help=summary, description=summary)
+    commands = {name: sub.add_parser(name, help=summary, description=summary) for name, summary in COMMANDS.items()}
+    bina = commands["bina"]
+    bina.add_argument(
+        "--fixture",
+        dest="use_fixture",
+        action="store_true",
+        help="build from the offline fixture model (config paths.fixture_model) instead of paths.model",
+    )
+    bina.add_argument("--model", dest="fixture", default=None, help="build from this model JSON file")
+    bina.add_argument("--out", default=None, help="output folder (default: config paths.site_dir)")
     return parser
 
 

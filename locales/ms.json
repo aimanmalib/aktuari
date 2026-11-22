@@ -1,5 +1,6 @@
 {
   "nav": {
+    "label": "Halaman",
     "home": "Utama",
     "search": "Cari",
     "fate": "Nasib 100 teratas",
@@ -11,8 +12,90 @@
     "label": "Bahasa",
     "switch": "English"
   },
+  "skip": "Langkau ke kandungan",
+  "meta": {
+    "description": "Jadual kemandirian Kaplan–Meier untuk katalog CoinMarketCap: berapa lama syiling tersenarai kekal aktif, dengan selang 95% dan resit bagi setiap panggilan API."
+  },
+  "sample": {
+    "notice": "Binaan contoh. Angka di halaman ini datang daripada katalog sintetik {n} aset yang dibuat untuk ujian luar talian, bukan daripada CoinMarketCap. Halaman resit menyenaraikan panggilan API sebenar yang dibuat projek ini."
+  },
   "footer": {
     "attribution": "Data: CoinMarketCap API",
-    "not_advice": "Bukan nasihat kewangan. Tidak aktif di CoinMarketCap tidak bermakna projek itu sudah tamat."
+    "not_advice": "Bukan nasihat kewangan. Tidak aktif di CoinMarketCap tidak bermakna projek itu sudah tamat.",
+    "snapshot": "Petikan {time} UTC"
+  },
+  "home": {
+    "title": "Kemandirian syiling tersenarai",
+    "lede": "Daripada {n} aset yang tarikh mulanya diketahui, {inactive} kini tidak aktif di CoinMarketCap.",
+    "lede_median": "Separuh sudah tidak aktif menjelang bulan ke-{median} selepas titik data pertama (95% CI {lower}–{upper} bulan).",
+    "lede_no_median": "Kurang daripada separuh menjadi tidak aktif dalam {max} bulan yang diliputi.",
+    "lede_horizon": "{share} masih aktif pada bulan ke-{months}.",
+    "chart_title": "Bahagian yang masih aktif, ikut bulan sejak data pertama",
+    "chart_desc": "Lengkung tangga Kaplan–Meier bagi bahagian aset yang masih aktif, dengan jalur keyakinan 95% berlorek.",
+    "chart_at": "{s} pada {m} bln",
+    "chart_median": "median {m} bln",
+    "axis_x": "Bulan sejak data pertama",
+    "readout_hint": "Sentuh atau gerakkan merentas carta untuk membaca mana-mana bulan.",
+    "readout": "Bulan {m}: {s} masih aktif (95% CI {lo}).",
+    "table_caption": "Jadual hayat, semua aset. Sumber: {link}.",
+    "table_link": "resit",
+    "col_months": "Bulan",
+    "col_at_risk": "Masih diperhati",
+    "col_survival": "Masih aktif",
+    "col_ci": "95% CI",
+    "findings_title": "Dapatan",
+    "findings_pending": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap kumpulan yang dibanding, selang 95% yang tidak bertindih, dan beza sekurang-kurangnya {d} mata peratusan dalam bahagian yang masih aktif pada 12 bulan.",
+    "check_title": "Semak dalam 60 saat",
+    "check_headline": "Baca tajuk: setiap angka memaut ke panggilan di sebaliknya.",
+    "check_method": "Buka kaedah: setiap takrif dibaca daripada satu fail config.",
+    "check_receipts": "Buka resit: titik akhir, parameter, masa, kredit dan SHA-256 setiap jawapan."
+  },
+  "method": {
+    "title": "Kaedah",
+    "lede": "Bagaimana satu penyenaraian menjadi satu baris dalam jadual hayat.",
+    "defs_title": "Takrif",
+    "birth_term": "Lahir",
+    "birth_text": "Titik data sejarah pertama aset ({field}). Jika tiada, tarikh CoinMarketCap menambahnya ({fallback}). Sumbernya direkod bagi setiap aset.",
+    "event_term": "Tidak aktif",
+    "event_text": "Status {status} dalam titik akhir map. Masanya ialah titik data sejarah terakhir ({field}).",
+    "censored_term": "Masih aktif",
+    "censored_text": "Diperhati hingga masa petikan dan dikira tertapis di situ, bukan sebagai kekal hidup selama-lamanya.",
+    "excluded_term": "Dikecualikan",
+    "excluded_text": "Status {statuses}. Dilapor dalam kiraan di bawah, tidak dimasukkan dalam mana-mana lengkung.",
+    "cohort_term": "Kohort",
+    "cohort_text": "Suku tahun lahir.",
+    "min_n_term": "Lengkung terkecil",
+    "min_n_text": "Lengkung hanya dilukis bila ada sekurang-kurangnya {n} aset.",
+    "horizons_term": "Ufuk",
+    "horizons_text": "Bahagian yang masih aktif pada {list} bulan.",
+    "ci_term": "Selang",
+    "ci_text": "{level} setiap titik, varians Greenwood pada skala log-log.",
+    "counts_title": "Binaan ini",
+    "count_assets": "Aset dalam petikan",
+    "count_status": "Status {status}",
+    "count_excluded": "Dikecualikan (status)",
+    "count_no_birth": "Tiada tarikh lahir yang boleh dipakai",
+    "count_used": "Dipakai dalam lengkung",
+    "count_events": "Daripadanya tidak aktif",
+    "snapshot": "Masa petikan"
+  },
+  "receipts": {
+    "title": "Resit",
+    "lede": "Setiap panggilan CoinMarketCap disimpan bersama titik akhir, parameter (tanpa kunci), masa, status HTTP, kredit dan SHA-256 jawapan yang tepat.",
+    "data_title": "Dari mana angka datang",
+    "data_synthetic": "Binaan ini memakai katalog sintetik, jadi tiada panggilan di bawah yang menyumbang kepada angkanya. Ia panggilan tanpa kunci sebenar semasa projek dibina, termasuk yang ditolak had kadar tanpa nama.",
+    "data_store": "Angka di laman ini datang daripada {n} jawapan tersimpan, bertanda dalam jadual.",
+    "calls_title": "Panggilan",
+    "col_time": "Masa (UTC)",
+    "col_endpoint": "Titik akhir",
+    "col_params": "Parameter",
+    "col_http": "HTTP",
+    "col_credits": "Kredit",
+    "col_sha": "SHA-256",
+    "col_mode": "Akses",
+    "used": "dipakai",
+    "mode_keyless": "tanpa kunci",
+    "mode_keyed": "kunci API",
+    "empty": "Belum ada panggilan direkod."
   }
 }

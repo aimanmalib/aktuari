@@ -1,5 +1,6 @@
 {
   "nav": {
+    "label": "Pages",
     "home": "Home",
     "search": "Search",
     "fate": "Top 100 fate",
@@ -11,8 +12,90 @@
     "label": "Language",
     "switch": "Bahasa Melayu"
   },
+  "skip": "Skip to content",
+  "meta": {
+    "description": "Kaplan–Meier survival tables for the CoinMarketCap catalogue: how long listed coins stay active, with 95% intervals and a receipt for every API call."
+  },
+  "sample": {
+    "notice": "Sample build. The numbers on this page come from a synthetic catalogue of {n} assets made for offline testing, not from CoinMarketCap. The receipts page lists the real API calls this project has made."
+  },
   "footer": {
     "attribution": "Data: CoinMarketCap API",
-    "not_advice": "Not financial advice. Inactive on CoinMarketCap does not mean a project has ended."
+    "not_advice": "Not financial advice. Inactive on CoinMarketCap does not mean a project has ended.",
+    "snapshot": "Snapshot {time} UTC"
+  },
+  "home": {
+    "title": "Survival of listed coins",
+    "lede": "Of {n} assets with a known start date, {inactive} are now inactive on CoinMarketCap.",
+    "lede_median": "Half had become inactive by month {median} after their first data point (95% CI {lower}–{upper} months).",
+    "lede_no_median": "Fewer than half have become inactive within the {max} months covered.",
+    "lede_horizon": "{share} were still active at {months} months.",
+    "chart_title": "Share still active, by months since first data",
+    "chart_desc": "Kaplan–Meier step curve of the share of assets still active, with a shaded 95% confidence band.",
+    "chart_at": "{s} at {m} mo",
+    "chart_median": "median {m} mo",
+    "axis_x": "Months since first data",
+    "readout_hint": "Touch or move across the chart to read any month.",
+    "readout": "Month {m}: {s} still active (95% CI {lo}).",
+    "table_caption": "Life table, all assets. Source: {link}.",
+    "table_link": "receipts",
+    "col_months": "Months",
+    "col_at_risk": "Still observed",
+    "col_survival": "Still active",
+    "col_ci": "95% CI",
+    "findings_title": "Findings",
+    "findings_pending": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each group compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share still active at 12 months.",
+    "check_title": "Check it in 60 seconds",
+    "check_headline": "Read the headline: each number links to the calls behind it.",
+    "check_method": "Open the method: every definition is read from one config file.",
+    "check_receipts": "Open the receipts: endpoint, parameters, time, credits and the SHA-256 of each response."
+  },
+  "method": {
+    "title": "Method",
+    "lede": "How a listing becomes a row in the life table.",
+    "defs_title": "Definitions",
+    "birth_term": "Birth",
+    "birth_text": "The asset's first historical data point ({field}). Where that is missing, the date CoinMarketCap added it ({fallback}). The source is recorded for every asset.",
+    "event_term": "Inactive",
+    "event_text": "Status {status} in the map endpoint. The time is the last historical data point ({field}).",
+    "censored_term": "Still active",
+    "censored_text": "Observed up to the snapshot time and counted as censored there, not as a survivor for ever.",
+    "excluded_term": "Left out",
+    "excluded_text": "Status {statuses}. Reported in the counts below, left out of every curve.",
+    "cohort_term": "Cohort",
+    "cohort_text": "Quarter of birth.",
+    "min_n_term": "Smallest curve",
+    "min_n_text": "A curve is drawn only when it has at least {n} assets.",
+    "horizons_term": "Horizons",
+    "horizons_text": "Share still active at {list} months.",
+    "ci_term": "Intervals",
+    "ci_text": "{level} pointwise, Greenwood variance on the log-log scale.",
+    "counts_title": "This build",
+    "count_assets": "Assets in the snapshot",
+    "count_status": "Status {status}",
+    "count_excluded": "Left out (status)",
+    "count_no_birth": "No usable birth date",
+    "count_used": "Used in the curves",
+    "count_events": "Of which inactive",
+    "snapshot": "Snapshot time"
+  },
+  "receipts": {
+    "title": "Receipts",
+    "lede": "Every CoinMarketCap call is stored with its endpoint, parameters (never the key), time, HTTP status, credits and the SHA-256 of the exact response.",
+    "data_title": "Where the numbers come from",
+    "data_synthetic": "This build uses a synthetic catalogue, so none of the calls below fed its numbers. They are the real keyless calls made while building the project, including the ones the anonymous rate limit refused.",
+    "data_store": "The numbers on this site come from {n} stored responses, marked in the table.",
+    "calls_title": "Calls",
+    "col_time": "Time (UTC)",
+    "col_endpoint": "Endpoint",
+    "col_params": "Parameters",
+    "col_http": "HTTP",
+    "col_credits": "Credits",
+    "col_sha": "SHA-256",
+    "col_mode": "Access",
+    "used": "used",
+    "mode_keyless": "keyless",
+    "mode_keyed": "API key",
+    "empty": "No calls recorded yet."
   }
 }

@@ -1,0 +1,285 @@
+/* Aktuari: an actuarial almanac. Paper and ink, hairline rules, tabular serif numerals.
+   Two semantic colours only: active and inactive. Every colour below is a token; nothing else names a colour. */
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/source-serif-4-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/source-serif-4-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/source-serif-4-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/source-serif-4-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e9;
+  --paper-2: #ede6d6;
+  --ink: #1c1a16;
+  --ink-2: #4a463e;
+  --ink-3: #6b6558;
+  --rule: #d3c9b5;
+  --active: #0a8060;
+  --inactive: #c0452c;
+  --band: color-mix(in srgb, var(--active) 17%, transparent);
+  --select: color-mix(in srgb, var(--active) 24%, transparent);
+  --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --wide: 64rem;
+  --measure: 42rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15161a;
+    --paper-2: #1e2025;
+    --ink: #ece7db;
+    --ink-2: #c2bcae;
+    --ink-3: #9a9487;
+    --rule: #3a3b40;
+    --active: #2ea383;
+    --inactive: #d9634a;
+    --band: color-mix(in srgb, var(--active) 22%, transparent);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 106.25%;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--active);
+  caret-color: var(--active);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--select);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--ink-3);
+}
+a:hover {
+  text-decoration-color: var(--active);
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+  letter-spacing: -0.02em;
+  margin: 0 0 0.6em;
+}
+h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.005em;
+  margin: 2.6rem 0 0.7rem;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -3rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.4rem 0.8rem;
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* Masthead: a heavy rule over a hairline, as on an almanac title page. */
+.masthead {
+  border-top: 4px solid var(--ink);
+  padding: 3px var(--gutter) 0;
+}
+.masthead-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 1.1rem 0 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "mark nav" "tagline nav";
+  column-gap: 2rem;
+  align-items: end;
+}
+.mark {
+  grid-area: mark;
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  font-variant-caps: small-caps;
+}
+.mark a {
+  text-decoration: none;
+}
+.tagline {
+  grid-area: tagline;
+  margin: 0.45rem 0 0;
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.nav {
+  grid-area: nav;
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem;
+  font-size: 0.95rem;
+}
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav a {
+  text-decoration: none;
+  padding: 0.35rem 0;
+}
+.nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+}
+.nav a:hover {
+  text-decoration: underline;
+}
+.lang {
+  font-style: italic;
+  white-space: nowrap;
+  border-left: 1px solid var(--rule);
+  padding-left: 1.2rem !important;
+}
+
+@media (max-width: 760px) {
+  .masthead-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "mark" "tagline" "nav";
+  }
+  .nav {
+    margin-top: 0.9rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+  }
+  .lang {
+    border-left: 0;
+    padding-left: 0 !important;
+  }
+}
+
+.notice {
+  max-width: var(--wide);
+  width: calc(100% - 2 * var(--gutter));
+  margin: 1.2rem auto 0;
+  border: 1px solid var(--ink-3);
+  background: var(--paper-2);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.notice p {
+  margin: 0;
+  max-width: 72ch;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 2.4rem var(--gutter) 3rem;
+}
+.page > section,
+.page > .pair,
+.page > table {
+  max-width: var(--wide);
+}
+.page p,
+.page dl,
+.page ul,
+.page ol {
+  max-width: var(--measure);
+}
+
+.opening {
+  margin-bottom: 2rem;
+}
+.lede {
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+  line-height: 1.45;
+  margin: 0;
+  max-width: 38rem !important;
+}
+

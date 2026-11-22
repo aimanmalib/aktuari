@@ -2,9 +2,9 @@
 PY ?= uv run --frozen python
 RUFF ?= uv run --frozen ruff
 
-.PHONY: check test lint semak format hooks
+.PHONY: check test lint semak site format hooks
 
-check: semak lint test
+check: semak lint test site
 
 test:
 	$(PY) -m unittest discover -s tests -t . -v
@@ -15,6 +15,10 @@ lint:
 
 semak:
 	$(PY) -m aktuari semak
+
+# Build the site from the offline fixture model (no key, no network).
+site:
+	$(PY) -m aktuari bina --fixture
 
 format:
 	$(RUFF) format .
