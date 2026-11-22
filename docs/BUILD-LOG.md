@@ -8,4 +8,6 @@ One line per day.
   with Greenwood log-log bands and log-rank on the standard library, checked against lifelines to 4e-15 (ADR 0003).
 - 2026-11-22 — Static site (ADR 0006): model of derived statistics, synthetic offline fixture, `/`, `/kaedah/`,
   `/resit/` in English and Malay, build-time SVG Kaplan–Meier chart with a 95% band and life table, every number linked
-  to its source; `make check` builds the site.
+  to its source; `make check` builds the site. Groups by birth quarter, primary tag and chain with a minimum size, the
+  findings rule, the top-100 fate table and CSV of derived statistics (ADR 0007): `/kohort/`, `/kohort/<key>/`,
+  `/nasib/`, `/dapatan/`, `/dapatan/<id>/`, `/maklum-balas/`.

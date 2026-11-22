@@ -21,8 +21,8 @@ Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe
 
 ## Unit tests (offline gate)
 
-Command: `make check` on the host, 2026-11-22 (after W1): 89 tests, OK, and the site built from the fixture model;
-20 s wall time (limit 60 s, H3).
+Command: `make check` on the host, 2026-11-22 (after W2): 104 tests, OK, and the site built from the fixture model
+(144 pages); unit tests 24 s wall time with the host under load (limit 60 s for the whole check, H3).
 
 ## H2: Kaplan–Meier, Greenwood log-log bands and log-rank against lifelines (2026-11-22)
 
@@ -55,3 +55,19 @@ iPhone 13, WebKit 320 px). 21 page loads: `/`, `/kaedah/`, `/resit/` in both lan
 | Chart reading line answers pointer (desktop) and tap (WebKit phone) | 7 of 7 home pages |
 
 The numbers on these pages are synthetic (ADR 0006); the layout is what is measured here.
+
+## Site layout checks (W2, 2026-11-22, fixture build)
+
+Same command and four runs as W1. 65 page loads: `/`, `/kohort/`, `/nasib/`, `/dapatan/`, `/kaedah/`, `/resit/`,
+`/maklum-balas/`, one drawn group, one group below the minimum size and the first finding, in both languages (dark:
+five English pages).
+
+| Check | Result |
+|---|---|
+| Horizontal overflow (`scrollWidth > clientWidth`) | 0 of 65 |
+| Console errors | 0 of 65 |
+| Chart reading line answers pointer (desktop) and tap (WebKit phone) | 13 of 13 pages with a readable curve |
+
+Fixture build size: 144 HTML pages, 4.4 MB in total; the home page went from 393 KB to 96 KB once chart points were
+thinned to one per plot column (ADR 0007).
+
