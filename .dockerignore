@@ -5,7 +5,6 @@
 .env.*
 data/
 state/
-tertutup/
 _site/
 .venv/
 **/__pycache__

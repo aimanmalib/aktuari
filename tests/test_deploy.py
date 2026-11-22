@@ -71,7 +71,7 @@ class ImageAndRouteTest(unittest.TestCase):
 
     def test_dockerignore_keeps_secrets_and_data_out(self):
         lines = (ROOT / ".dockerignore").read_text().split()
-        for entry in (".env", "data/", "state/", "tertutup/", "deploy/hos.env"):
+        for entry in (".env", "data/", "state/", "deploy/hos.env"):
             self.assertIn(entry, lines)
 
     def test_compose_names_carry_the_project_prefix(self):
