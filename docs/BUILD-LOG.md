@@ -20,3 +20,5 @@ One line per day.
   and the visitor address read from `CF-Connecting-IP` only through a Cloudflare hop.
   Offline demo (ADR 0010): `demo/run.sh` serves the sample site from the stock Python image with Docker only, and
   `aktuari layan --recorded` answers `/api/bukti/<id>` for the 33 ids in a recorded keyless response, labelled cached.
+  Deploy (ADR 0011): one container behind Traefik with `compress`, `deploy/deploy.sh --rollback`, a daily refresh
+  and an uptime check from host cron.

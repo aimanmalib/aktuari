@@ -1,0 +1,18 @@
+# Only the tracked tree reaches the build (deploy/deploy.sh builds from `git archive`); these lines also cover a
+# plain `docker build .` from a working folder.
+.git
+.env
+.env.*
+data/
+state/
+tertutup/
+_site/
+.venv/
+**/__pycache__
+*.pyc
+.ruff_cache/
+test-results/
+playwright-report/
+deploy/hos.env
+deploy/*_TAG
+deploy/.uptime-state

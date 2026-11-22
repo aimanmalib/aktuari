@@ -1,0 +1,32 @@
+# aktuari: one web container behind the host's reverse proxy. No published port. The data folder is a host bind
+# (deploy/hos.env AKTUARI_DATA_DIR) holding the SQLite stores, raw responses, receipts and the real site build.
+# The API key comes from the repository's .env (never tracked); without it the live proof is off.
+# Run through deploy/deploy.sh, which sources deploy/hos.env (host values, not tracked).
+name: aktuari
+services:
+  aktuari:
+    image: aktuari:${AKTUARI_TAG:-latest}
+    container_name: aktuari
+    restart: unless-stopped
+    read_only: true
+    user: "${AKTUARI_UID:-1000}:${AKTUARI_GID:-1000}"
+    tmpfs: [/tmp]
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - ${AKTUARI_DATA_DIR:?set AKTUARI_DATA_DIR in deploy/hos.env}:/app/data
+    cpus: 0.5
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: ${AKTUARI_NETWORK:?set AKTUARI_NETWORK in deploy/hos.env}
+    external: true

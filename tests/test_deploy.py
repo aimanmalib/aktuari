@@ -1,0 +1,167 @@
+"""Deploy files: image and route shape, and the cron scripts run against stub `curl`, `docker` and notify commands."""
+
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+import unittest
+import zoneinfo
+from pathlib import Path
+
+from aktuari import config
+
+ROOT = config.ROOT
+DEPLOY = ROOT / "deploy"
+
+
+def stub(folder: Path, name: str, body: str) -> None:
+    path = folder / name
+    path.write_text("#!/bin/sh\n" + body + "\n")
+    path.chmod(path.stat().st_mode | stat.S_IEXEC)
+
+
+class Sandbox:
+    """A copy of deploy/ and config/ with a hos.env pointing at temporary folders and stub commands on PATH."""
+
+    def __init__(self, test: unittest.TestCase, monitor_until: str | None = None):
+        self.dir = Path(tempfile.mkdtemp())
+        test.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        shutil.copytree(DEPLOY, self.dir / "deploy", ignore=shutil.ignore_patterns("hos.env", "*_TAG", ".uptime-state"))
+        shutil.copytree(ROOT / "config", self.dir / "config")
+        if monitor_until:
+            cfg_path = self.dir / "config" / "aktuari.json"
+            cfg = json.loads(cfg_path.read_text())
+            cfg["refresh"]["uptime_monitor_until"] = monitor_until
+            cfg_path.write_text(json.dumps(cfg))
+        self.bin = self.dir / "bin"
+        self.bin.mkdir()
+        self.data = self.dir / "data"
+        self.data.mkdir()
+        self.calls = self.dir / "calls.log"
+        stub(self.bin, "notify", f'echo "notify $2 $1" >> {self.calls}')
+        stub(self.bin, "curl", f'echo "curl" >> {self.calls}; printf "%s" "${{STUB_CODE:-200}}"')
+        stub(self.bin, "docker", f'echo "docker $1" >> {self.calls}; exit ${{STUB_DOCKER_RC:-0}}')
+        (self.dir / "deploy" / "hos.env").write_text(
+            f"AKTUARI_DOMAIN=aktuari.example.com\nAKTUARI_DATA_DIR={self.data}\nAKTUARI_LOG_DIR={self.dir}/log\n"
+            f"NOTIFY_CMD={self.bin}/notify\n"
+        )
+
+    def run(self, script: str, *args: str, **env: str) -> subprocess.CompletedProcess:
+        environ = {
+            k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in ("STUB_CODE", "STUB_DOCKER_RC")
+        }
+        environ.update(PATH=f"{self.bin}:/usr/bin:/bin", **env)
+        return subprocess.run(
+            ["bash", str(self.dir / "deploy" / script), *args], capture_output=True, text=True, env=environ, check=False
+        )
+
+    def log(self) -> list[str]:
+        return self.calls.read_text().splitlines() if self.calls.exists() else []
+
+
+class ImageAndRouteTest(unittest.TestCase):
+    def test_image_uses_the_demo_base_image_digest(self):
+        demo = re.search(r'AKTUARI_DEMO_IMAGE="([^"]+)"', (ROOT / "demo" / "demo.conf").read_text()).group(1)
+        self.assertIn(f"FROM {demo}\n", (ROOT / "Dockerfile").read_text())
+        self.assertIn("@sha256:", demo)
+
+    def test_dockerignore_keeps_secrets_and_data_out(self):
+        lines = (ROOT / ".dockerignore").read_text().split()
+        for entry in (".env", "data/", "state/", "tertutup/", "deploy/hos.env"):
+            self.assertIn(entry, lines)
+
+    def test_compose_names_carry_the_project_prefix(self):
+        text = (DEPLOY / "compose.yaml").read_text()
+        services = re.findall(r"^  (\S+):\n    image:", text, re.M)
+        self.assertEqual(services, ["aktuari"])
+        self.assertEqual(re.findall(r"container_name: (\S+)", text), ["aktuari"])
+        self.assertIn("read_only: true", text)
+
+    def test_route_has_one_host_per_router_and_compresses_https(self):
+        text = (DEPLOY / "traefik.yaml.tmpl").read_text()
+        self.assertEqual(text.count("rule: Host(`@DOMAIN@`)"), 2)
+        self.assertNotIn("||", text)
+        https = text.split("    aktuari:\n", 1)[1].split("    aktuari-http:", 1)[0]
+        self.assertIn("middlewares: [aktuari-compress]", https)
+        self.assertIn("compress: {}", text)
+
+
+class CronTest(unittest.TestCase):
+    def test_refresh_time_follows_config_in_utc_and_paths_are_absolute(self):
+        box = Sandbox(self)
+        result = box.run("cron.sh", "show")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        refresh, uptime = result.stdout.splitlines()
+        r = json.loads((ROOT / "config" / "aktuari.json").read_text())["refresh"]
+        h, m = map(int, r["daily_time_local"].split(":"))
+        local = dt.datetime.combine(dt.date.today(), dt.time(h, m), zoneinfo.ZoneInfo(r["timezone"]))
+        utc = local.astimezone(dt.UTC)
+        self.assertTrue(refresh.startswith(f"{utc.minute} {utc.hour} * * * /bin/bash /"), refresh)
+        self.assertIn("refresh.sh", refresh)
+        self.assertTrue(uptime.startswith("*/5 * * * * /bin/bash /"), uptime)
+        for line in (refresh, uptime):
+            self.assertTrue(line.endswith("# aktuari-cron"))
+
+
+class UptimeTest(unittest.TestCase):
+    def test_two_failures_warn_once_then_recovery_notes(self):
+        box = Sandbox(self)
+        for _ in range(3):
+            self.assertEqual(box.run("uptime.sh", STUB_CODE="502").returncode, 0)
+        notes = [line for line in box.log() if line.startswith("notify")]
+        self.assertEqual(len(notes), 1)
+        self.assertTrue(notes[0].startswith("notify warn aktuari is down"), notes)
+        box.run("uptime.sh", STUB_CODE="200")
+        box.run("uptime.sh", STUB_CODE="200")
+        notes = [line for line in box.log() if line.startswith("notify")]
+        self.assertEqual(len(notes), 2)
+        self.assertTrue(notes[1].startswith("notify info aktuari is back"), notes)
+
+    def test_one_failure_is_not_reported(self):
+        box = Sandbox(self)
+        box.run("uptime.sh", STUB_CODE="000")
+        box.run("uptime.sh", STUB_CODE="200")
+        self.assertFalse([line for line in box.log() if line.startswith("notify")])
+
+    def test_stops_after_the_monitor_end_date(self):
+        box = Sandbox(self, monitor_until="2000-01-01T00:00:00Z")
+        self.assertEqual(box.run("uptime.sh", STUB_CODE="502").returncode, 0)
+        self.assertEqual(box.log(), [])
+
+
+class RefreshTest(unittest.TestCase):
+    def test_without_a_key_it_skips_without_docker(self):
+        box = Sandbox(self)
+        (box.dir / "deploy" / "CURRENT_TAG").write_text("abc\n")
+        result = box.run("refresh.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("no API key", result.stdout)
+        self.assertEqual(box.log(), [])
+
+    def test_a_step_not_built_yet_skips_quietly(self):
+        box = Sandbox(self)
+        (box.dir / "deploy" / "CURRENT_TAG").write_text("abc\n")
+        (box.dir / ".env").write_text("CMC_API_KEY=not-a-real-key\n")
+        result = box.run("refresh.sh", STUB_DOCKER_RC="2")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(box.log(), ["docker run"])
+
+    def test_a_failed_fetch_warns_and_keeps_the_site(self):
+        box = Sandbox(self)
+        (box.dir / "deploy" / "CURRENT_TAG").write_text("abc\n")
+        (box.dir / ".env").write_text("CMC_API_KEY=not-a-real-key\n")
+        (box.data / "site").mkdir()
+        result = box.run("refresh.sh", STUB_DOCKER_RC="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(box.log()[0], "docker run")
+        self.assertTrue(box.log()[1].startswith("notify warn aktuari daily refresh"), box.log())
+        self.assertTrue((box.data / "site").is_dir())
+        self.assertNotIn("not-a-real-key", result.stdout + result.stderr + box.calls.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
