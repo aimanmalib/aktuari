@@ -1,0 +1,31 @@
+[project]
+name = "aktuari"
+version = "0.1.0"
+description = "Mortality tables for every coin CoinMarketCap has ever tracked."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+# The product uses the Python standard library only (ADR 0001).
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "playwright>=1.65.2",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+# Run with `python -m aktuari`; nothing is built or installed.
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["_site", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108"]
