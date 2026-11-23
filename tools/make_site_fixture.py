@@ -10,6 +10,7 @@ real keyless calls this project made (tests/fixtures/keyless/receipts.json); non
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import random
 import sys
@@ -83,6 +84,7 @@ def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
                 "status": status,
                 "birth": None if no_birth else birth.date().isoformat(),
                 "birth_source": "synthetic",
+                "added": birth.date().isoformat(),
                 "last": end.date().isoformat() if status == "inactive" else None,
                 "end": end.date().isoformat(),
                 "tags": [tag] if tag else [],
@@ -139,13 +141,24 @@ def keyless_receipts(cfg: dict) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def unfrozen(cfg: dict) -> dict:
+    """The config with the tag and chain groups ranked from the synthetic assets, not the frozen real lists, so the
+    fixture does not change when the real groups are frozen or refrozen."""
+    cfg = copy.deepcopy(cfg)
+    for name in ("tags", "chains"):
+        cfg["groups"][name].update(frozen=False, list=[])
+    return cfg
+
+
 def build_catalogue(cfg: dict) -> dict:
+    cfg = unfrozen(cfg)
     assets = synthetic_assets()
     label(assets)
     return catalogue.build(assets, cfg, snapshot_at=SNAPSHOT, source_kind="synthetic", parse=model.parse_moment)
 
 
 def build(cfg: dict) -> dict:
+    cfg = unfrozen(cfg)
     assets = synthetic_assets()
     snapshots, current = history(assets)
     return model.build(

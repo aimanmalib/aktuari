@@ -125,6 +125,14 @@
     "max_results": 40,
     "index_dir": "indeks"
   },
+  "share": {
+    "birth_field": "date_added",
+    "inactive_status": "inactive",
+    "excluded_statuses": [
+      "untracked"
+    ],
+    "min_n_per_group": 100
+  },
   "findings": {
     "min_n_per_group": 500,
     "min_diff_points_12m": 10,

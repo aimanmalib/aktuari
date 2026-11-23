@@ -3,8 +3,9 @@
 `aktuari kira` will write it from the local store; `tools/make_site_fixture.py` writes the offline fixture. The model
 never holds per-asset rows, so it can be committed and published without republishing CoinMarketCap data in bulk.
 
-An asset record (input) is a dict with `id`, `status`, `birth` (ISO date or time, may be None), `birth_source` and
-`last` (ISO date or time of the last data point, may be None). Durations are in months of `site.days_per_month` days.
+An asset record (input) is a dict with `id`, `status`, `birth` (ISO date or time, may be None), `birth_source`,
+`added` (the date the inactive share dates it by, may be None; ADR 0004) and `last` (ISO date or time of the last
+data point, may be None). Durations are in months of `site.days_per_month` days.
 """
 
 from __future__ import annotations
@@ -13,11 +14,11 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
-from aktuari import config, fate, findings, groups
+from aktuari import config, fate, findings, groups, share
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -117,7 +118,9 @@ def build(
     times, events, counts = durations(assets, cfg, snapshot)
     curve = kaplan_meier(times, events, config.get(cfg, "definitions.confidence_level"))
     statuses = config.get(cfg, "api.map.listing_statuses")
-    grouper = Grouper.from_assets(assets, cfg, parse_moment)
+    # Tags are ranked by the share's birth date (`added`), which every status has; the frozen lists in config win.
+    dated = share.dated(assets)
+    grouper = Grouper.from_assets(dated, cfg, parse_moment)
     data = groups.split(assets, cfg, snapshot, grouper, lifetime)
     dimensions, drawn, skipped = {}, {}, []
     for name in DIMENSIONS:
@@ -135,6 +138,7 @@ def build(
             "no_birth": counts["no_birth"],
             "no_end": counts["no_end"],
         },
+        "share": share.build(dated, cfg, grouper),
         "overall": summarise(curve, times, cfg),
         "groups": dimensions,
         "findings": chosen,
@@ -156,13 +160,14 @@ def check(model: dict) -> list[str]:
     errors = []
     if model.get("schema") != SCHEMA_VERSION:
         errors.append(f"schema: expected {SCHEMA_VERSION}, got {model.get('schema')!r}")
-    for key in ("snapshot_at", "source", "counts", "overall", "groups", "findings", "fate", "receipts"):
+    for key in ("snapshot_at", "source", "counts", "share", "overall", "groups", "findings", "fate", "receipts"):
         if key not in model:
             errors.append(f"missing key: {key}")
     if errors:
         return errors
     if model["source"].get("kind") not in SOURCE_KINDS:
         errors.append(f"source.kind: {model['source'].get('kind')!r}")
+    errors.extend(share.check(model["share"]))
     overall = model["overall"]
     for key in ("n", "events", "points", "table", "horizons", "median", "max_months", "confidence"):
         if key not in overall:

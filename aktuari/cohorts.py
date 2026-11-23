@@ -39,6 +39,12 @@ def _born_on_or_after(asset: dict, cutoff: str, parse) -> bool:
     return bool(asset.get("birth")) and parse(asset["birth"]) >= parse(cutoff)
 
 
+def _ranked_statuses(assets: Iterable[dict], cfg: dict) -> Iterable[dict]:
+    """Assets that enter the analysis: statuses in `definitions.excluded_statuses` (untracked) do not pick groups."""
+    excluded = set(config.get(cfg, "definitions.excluded_statuses"))
+    return (asset for asset in assets if asset.get("status") not in excluded)
+
+
 def rank_tags(assets: Iterable[dict], cfg: dict, parse) -> list[str]:
     """The most frequent tags among assets born on or after the cutoff, skipping portfolio and launch tags."""
     rule = config.get(cfg, "groups.tags")
@@ -46,7 +52,7 @@ def rank_tags(assets: Iterable[dict], cfg: dict, parse) -> list[str]:
         return list(rule["list"])
     patterns = rule["exclude_patterns"]
     counts: Counter = Counter()
-    for asset in assets:
+    for asset in _ranked_statuses(assets, cfg):
         if not _born_on_or_after(asset, rule["born_on_or_after"], parse):
             continue
         for tag in asset.get("tags") or []:
@@ -62,7 +68,7 @@ def rank_chains(assets: Iterable[dict], cfg: dict) -> list[dict]:
         return [dict(item) for item in rule["list"]]
     counts: Counter = Counter()
     names: dict[str, str] = {}
-    for asset in assets:
+    for asset in _ranked_statuses(assets, cfg):
         platform = asset.get("platform")
         if platform:
             counts[platform["slug"]] += 1

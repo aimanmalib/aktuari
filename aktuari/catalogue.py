@@ -12,7 +12,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from datetime import date
 
-from aktuari import config
+from aktuari import config, share
 from aktuari.cohorts import Grouper
 
 SCHEMA_VERSION = 1
@@ -36,7 +36,7 @@ def _day(text: str | None, parse: Callable) -> str | None:
 
 def build(assets: list[dict], cfg: dict, *, snapshot_at: str, source_kind: str, parse: Callable) -> dict:
     """Asset records (as for aktuari.model.build, plus `symbol` and `name`) -> the catalogue document."""
-    grouper = Grouper.from_assets(assets, cfg, parse)
+    grouper = Grouper.from_assets(share.dated(assets), cfg, parse)  # same ranking as the model
     rows = []
     for asset in sorted(assets, key=lambda a: a["id"]):
         keys = grouper.keys(asset)

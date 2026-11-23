@@ -26,6 +26,9 @@ def asset(i: int, birth: str | None, status: str = "active", last: str | None = 
 
 def config_with(**changes) -> dict:
     cfg = copy.deepcopy(config.load())
+    # Ranking tests must not depend on the real groups frozen in config (tools/freeze_groups.py).
+    for name in ("tags", "chains"):
+        cfg["groups"][name].update(frozen=False, list=[])
     for dotted, value in changes.items():
         node = cfg
         *parents, leaf = dotted.split("__")

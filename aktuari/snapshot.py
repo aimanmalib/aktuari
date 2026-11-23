@@ -3,7 +3,8 @@
 For each listing status the latest complete `map` run is used (see `latest_map_run`); a newer run that stopped half
 way is passed over and its status named in `Snapshot.incomplete`, so `kira` can refuse a partial count.
 `info` is merged across all stored responses, newer answers winning, so a budgeted day that refreshes only some
-ids still sees the rest. Birth is `definitions.birth_field` from the map, else `definitions.birth_fallback_field`
+ids still sees the rest. `added` is `share.birth_field` (map, else info) for the inactive share (ADR 0004).
+Birth is `definitions.birth_field` from the map, else `definitions.birth_fallback_field`
 from info, and the field used is kept per asset (PRD K6). An id listed under two statuses keeps the first status in
 `api.map.listing_statuses` order. Every receipt whose body was read is returned, so each number traces to one.
 """
@@ -88,6 +89,7 @@ def read(store, cfg: dict) -> Snapshot | None:
     """The latest snapshot in `store`, or None when no complete map run has been stored yet."""
     api = config.get(cfg, "api")
     defs = config.get(cfg, "definitions")
+    share_field = config.get(cfg, "share.birth_field")
     body = {}
 
     def payload(receipt: Receipt):
@@ -132,6 +134,7 @@ def read(store, cfg: dict) -> Snapshot | None:
         if not birth:
             birth, source = extra.get(defs["birth_fallback_field"]), defs["birth_fallback_field"]
         last_seen = row.get(defs["death_time_field"])
+        added = row.get(share_field) or extra.get(share_field)
         assets.append(
             {
                 "id": asset_id,
@@ -140,6 +143,7 @@ def read(store, cfg: dict) -> Snapshot | None:
                 "status": row["status"],
                 "birth": birth or None,
                 "birth_source": source if birth else None,
+                "added": added or None,
                 "last": last_seen if row["status"] == defs["death_status"] else None,
                 "last_seen": last_seen,
                 "tags": list(extra.get("tags") or []),

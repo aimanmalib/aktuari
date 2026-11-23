@@ -218,6 +218,15 @@ class ComputeTest(FetchTestCase):
         self.assertEqual(document["counts"]["by_status"], {"active": 7, "inactive": 4, "untracked": 1})
         self.assertEqual(len(document["source"]["data_receipts"]), len(snap.receipts))
         self.assertEqual(len(assets["rows"]), 12)
+        # Inactive share (ADR 0004): assets dated by info `date_added`; the untracked one counted on its own, and the
+        # two inactive ids the API refused in `info` (9, 10) have no date, so they are counted as undated.
+        share = document["share"]
+        self.assertEqual((share["overall"]["n"], share["overall"]["inactive"]), (9, 2))
+        self.assertEqual((share["excluded"], share["no_birth"]), ({"untracked": 1}, {"inactive": 2}))
+        added = {a["id"]: a["added"] for a in snap.assets}
+        self.assertEqual(
+            {i for i, day in added.items() if day is None}, {Routes.REJECTED_BY_NAME, Routes.REJECTED_SILENTLY}
+        )
         out = self.root / "out" / "model.json"
         compute.write_json(out, document)
         self.assertEqual(json.loads(out.read_text("utf-8"))["snapshot_at"], snap.snapshot_at)
