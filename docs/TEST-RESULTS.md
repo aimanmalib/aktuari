@@ -56,6 +56,8 @@ Chromium 320 px and Chromium 1440 px (ADR 0015).
 | Link to one `info` receipt | its folded list opens and the row is at the top of the screen, in all three browsers |
 | Search `PEPE` | 254 matches, first 40 shown, 16 with a page link; the first link opens a PEPE asset page, all three browsers |
 | Horizontal overflow / console errors | none / 0 on every checked page |
+| `make check` on Depot CI, clean checkout | 231 tests, OK, 9 s; gate OK (127 s on the build host at load average 30, over the 60 s H3 limit) |
+| Deploy `8664f10` (2026-11-23 12:56 UTC) | public checks 1 to 3: `/resit/` has the endpoint summary, `/cari/` lists `paged` active and inactive; still the sample build until the 19:00 UTC refresh |
 
 ## K1b: the site shows the inactive share (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
 
