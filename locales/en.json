@@ -16,7 +16,9 @@
   },
   "skip": "Skip to content",
   "meta": {
-    "description": "The share of CoinMarketCap-listed assets now inactive, by quarter added, tag and chain, with 95% intervals and a receipt for every API call."
+    "description": "The share of CoinMarketCap-listed assets now inactive, by quarter added, tag and chain, with 95% intervals and a receipt for every API call.",
+    "og_locale": "en_US",
+    "image_alt": "The Aktuari home page: the share of listed coins now inactive on CoinMarketCap, with its 95% interval."
   },
   "sample": {
     "notice": "Sample build. The numbers on this page come from a synthetic catalogue of {n} assets made for offline testing, not from CoinMarketCap. The receipts page lists the real API calls this project has made."

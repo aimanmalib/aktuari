@@ -16,7 +16,9 @@
   },
   "skip": "Langkau ke kandungan",
   "meta": {
-    "description": "Bahagian aset tersenarai CoinMarketCap yang kini tidak aktif, ikut suku tahun ditambah, tag dan rantai, dengan selang 95% dan resit bagi setiap panggilan API."
+    "description": "Bahagian aset tersenarai CoinMarketCap yang kini tidak aktif, ikut suku tahun ditambah, tag dan rantai, dengan selang 95% dan resit bagi setiap panggilan API.",
+    "og_locale": "ms_MY",
+    "image_alt": "Halaman utama Aktuari: bahagian syiling tersenarai yang kini tidak aktif di CoinMarketCap, dengan selang 95%."
   },
   "sample": {
     "notice": "Binaan contoh. Angka di halaman ini datang daripada katalog sintetik {n} aset yang dibuat untuk ujian luar talian, bukan daripada CoinMarketCap. Halaman resit menyenaraikan panggilan API sebenar yang dibuat projek ini."

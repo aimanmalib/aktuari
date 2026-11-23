@@ -12,7 +12,7 @@ from pathlib import Path
 from string import Template
 
 from aktuari import catalogue, config, i18n, model
-from aktuari.site import downloads, pages, search_index
+from aktuari.site import downloads, pages, search_index, social
 from aktuari.site.context import DOWNLOADS, NAV, PARENT
 from aktuari.site.fmt import Text, esc
 
@@ -94,10 +94,12 @@ def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> s
     if ctx.model["source"]["kind"] == "synthetic":
         n = f"{ctx.model['counts']['assets']:,}"
         notice = f'<aside class="notice" role="note"><p>{t("sample.notice", n=n)}</p></aside>'
+    title = f"{pages.title(ctx)} · {esc(site_name)}"
     values = {
         "lang": ctx.code,
-        "title": f"{pages.title(ctx)} · {esc(site_name)}",
+        "title": title,
         "description": t("meta.description"),
+        "social": social.head(ctx, title, t("meta.description")),
         "alternates": _alternates(ctx, codes),
         "font_url": urls["font"],
         "stylesheets": urls["css"],
@@ -151,6 +153,7 @@ def build(
         index = search_index.render(assets) if assets else {}
         search_index.write(index, staging / config.get(cfg, "search.index_dir"))
         shutil.copytree(STATIC, staging / "static")
+        social.copy_icons(cfg, root, staging)
         urls = {
             "css": "".join(
                 f'<link rel="stylesheet" href="/static/{name}?v={asset_version(STATIC / name)}">'
