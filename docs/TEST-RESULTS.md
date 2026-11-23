@@ -56,6 +56,7 @@ English and Malay).
 | Browser checks | 98 checks, 0 failed: no horizontal overflow, no clipped chart text or caption, 0 console errors |
 | Receipts page height (404 calls) | 109,140 px on desktop, 387,132 px on a 320 px phone; shots of pages over 8,000 px are cut at 8,000 px |
 | `data/shares.csv` | 1 row for all assets + 78 group rows; groups under 100 assets have empty share cells |
+| Deploy `14dc629` (2026-11-23 12:00 UTC) | public check 1: 12 paths 200, `/` `cache-control: no-cache, no-transform`; serves the sample build until the daily refresh builds from real data |
 
 The receipts page grows with every call; at this size it is a long scroll on a phone. Found here, not changed in K1b.
 
