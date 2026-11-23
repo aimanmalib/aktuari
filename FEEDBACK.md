@@ -1,8 +1,8 @@
 # Feedback on the CoinMarketCap API
 
-Written while building Aktuari for Build with CMC: API Hackathon Round 2. Every number below comes from a recorded response: the receipts are in `tests/fixtures/keyless/receipts.json` (endpoint, parameters without any key, UTC time, HTTP status, `credit_count`, SHA-256 of the response as received). The short receipt hashes below are the first 12 characters of that SHA-256.
+Written while building Aktuari for Build with CMC: API Hackathon Round 2. Every number below comes from a recorded response: the receipts are in `tests/fixtures/keyless/receipts.json` (keyless) and `docs/receipts/p0-2026-11-23.json` (with a key) (endpoint, parameters without any key, UTC time, HTTP status, `credit_count`, SHA-256 of the response as received). The short receipt hashes below are the first 12 characters of that SHA-256.
 
-So far these are keyless calls to `https://pro-api.coinmarketcap.com/public-api`, made on 2026-11-22 between 15:58 and 16:06 UTC: 9 calls, 5 answered with HTTP 200 and 4 refused with HTTP 429. The points about missing fields will be measured again with an API key, and this file will say so when they are.
+Two sets of calls. Keyless calls to `https://pro-api.coinmarketcap.com/public-api` on 2026-11-22 between 15:58 and 16:06 UTC: 9 calls, 5 answered with HTTP 200 and 4 refused with HTTP 429. Calls with a free (Basic) API key on 2026-11-23 between 08:24 and 08:25 UTC: 15 calls, 14 answered with HTTP 200 and 1 refused with HTTP 400, 3 credits in all. The points about missing fields were first seen keyless and then measured again with the key over the whole catalogue.
 
 Each point comes with a `curl` command to reproduce it. Keyless commands need no key. Keyed commands read the key from `$CMC_API_KEY`; set it in your shell first.
 
@@ -10,7 +10,7 @@ Each point comes with a `curl` command to reproduce it. Keyless commands need no
 
 ### The whole catalogue, including assets that are no longer listed
 
-`/v1/cryptocurrency/map` takes `listing_status=inactive` and `listing_status=untracked`, not only `active`. That is what makes a survival table possible at all: an analysis that only sees live assets cannot count the ones that stopped. In our keyless sample, each of the three statuses returned 20 assets for `limit=20` (receipts `a7a0dcf96360`, `f5a3dc3c979f`, `1d533d3098b0`).
+`/v1/cryptocurrency/map` takes `listing_status=inactive` and `listing_status=untracked`, not only `active`. That is what makes a survival table possible at all: an analysis that only sees live assets cannot count the ones that stopped. In our keyless sample, each of the three statuses returned 20 assets for `limit=20` (receipts `a7a0dcf96360`, `f5a3dc3c979f`, `1d533d3098b0`). With a key, paging through every status gave 7,890 active, 1,750 inactive and 29,709 untracked assets (receipts `07e7c6cf6712`, `5cf6d6654000`, `02c17d1824b5`, `88a4f80e71ce`).
 
 ```sh
 curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?listing_status=inactive&limit=20&aux=platform,first_historical_data,last_historical_data,is_active,status"
@@ -32,7 +32,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### A credit count on every response
 
-Every successful response carried `status.credit_count` (1 for each of the 5 keyless calls that succeeded). Aktuari writes it into a receipt for each call, so the cost of a full refresh can be added up from the receipts instead of estimated.
+Every successful response carried `status.credit_count` (1 for each of the 5 keyless calls that succeeded). With a key, each of the 12 `map` pages of up to 5,000 assets was charged 0 credits and each `info` call for 100 ids 1 credit (receipts `07e7c6cf6712`, `83a0ec6de709`), so reading the whole catalogue costs next to nothing. Aktuari writes it into a receipt for each call, so the cost of a full refresh can be added up from the receipts instead of estimated.
 
 ### Keyless access for offline tests
 
@@ -51,9 +51,9 @@ for i in 1 2 3 4 5; do
 done
 ```
 
-### No dates for inactive and untracked assets in the keyless sample
+### No dates for inactive and untracked assets
 
-The same `aux` that gave dates for 20 of 20 active assets gave them for 0 of 20 inactive assets and 0 of 20 untracked assets: the `first_historical_data` and `last_historical_data` keys were absent, not null (receipts `f5a3dc3c979f`, `1d533d3098b0`). For a survival table, the date an asset stopped is exactly the number that matters, and it is missing for the assets that stopped. We will measure the same call with a key; if the dates are still absent, Aktuari reports the inactive share for each cohort instead of a lifetime, and says so on the method page.
+The same `aux` that gave dates for 20 of 20 active assets gave them for 0 of 20 inactive assets and 0 of 20 untracked assets: the `first_historical_data` and `last_historical_data` keys were absent, not null (receipts `f5a3dc3c979f`, `1d533d3098b0`). With a key over the whole catalogue it was the same: 7,889 of 7,890 active assets had both dates, 0 of 1,750 inactive assets and 1 of 29,709 untracked assets had them (receipts `02c17d1824b5`, `88a4f80e71ce`). For a survival table, the date an asset stopped is exactly the number that matters, and it is missing for the assets that stopped. Aktuari therefore reports the inactive share for each cohort instead of a lifetime, and says so on the method page.
 
 ```sh
 curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?listing_status=untracked&limit=20&aux=platform,first_historical_data,last_historical_data,is_active,status"
@@ -70,7 +70,7 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v2/cryptocurrency/info?sym
 
 ### `date_launched` is sometimes absent
 
-4 of the 33 PEPE assets had no `date_launched` key; all 33 had `date_added` (receipt `b8125d8eb248`). Aktuari does not use `date_launched` for that reason.
+4 of the 33 PEPE assets had no `date_launched` key; all 33 had `date_added` (receipt `b8125d8eb248`). With a key, in an `info` sample of 100 ids from each status, `date_launched` was present for 60 active, 3 inactive and 68 untracked assets, and `date_added` for all 300 (receipts `83a0ec6de709`, `1306d65dc3ad`, `b388a944485c`). Aktuari does not use `date_launched` for that reason.
 
 ```sh
 curl -s "https://pro-api.coinmarketcap.com/public-api/v2/cryptocurrency/info?symbol=PEPE" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']['PEPE']; print(len(d), sum('date_launched' not in a for a in d))"
@@ -83,4 +83,12 @@ On `/v3/cryptocurrency/listings/latest`, `status.error_code` was the string `"0"
 ```sh
 curl -s "https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/listings/latest?limit=20" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])"
 curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?limit=1" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])"
+```
+
+### A plan limit comes back as a bad request
+
+`/v1/cryptocurrency/listings/historical?date=2014-01-01` with a Basic key returned HTTP 400 with `error_code` 400 and the message "Your plan allows 12 months of historical access. Please upgrade your plan or choose a startDate that is newer than 2025-11-22." (receipt `cc6292076908`). The message is clear, but the code is the generic one for a malformed request, not one of the plan codes such as 1006, so a client cannot tell "your request is wrong" from "your plan does not cover this" without reading the text. The message also names `startDate`, while the parameter in the request, as documented for this endpoint, is `date`.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/historical?date=2014-01-01&limit=5" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])"
 ```

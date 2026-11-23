@@ -137,7 +137,7 @@ assets have both. The keyed answer decides which definition of birth and death t
 
 ## Tests and measured results
 
-Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured on 22 November 2026.
+Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured on 22 and 23 November 2026.
 
 | Check | Result |
 |---|---|
@@ -146,9 +146,11 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Live site, 7 main pages | HTTP 200, `Cache-Control: no-cache, no-transform`, gzip; time to first byte p95 277 ms over 20 requests |
 | Browser checks on the live site (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 107 checks, 0 failed: no horizontal overflow, no unexpected console error, search, remembered language |
 | Keyless API | 9 calls: 5 answered, 4 refused with HTTP 429 `error_code` 1022 at 30 s spacing |
+| First keyed measurement (23 November, Basic plan) | 7,890 active, 1,750 inactive, 29,709 untracked assets; 0 of the 1,750 inactive assets carry a date; 15 calls, 3 credits |
 
-Not measured yet: the proof button with a keyed answer, the size of the full catalogue, and the findings from
-CoinMarketCap data.
+Not measured yet: the proof button with a keyed answer and the findings from CoinMarketCap data. Because no inactive
+asset carries a date, the site will report the share of each cohort that is inactive rather than a lifetime curve
+([ADR 0004](docs/decisions/0004-no-inactive-dates-inactive-share.md)).
 
 ## Limits
 

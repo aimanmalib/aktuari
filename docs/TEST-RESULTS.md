@@ -2,6 +2,25 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## G0: first measurement with an API key (2026-11-23, 08:24–08:25 UTC)
+
+Command: `python tools/measure_p0.py --receipts docs/receipts/p0-2026-11-23.json` with `CMC_API_KEY` set. Receipts
+(15, no key in them): `docs/receipts/p0-2026-11-23.json`.
+
+| Measure | Value |
+|---|---|
+| Plan (`/v1/key/info`) | 15,000 credits a month, 50 calls a minute (Basic) |
+| Calls / credits used | 15 calls, 3 credits (14,997 left this month) |
+| `map` active | 7,890 assets; 7,889 with `first_historical_data` and `last_historical_data` |
+| `map` inactive | 1,750 assets; 0 with either date field (keys absent) |
+| `map` untracked | 29,709 assets; 1 with either date field |
+| `map` credit cost | 0 per page of up to 5,000 (12 pages) |
+| `info` sample, 100 ids per status (1 credit each) | tags: active 98, inactive 47, untracked 44; `date_added` 300 of 300; `date_launched` 60 / 3 / 68 |
+| `listings/historical?date=2014-01-01` | HTTP 400, `error_code` 400: plan allows 12 months of history |
+
+Consequence (ADR 0004): no date for when an asset became inactive, so no lifetime curve; the headline becomes the
+inactive share by cohort. The fate table is limited to the last 12 months while the key is Basic.
+
 ## Keyless API (2026-11-22, fixtures for offline tests)
 
 Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe,listings_latest --interval 90`, then

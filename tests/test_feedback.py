@@ -8,7 +8,11 @@ from aktuari import config
 from aktuari.site.fmt import markdown
 
 FEEDBACK = config.ROOT / "FEEDBACK.md"
-RECEIPTS = config.ROOT / "tests" / "fixtures" / "keyless" / "receipts.json"
+# keyless fixture receipts, and the receipts of the first keyed measurement (tools/measure_p0.py --receipts)
+RECEIPTS = (
+    config.ROOT / "tests" / "fixtures" / "keyless" / "receipts.json",
+    config.ROOT / "docs" / "receipts" / "p0-2026-11-23.json",
+)
 HEADINGS = ("## What the API made possible", "## Where it got in the way")
 SHORT_HASH = re.compile(r"receipts? (`[0-9a-f]{12}`(?:, `[0-9a-f]{12}`)*)")
 
@@ -36,7 +40,7 @@ class FeedbackFileTest(unittest.TestCase):
             self.assertRegex(body, r"```sh\n(?:.*\n)*?.*curl ", title)
 
     def test_cited_receipts_exist(self):
-        known = {row["sha256"][:12] for row in json.loads(RECEIPTS.read_text(encoding="utf-8"))}
+        known = {row["sha256"][:12] for f in RECEIPTS for row in json.loads(f.read_text(encoding="utf-8"))}
         cited = {h.strip("`") for group in SHORT_HASH.findall(self.text) for h in group.split(", ")}
         self.assertTrue(cited)
         self.assertLessEqual(cited, known, sorted(cited - known))

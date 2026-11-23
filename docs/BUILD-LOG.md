@@ -31,4 +31,6 @@ One line per day.
   listings, key info before and after; Basic mode within the daily credit budget; dry run with estimated credits) and
   `aktuari kira` (latest snapshot in the store -> model + catalogue), tested against a stand-in API; no key yet.
   `kira` on the keyless shape (inactive rows without dates, 3,600 assets) skips the undefined log-rank tests with a
-  reason instead of crashing, and refuses a map run that stopped half way.
+  reason instead of crashing, and refuses a map run that stopped half way. First keyed measurement (G0, `tools/measure_p0.py`): Basic plan, 7,890 active / 1,750 inactive /
+  29,709 untracked; no dates for inactive assets, history limited to 12 months. ADR 0004: inactive share by cohort
+  instead of lifetime curves; FEEDBACK.md updated with keyed receipts.
