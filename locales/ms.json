@@ -162,7 +162,8 @@
     "col_inactive": "Tidak aktif",
     "col_other": "Tidak dijejak atau tidak tersenarai",
     "col_still_top": "Masih {top} teratas",
-    "download": "Muat turun jadual ini: {link}."
+    "download": "Muat turun jadual ini: {link}.",
+    "window": "Pelan API yang laman ini gunakan hanya menjawab kedudukan sejarah bagi {months} bulan terakhir, jadi jadual ini bermula pada {first}. Setiap tarikh memaut ke panggilan API-nya."
   },
   "feedback": {
     "title": "Maklum balas tentang API CoinMarketCap",

@@ -140,7 +140,8 @@ def cmd_ambil(args: argparse.Namespace) -> int:
             summary = fetch.dry_run(cfg, mode, previous)
         else:
             try:
-                summary = fetch.Fetcher(Client(cfg, key, store=store), cfg, mode).run(previous)
+                fetcher = fetch.Fetcher(Client(cfg, key, store=store), cfg, mode)
+                summary = fetcher.run_history(previous) if args.history_only else fetcher.run(previous)
             except CMCError as exc:
                 print(f"ambil: FAIL: {exc}", file=sys.stderr)
                 return 1
@@ -216,6 +217,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--kering",
         action="store_true",
         help="send nothing: plan the calls from the stored snapshot and estimate credits (config api.credits)",
+    )
+    ambil.add_argument(
+        "--history-only",
+        "--sejarah",
+        action="store_true",
+        help="fetch only the historical listings not yet stored (config api.listings_historical), nothing else",
     )
     layan = commands["layan"]
     layan.add_argument("--site", default=None, help="site folder to serve (default: config paths.site_dir)")

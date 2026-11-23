@@ -48,9 +48,14 @@
       "map_per_call": 1,
       "info_ids_per_credit": 100,
       "listings_per_credit": 200,
+      "historical_per_credit": 100,
       "key_info_per_call": 0
     },
     "listings_historical": {
+      "path": "/v1/cryptocurrency/listings/historical",
+      "note": "Snapshot dates = month_days of every year first_year..last_year plus the first day of each of the last recent_months months, before today. Dates older than plan_history_months are not asked for (null = no limit): the Basic plan answers 12 months only (FEEDBACK.md). A stored date is never fetched again.",
+      "recent_months": 12,
+      "plan_history_months": 12,
       "limit": 100,
       "first_year": 2014,
       "last_year": 2026,

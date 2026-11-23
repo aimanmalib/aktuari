@@ -14,7 +14,7 @@ class ComputeError(RuntimeError):
 
 
 def compute(store, cfg: dict) -> tuple[dict, dict, snapshot.Snapshot]:
-    """(model, catalogue, snapshot) from the store. The fate table waits for the historical listings (PRD K5.3)."""
+    """(model, catalogue, snapshot) from the store. The fate table uses the stored historical listings (PRD K5.3)."""
     snap = snapshot.read(store, cfg)
     if snap is None:
         raise ComputeError("no complete map run in the store yet (run `aktuari ambil` first)")
@@ -32,6 +32,7 @@ def compute(store, cfg: dict) -> tuple[dict, dict, snapshot.Snapshot]:
             source_kind="store",
             data_receipts=[r.sha256 for r in snap.receipts],
             current=snap.current,
+            history=snap.history,
         )
         assets = catalogue.build(
             snap.assets, cfg, snapshot_at=snap.snapshot_at, source_kind="store", parse=model.parse_moment

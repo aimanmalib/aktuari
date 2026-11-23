@@ -261,6 +261,11 @@ class DownloadsAndPagesTest(unittest.TestCase):
             self.assertFalse((Path(tmp) / "s" / "dapatan" / self.model["findings"][0]["id"]).exists())
         self.assertNotIn("<svg", fate_page.split('<main id="main"')[1])
 
+    def test_sample_fate_has_no_plan_window_note(self):
+        # The synthetic history spans every configured year; the window note is for a plan-limited real history.
+        self.assertIsNone(self.model["fate"]["window_months"])
+        self.assertNotIn("months only", self.read("nasib"))
+
     def test_table_notes_sit_outside_the_scrolling_box(self):
         # A caption inside an overflow box is cut off on a phone once the table is wider than the screen.
         for page in ("nasib", "kohort", "ms/nasib", "ms/kohort"):

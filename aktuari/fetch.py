@@ -1,7 +1,8 @@
 """Fetch the catalogue from CoinMarketCap into the local store (PRD K5, K13). Every HTTP exchange is a receipt.
 
 Order of a run: `/v1/key/info` (credits before), `map` for each listing status in pages of `api.map.page_size`,
-`listings/latest`, `info` in batches of `api.info.batch_size`, then `/v1/key/info` again (credits after).
+`listings/latest`, `listings/historical` for each snapshot date not yet stored (see aktuari.history), `info` in
+batches of `api.info.batch_size`, then `/v1/key/info` again (credits after).
 
 Two modes (config `refresh.basic_from`, see aktuari.config.refresh_mode):
 - event: info for every id in the map.
@@ -19,8 +20,9 @@ import logging
 import math
 import re
 from dataclasses import dataclass, field
+from datetime import date
 
-from aktuari import config, snapshot
+from aktuari import config, history, receipts, snapshot
 from aktuari.cmc import CMCError
 
 log = logging.getLogger("aktuari.fetch")
@@ -42,6 +44,8 @@ class Summary:
     info_skipped: list = field(default_factory=list)
     info_deferred: int = 0
     credits_used_today: dict = field(default_factory=dict)
+    history_fetched: list = field(default_factory=list)
+    history_refused: list = field(default_factory=list)
 
     def lines(self) -> list[str]:
         label = "simulated" if self.dry_run else "measured"
@@ -52,6 +56,7 @@ class Summary:
             f"map ids: {statuses}",
             f"info: wanted {self.info_wanted}, requested {self.info_requested}, received {self.info_received}, "
             f"skipped {len(self.info_skipped)}, deferred {self.info_deferred}",
+            f"historical listings: fetched {len(self.history_fetched)}, refused {len(self.history_refused)}",
         ]
         if self.credits_used_today:
             rows.append(
@@ -60,7 +65,7 @@ class Summary:
         return rows
 
 
-def credit_estimate(cfg: dict, *, map_calls: int, info_ids: int, listings: int) -> int:
+def credit_estimate(cfg: dict, *, map_calls: int, info_ids: int, listings: int, historical: int = 0) -> int:
     rule = config.get(cfg, "api.credits")
     size, per = config.get(cfg, "api.info.batch_size"), rule["info_ids_per_credit"]
     full, rest = divmod(info_ids, size)
@@ -69,6 +74,7 @@ def credit_estimate(cfg: dict, *, map_calls: int, info_ids: int, listings: int) 
         map_calls * rule["map_per_call"]
         + info_credits
         + math.ceil(listings / rule["listings_per_credit"])
+        + historical * history.credits_per_call(cfg)
         + 2 * rule["key_info_per_call"]
     )
 
@@ -102,9 +108,14 @@ def info_allowance(cfg: dict, mode: str, spent: int, count: int) -> int:
     return max(0, min(count, left * config.get(cfg, "api.credits.info_ids_per_credit")))
 
 
+def stored_dates(previous: snapshot.Snapshot | None) -> set[str]:
+    return {h["date"] for h in previous.history} if previous else set()
+
+
 class Fetcher:
-    def __init__(self, client, cfg: dict, mode: str):
+    def __init__(self, client, cfg: dict, mode: str, today: date | None = None):
         self.client, self.cfg, self.mode = client, cfg, mode
+        self.today = today or receipts.utc_now().date()
         self.summary = Summary(mode=mode)
 
     def _get(self, path: str, params: dict) -> dict:
@@ -133,6 +144,20 @@ class Fetcher:
     def listings(self) -> None:
         api = config.get(self.cfg, "api.listings_latest")
         self._get(api["path"], {"limit": api["limit"]})
+
+    def historical(self, stored: set[str]) -> None:
+        """One call per missing snapshot date. A 400 (a date the plan refuses) is kept as a receipt and skipped."""
+        api = config.get(self.cfg, "api.listings_historical")
+        for day in history.wanted(self.cfg, self.today, stored):
+            try:
+                self._get(api["path"], {"date": day, "limit": api["limit"]})
+            except CMCError as exc:
+                if exc.receipt is None or exc.receipt.http_status != 400:
+                    raise
+                self.summary.calls += 1
+                self.summary.history_refused.append(day)
+                continue
+            self.summary.history_fetched.append(day)
 
     def info(self, ids: list[int]) -> None:
         size = config.get(self.cfg, "api.info.batch_size")
@@ -168,6 +193,13 @@ class Fetcher:
             self._info_batch(batch[:half])
             self._info_batch(batch[half:])
 
+    def run_history(self, previous: snapshot.Snapshot | None) -> Summary:
+        """Only the missing historical listings (a plan upgrade, a first fetch), between two key info calls."""
+        self.key_info("before")
+        self.historical(stored_dates(previous))
+        self.key_info("after")
+        return self.summary
+
     def run(self, previous: snapshot.Snapshot | None) -> Summary:
         self.key_info("before")
         current: dict[int, dict] = {}
@@ -177,6 +209,7 @@ class Fetcher:
             for row in rows:
                 current.setdefault(row["id"], {**row, "status": status})
         self.listings()
+        self.historical(stored_dates(previous))
         wanted = wanted_ids(self.mode, current, previous)
         allowed = info_allowance(self.cfg, self.mode, self.summary.credits, len(wanted))
         self.summary.info_wanted, self.summary.info_deferred = len(wanted), len(wanted) - allowed
@@ -185,7 +218,7 @@ class Fetcher:
         return self.summary
 
 
-def dry_run(cfg: dict, mode: str, previous: snapshot.Snapshot | None) -> Summary:
+def dry_run(cfg: dict, mode: str, previous: snapshot.Snapshot | None, today: date | None = None) -> Summary:
     """Plan a run from the stored snapshot without sending anything; credits are estimates (api.credits)."""
     summary = Summary(mode=mode, dry_run=True)
     if previous is None:
@@ -200,11 +233,15 @@ def dry_run(cfg: dict, mode: str, previous: snapshot.Snapshot | None) -> Summary
         for a in rows:
             current[a["id"]] = {"status": status, "last_historical_data": a.get("last_seen")}
     listings = config.get(cfg, "api.listings_latest.limit")
-    spent = credit_estimate(cfg, map_calls=map_calls, info_ids=0, listings=listings)
+    summary.history_fetched = history.wanted(cfg, today or receipts.utc_now().date(), stored_dates(previous))
+    historical = len(summary.history_fetched)
+    spent = credit_estimate(cfg, map_calls=map_calls, info_ids=0, listings=listings, historical=historical)
     wanted = wanted_ids(mode, current, previous)
     allowed = info_allowance(cfg, mode, spent, len(wanted))
     summary.info_wanted, summary.info_requested, summary.info_deferred = len(wanted), allowed, len(wanted) - allowed
     batches = math.ceil(allowed / config.get(cfg, "api.info.batch_size"))
-    summary.calls = 2 + map_calls + 1 + batches
-    summary.credits = credit_estimate(cfg, map_calls=map_calls, info_ids=allowed, listings=listings)
+    summary.calls = 2 + map_calls + 1 + historical + batches
+    summary.credits = credit_estimate(
+        cfg, map_calls=map_calls, info_ids=allowed, listings=listings, historical=historical
+    )
     return summary

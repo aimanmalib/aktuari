@@ -6,7 +6,9 @@ way is passed over and its status named in `Snapshot.incomplete`, so `kira` can 
 ids still sees the rest. `added` is `share.birth_field` (map, else info) for the inactive share (ADR 0004).
 Birth is `definitions.birth_field` from the map, else `definitions.birth_fallback_field`
 from info, and the field used is kept per asset (PRD K6). An id listed under two statuses keeps the first status in
-`api.map.listing_statuses` order. Every receipt whose body was read is returned, so each number traces to one.
+`api.map.listing_statuses` order. Each stored historical listing (`listings/historical`, newest answer per date)
+becomes a ranked list of ids for the fate table. Every receipt whose body was read is returned, so each number
+traces to one.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from aktuari import config
+from aktuari import config, history
 from aktuari.receipts import Receipt
 
 PLATFORM_FIELDS = ("slug", "name")
@@ -29,6 +31,7 @@ class Snapshot:
     info_ids: set[int] = field(default_factory=set)
     duplicates: int = 0
     incomplete: list[str] = field(default_factory=list)
+    history: list[dict] = field(default_factory=list)
 
 
 def _ok(receipts: list[Receipt]) -> list[Receipt]:
@@ -127,6 +130,12 @@ def read(store, cfg: dict) -> Snapshot | None:
         for row in payload(listings[-1]) or []:
             ranks[row["id"]] = row.get("cmc_rank")
 
+    past = history.latest_by_date(store.receipts(api["listings_historical"]["path"]))
+    ranked = [
+        {"date": day, "ids": history.ranked_ids(payload(receipt)), "receipt": receipt.sha256}
+        for day, receipt in sorted(past.items())
+    ]
+
     assets, current = [], {}
     for asset_id in sorted(rows):
         row, extra = rows[asset_id], info.get(asset_id, {})
@@ -152,4 +161,4 @@ def read(store, cfg: dict) -> Snapshot | None:
         )
         current[asset_id] = {"status": row["status"], "rank": ranks.get(asset_id)}
     used = sorted(body.values(), key=lambda r: (r.fetched_at, r.sha256))
-    return Snapshot(assets, current, used, _second(first_page.fetched_at), set(info), duplicates, incomplete)
+    return Snapshot(assets, current, used, _second(first_page.fetched_at), set(info), duplicates, incomplete, ranked)

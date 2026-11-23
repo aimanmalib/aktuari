@@ -12,6 +12,7 @@ import tempfile
 import unittest
 import urllib.error
 import urllib.parse
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -19,6 +20,8 @@ from aktuari import cli, compute, config, fetch, snapshot
 from aktuari.cmc import Client, CMCError
 from aktuari.store import Store
 from tests.cmc_fake import FAKE_KEY, FakeClock, envelope
+
+TODAY = date(2026, 11, 23)
 
 
 def catalogue() -> dict[str, list[dict]]:
@@ -50,6 +53,7 @@ class Routes:
         self.cfg, self.lists, self.paths = cfg, lists, []
         self.credits_today = 0
         self.refuse_map_page: tuple[str, int] | None = None  # (listing_status, start) answered with a 400
+        self.history_from = "2025-11-22"  # older dates are refused like the Basic plan does
 
     def __call__(self, request, timeout):
         url = urllib.parse.urlsplit(request.full_url)
@@ -65,6 +69,13 @@ class Routes:
         if path == api["listings_latest"]["path"]:
             ranked = [{"id": r["id"], "cmc_rank": n + 1} for n, r in enumerate(self.lists["active"])]
             return self._reply(ranked, 1)
+        if path == api["listings_historical"]["path"]:
+            if query["date"] <= self.history_from:
+                raise self._error("Your plan allows 12 months of historical access.")
+            # Ranks 1..n reversed by date so each date's order differs; id 11 (inactive today) leads.
+            ids = [11] + [r["id"] for r in self.lists["active"]]
+            ranked = [{"id": i, "cmc_rank": n + 1} for n, i in enumerate(ids)]
+            return self._reply(list(reversed(ranked)), 1)
         if path == api["info"]["path"]:
             ids = [int(i) for i in query["id"].split(",")]
             if self.REJECTED_BY_NAME in ids:
@@ -110,7 +121,7 @@ class FetchTestCase(unittest.TestCase):
         clock = FakeClock()
         client = Client(self.cfg, FAKE_KEY, store=self.store, sleep=clock.sleep, clock=clock.clock, opener=routes)
         previous = snapshot.read(self.store, self.cfg)
-        return fetch.Fetcher(client, self.cfg, mode).run(previous), routes
+        return fetch.Fetcher(client, self.cfg, mode, today=TODAY).run(previous), routes
 
 
 class EventRunTest(FetchTestCase):
@@ -193,7 +204,7 @@ class DryRunTest(FetchTestCase):
     def test_plans_from_the_stored_snapshot_without_calls(self):
         self.run_fetch()
         before = len(self.store.receipts())
-        summary = fetch.dry_run(self.cfg, fetch.EVENT, snapshot.read(self.store, self.cfg))
+        summary = fetch.dry_run(self.cfg, fetch.EVENT, snapshot.read(self.store, self.cfg), today=TODAY)
         self.assertTrue(summary.dry_run)
         self.assertEqual(len(self.store.receipts()), before)
         self.assertEqual(summary.by_status, {"active": 7, "inactive": 4, "untracked": 1})

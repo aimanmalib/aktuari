@@ -162,7 +162,8 @@
     "col_inactive": "Inactive",
     "col_other": "Untracked or not listed",
     "col_still_top": "Still top {top}",
-    "download": "Download this table: {link}."
+    "download": "Download this table: {link}.",
+    "window": "The API plan this site runs on answers historical rankings for the last {months} months only, so this table starts at {first}. Each date links to its API call."
   },
   "feedback": {
     "title": "Feedback on the CoinMarketCap API",

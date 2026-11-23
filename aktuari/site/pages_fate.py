@@ -38,8 +38,10 @@ def fate(ctx: Context) -> str:
         still=ctx.num(percent(oldest["still_top"] / (oldest["n"] or 1))),
         top=top,
     )
+    window = table.get("window_months")
+    note = f'<p class="caption">{t("fate.window", months=window, first=oldest["date"])}</p>' if window else ""
     return f"""{opening}
-<p>{summary}</p>
+<p>{summary}</p>{note}
 <figure class="plate">
   <figcaption>{title}</figcaption>
   <ul class="legend">{legend}</ul>
@@ -59,7 +61,10 @@ def _row(ctx: Context, row: dict, top: int) -> str:
     n = row["n"] or 1
     cells = [row["active"], row["inactive"], row["untracked"] + row["unknown"], row["still_top"]]
     tds = "".join(f"<td>{percent(c / n)}</td>" for c in cells)
-    return f'<tr><th scope="row">{row["date"]}</th><td>{integer(row["n"])}</td>{tds}</tr>'
+    date = row["date"]
+    if row.get("receipt"):
+        date = f'<a href="{ctx.href("receipts", anchor="r-" + row["receipt"][:12])}">{date}</a>'
+    return f'<tr><th scope="row">{date}</th><td>{integer(row["n"])}</td>{tds}</tr>'
 
 
 def feedback(ctx: Context) -> str:

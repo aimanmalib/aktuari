@@ -2,7 +2,9 @@
 
 A snapshot is `{"date": "2018-01-01", "ids": [id, ...]}` with ids in rank order, as read from
 `/v1/cryptocurrency/listings/historical`. `current` maps an asset id to `{"status", "rank"}` from today's map and
-listings; an id missing from it is counted as `unknown`.
+listings; an id missing from it is counted as `unknown`. A snapshot read from the store carries the sha256 of its
+`listings/historical` receipt, kept on its row so the row links to the call (PRD H6). `window_months` is the plan's
+history limit from config (None = no limit): with a limit the table covers recent months only (PRD §5).
 """
 
 from __future__ import annotations
@@ -23,7 +25,10 @@ def row(snapshot: dict, current: dict, top: int) -> dict:
         rank = now.get("rank") if now else None
         if status == "active" and rank is not None and rank <= top:
             still_top += 1
-    return {"date": snapshot["date"], "n": len(ids), **counts, "still_top": still_top}
+    out = {"date": snapshot["date"], "n": len(ids), **counts, "still_top": still_top}
+    if snapshot.get("receipt"):
+        out["receipt"] = snapshot["receipt"]
+    return out
 
 
 def table(snapshots: list[dict], current: dict, cfg: dict) -> dict | None:
@@ -32,4 +37,5 @@ def table(snapshots: list[dict], current: dict, cfg: dict) -> dict | None:
         return None
     top = config.get(cfg, "api.listings_historical.limit")
     rows = [row(s, current, top) for s in sorted(snapshots, key=lambda s: s["date"])]
-    return {"top": top, "outcomes": list(OUTCOMES), "rows": rows}
+    window = config.get(cfg, "api.listings_historical.plan_history_months")
+    return {"top": top, "outcomes": list(OUTCOMES), "rows": rows, "window_months": window}

@@ -159,6 +159,8 @@ def build_catalogue(cfg: dict) -> dict:
 
 def build(cfg: dict) -> dict:
     cfg = unfrozen(cfg)
+    # The synthetic history spans every configured year: no API plan limits it.
+    cfg["api"]["listings_historical"]["plan_history_months"] = None
     assets = synthetic_assets()
     snapshots, current = history(assets)
     return model.build(
