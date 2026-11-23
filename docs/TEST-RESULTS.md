@@ -2,6 +2,39 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Summary of the PRD measures H1–H7 (2026-11-23)
+
+Each row points to the section below that holds the measurement. "Not met" rows are reported as measured.
+
+| Id | Measure | Target | Measured | Result |
+|---|---|---|---|---|
+| H1 | Active + inactive assets with a usable birth date (`date_added`) | ≥ 95 %, n per status | 9,639 of 9,639 (100 %); active 7,889, inactive 1,750, untracked 29,709 counted apart (K1) | met |
+| H2 | Kaplan–Meier, Greenwood log-log band and log-rank against lifelines | difference ≤ 1e-6 | largest 2.1e-14 (H2) | met |
+| H3 | `make check` offline from the fixture | green, < 60 s | green; 9 s on the remote runner (K1c), 127 s on the shared build host at load 30 | met on the runner, not on the busy host |
+| H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | 9 of 9 pages 200; p95 413 ms; 0 overflow in 107 browser checks (F1b) | met |
+| H5 | Credits per day after 2026-12-09T23:59Z (Basic mode), mean of 3 daily refreshes | ≤ 300 | simulated only: 10 credits for 12 planned calls (below); the measured mean is due after 2026-12-12 | simulated, not yet measured |
+| H6 | Numbers on finding pages that link to their receipts | 100 % | 124 of 124 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1d) | met |
+| H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 findings; 429 numbers recounted, 0 differences (F1d) | recount met; 2 findings, below the 3 asked for |
+
+## J3: Basic-mode dry run (H5, simulated) and link previews (2026-11-23, 18:23 UTC)
+
+H5 command: `python -m aktuari ambil --mode basic --dry-run` in the deployed image `74da0bf`, with the live data folder
+mounted read-only and no network (`docker run --network none … -v state/data:/app/data:ro`). A dry run sends nothing:
+it plans the calls from the stored snapshot (`2026-11-23T13:48:23Z`) and prices them with the `api.credits` rules.
+
+| Measure | Value |
+|---|---|
+| Planned calls | 12: `key/info` before and after, `map` 9 pages (active 7,890 · inactive 1,750 · untracked 29,710), `listings/latest` 1 |
+| Estimated credits | 10 (label: simulated); `map` is priced at 1 credit a page here, while every keyed `map` call so far reported `credit_count` 0 (K1) |
+| `info` ids wanted | 0: the dry run compares the snapshot with itself, so no id is new or changed. A real day adds 1 credit per 100 new or changed ids, inside `refresh.basic_daily_credit_budget` 300 |
+| `listings/historical` dates wanted | 0: all 12 monthly dates in the plan's window are stored (F1c); a new month adds 1 credit |
+| Same dry run on the 09:30 snapshot in the working folder (no history stored yet) | 24 calls, 22 credits, of which 12 for the monthly history |
+
+Link previews (PRD §8 M5–M8): every page now carries `og:title`, `og:description`, `og:url`, `og:locale`, `og:image`
+(1,200 × 630 PNG, 84,043 B, a screenshot of the live home page made by `tools/social_assets.py`) and
+`twitter:card` `summary_large_image`; `/favicon.ico` holds 16, 32 and 48 px renders of `brand/logo.svg`.
+`tests/test_social.py` checks the tags on every built page and the files they name.
+
 ## Demo video (2026-11-23, live site captured 16:39 UTC, snapshot 2026-11-23T13:48:23Z)
 
 The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2), animated with

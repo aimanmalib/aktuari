@@ -69,7 +69,8 @@ semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan sem
 ## Pendedahan AI
 
 Claude Code menulis kebanyakan kod dan dokumentasi repo ini di bawah arahan dan semakan saya. Narasi video demo memakai
-klon suara saya sendiri dari ElevenLabs. Produk ini tidak memakai model bahasa.
+klon suara saya sendiri dari ElevenLabs. Produk ini tidak memakai model bahasa. Setiap alat dan kerjanya (Inggeris):
+[`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Lesen
 

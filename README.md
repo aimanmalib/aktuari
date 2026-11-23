@@ -200,7 +200,7 @@ for any single asset through search, and it keeps a receipt for every call.
 
 Claude Code wrote most of the code and documentation in this repository, under my direction and review. The narration
 in the demo video uses an ElevenLabs clone of my own voice. The product itself uses no language model: every number is
-computed by the code in `aktuari/` from CoinMarketCap data.
+computed by the code in `aktuari/` from CoinMarketCap data. Each tool and what it did: [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Licence
 
