@@ -8,7 +8,7 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 
 | Id | Measure | Target | Measured | Result |
 |---|---|---|---|---|
-| H1 | Active + inactive assets with a usable birth date (`date_added`) | ≥ 95 %, n per status | 9,639 of 9,639 (100 %); active 7,889, inactive 1,750, untracked 29,709 counted apart (K1) | met |
+| H1 | Active + inactive assets with a usable birth date (`date_added`) | ≥ 95 %, n per status | 9,640 of 9,640 (100 %); active 7,890, inactive 1,750, untracked 29,710 counted apart (F1b, snapshot 2026-11-23T13:48:23Z) | met |
 | H2 | Kaplan–Meier, Greenwood log-log band and log-rank against lifelines | difference ≤ 1e-6 | largest 2.1e-14 (H2) | met |
 | H3 | `make check` offline from the fixture | green, < 60 s | green; 9 s on the remote runner (K1c), 127 s on the shared build host at load 30 | met on the runner, not on the busy host |
 | H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | 9 of 9 pages 200; p95 413 ms; 0 overflow in 107 browser checks (F1b) | met |
@@ -100,6 +100,7 @@ image `9b099ae`: `ambil`, `kira` and `bina` in a one-off container, then the new
 | Refresh, start to public page 200 | 14 min 24 s wall (13:48:23 → 14:02:47 UTC); fetch is most of it, one call at a time |
 | Credits (`/v1/key/info` used today, before → after) | 398 → 793: 395 credits, the same as the K1 fetch |
 | `map` | active 7,890 · inactive 1,750 · untracked 29,710 = 39,350 ids; `info` 39,350 requested, 39,350 received |
+| `date_added` (birth date, ADR 0004) | 9,640 of 9,640 active + inactive assets; 0 without (`no_birth` 0 in the built model) |
 | Inactive share, all tracked assets | 1,750 of 9,640 = 18.2 % (95 % Wilson interval 17.4–18.9 %) |
 | Groups with a share (n ≥ 100) | quarter 32 of 56, tag 9 of 12, chain 9 of 10 |
 | Findings (rule of ADR 0016) | 2: native coins 1,458 / 2,145 (68.0 %, 66.0–69.9) against Solana 1 / 1,488 (0.1 %, 0.0–0.4); no tag 1,718 / 2,555 (67.2 %, 65.4–69.0) against `solana-ecosystem` 0 / 1,223 (0.0 %, 0.0–0.3) |
