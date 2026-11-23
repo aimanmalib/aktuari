@@ -34,3 +34,6 @@ One line per day.
   reason instead of crashing, and refuses a map run that stopped half way. First keyed measurement (G0, `tools/measure_p0.py`): Basic plan, 7,890 active / 1,750 inactive /
   29,709 untracked; no dates for inactive assets, history limited to 12 months. ADR 0004: inactive share by cohort
   instead of lifetime curves; FEEDBACK.md updated with keyed receipts.
+  First full keyed fetch (395 credits, 39,348 ids, `info` for all); tag and chain groups frozen from it
+  (`tools/freeze_groups.py`; untracked assets do not rank); model schema 3 adds the inactive share by quarter, tag and
+  chain with Wilson intervals (ADR 0013): 18.2 % of 9,639 tracked assets inactive.

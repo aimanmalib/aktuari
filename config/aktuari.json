@@ -106,15 +106,15 @@
       "born_on_or_after": "2017-01-01",
       "exclude_patterns": ["-portfolio", "-capital", "-ventures", "-launchpad", "-launchpool", "binance-"],
       "no_tag_key": "no-tag",
-      "frozen": false,
-      "list": []
+      "frozen": true,
+      "list": ["bnb-chain-ecosystem", "ethereum-ecosystem", "solana-ecosystem", "defi", "memes", "tokenized-assets", "tokenized-stock", "base-ecosystem", "ai-big-data", "arbitrum-ecosystem", "polygon-ecosystem", "gaming"]
     },
     "chains": {
       "top_n": 8,
       "native_key": "native",
       "other_key": "other",
-      "frozen": false,
-      "list": []
+      "frozen": true,
+      "list": [{"slug": "ethereum", "name": "Ethereum"}, {"slug": "bnb", "name": "BNB"}, {"slug": "solana", "name": "Solana"}, {"slug": "base", "name": "Base"}, {"slug": "robinhood-placeholder", "name": "Robinhood"}, {"slug": "polygon-ecosystem-token", "name": "Polygon"}, {"slug": "arbitrum", "name": "Arbitrum"}, {"slug": "avalanche", "name": "Avalanche C-Chain"}]
     }
   },
   "assets": {

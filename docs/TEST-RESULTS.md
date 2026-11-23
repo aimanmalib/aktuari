@@ -21,6 +21,27 @@ Command: `python tools/measure_p0.py --receipts docs/receipts/p0-2026-11-23.json
 Consequence (ADR 0004): no date for when an asset became inactive, so no lifetime curve; the headline becomes the
 inactive share by cohort. The fate table is limited to the last 12 months while the key is Basic.
 
+## K1: first full keyed fetch and the inactive share (2026-11-23, 09:30–09:44 UTC)
+
+Commands, with `CMC_API_KEY` set: `python -m aktuari ambil`, `python tools/freeze_groups.py`, `python -m aktuari kira`.
+Snapshot `2026-11-23T09:30:20Z`; 406 calls, 404 receipts read by `kira`.
+
+| Measure | Value |
+|---|---|
+| Credits (`/v1/key/info` used today, before → after) | 3 → 398: 395 credits for the full fetch (`map` 0, `info` 394, `listings/latest` 1) |
+| `map` (H1 coverage) | active 7,889 · inactive 1,750 · untracked 29,709 = 39,348 ids |
+| `info` | 39,348 requested, 39,348 received, 0 refused |
+| `date_added` (share birth, ADR 0004) | 9,639 of 9,639 active + inactive assets; 0 without |
+| Inactive share, all tracked assets | 1,750 of 9,639 = 18.2 % (95 % Wilson interval 17.4–18.9 %) |
+| Birth-quarter groups | 56 quarters; 32 with n ≥ 100 get a share |
+| Tag groups (12 frozen + no tag) | 12 present, 9 with n ≥ 100; no tag: 1,718 of 2,554 inactive (67.3 %) |
+| Chain groups (8 frozen + native + other) | 10, 9 with n ≥ 100; native coins: 1,458 of 2,144 inactive (68.0 %) |
+| Lifetime curve | 7,889 active assets, 0 events: no inactive asset has an end date (ADR 0004) |
+| `kira` time | 12 s on the build host |
+
+Groups frozen in `config/aktuari.json` by `tools/freeze_groups.py` from this snapshot (untracked assets do not rank).
+Most inactive assets carry no tag today and are native coins; that is what the catalogue holds, not a finding yet.
+
 ## Keyless API (2026-11-22, fixtures for offline tests)
 
 Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe,listings_latest --interval 90`, then
