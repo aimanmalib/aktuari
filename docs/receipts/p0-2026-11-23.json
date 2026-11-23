@@ -1,0 +1,254 @@
+[
+ {
+  "endpoint": "/v1/key/info",
+  "params": {},
+  "fetched_at": "2026-11-23T08:24:01.151293Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "9196de2d269ddc452c66046347ffd00bfeabd74485a40446de858c8d069e29ac",
+  "bytes": 484,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "active",
+   "start": "1"
+  },
+  "fetched_at": "2026-11-23T08:24:03.156385Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "07e7c6cf6712b8eafe6ccd7754e6ec520199e811008f9f9af82b308341f9b06d",
+  "bytes": 1671427,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "active",
+   "start": "5001"
+  },
+  "fetched_at": "2026-11-23T08:24:06.364242Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "5cf6d6654000dd1f23abdf4dddb21980401ca1e8c64d93cb8b989f080225fdbd",
+  "bytes": 1035787,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "id": "1,831,1414,1878,2410,2882,3741,4229,5226,5865,6929,7553,8144,8642,9180,9691,10332,10854,11395,11973,12607,13735,14896,16201,17284,18415,19476,20362,21345,22181,22981,23476,24203,24996,26227,27489,28161,28510,28853,29176,29505,29835,30191,30597,30911,31227,31528,31884,32177,32481,32870,33195,33494,33793,34078,34332,34647,34914,35181,35474,35690,35949,36221,36405,36632,36819,37028,37256,37474,37695,38046,38156,38334,38500,38634,38793,38932,39078,39233,39312,39457,39559,39672,39776,39901,40015,40165,40312,40529,40630,40718,40805,40894,41072,41918,42022,42328,42425,42612,42787",
+   "skip_invalid": "true"
+  },
+  "fetched_at": "2026-11-23T08:24:08.770252Z",
+  "http_status": 200,
+  "credit_count": 1,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "83a0ec6de709453b8cd221b3ee126800a4e2881ea3e4f53622fc1891a7cddd16",
+  "bytes": 196221,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "inactive",
+   "start": "1"
+  },
+  "fetched_at": "2026-11-23T08:24:10.770365Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "02c17d1824b5d3f9477cc176ca1876a8d838557e22a9ad5e70c8754ea1964545",
+  "bytes": 256481,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "id": "7,40,79,105,130,156,185,204,230,250,274,301,321,344,368,388,411,431,451,471,489,511,533,553,575,596,618,642,667,684,709,732,751,770,792,810,835,854,877,897,923,942,966,985,1011,1036,1061,1083,1108,1130,1160,1184,1213,1236,1268,1293,1319,1341,1363,1391,1421,1443,1467,1494,1532,1555,1579,1610,1644,1670,1729,1764,1802,1840,1874,1909,1943,2003,2068,2114,2155,2188,2227,2292,2388,2534,2716,2887,3042,3157,3246,3405,3578,3999,4857,5951,6515,7820,11091,33467",
+   "skip_invalid": "true"
+  },
+  "fetched_at": "2026-11-23T08:24:13.251526Z",
+  "http_status": 200,
+  "credit_count": 1,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "1306d65dc3ad6af095be70926d0c9412b66c05f782f76c8305409cbd743659c2",
+  "bytes": 105327,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "1"
+  },
+  "fetched_at": "2026-11-23T08:24:15.255573Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "88a4f80e71ce1a2d4c2f74638fe11e53d11f9c88c5c5616ce570d64b11337fec",
+  "bytes": 1034012,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "5001"
+  },
+  "fetched_at": "2026-11-23T08:24:18.064912Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "dc9d231a9c92aa6a8f7f3d105396e81f9995c55cd7d7204451dda51dd265852a",
+  "bytes": 1233052,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "10001"
+  },
+  "fetched_at": "2026-11-23T08:24:21.557468Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "c2ac26d542e7fe11e787bd75a2f8b14fca4852e74b0d39d9764b6ec75962ab33",
+  "bytes": 1240995,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "15001"
+  },
+  "fetched_at": "2026-11-23T08:24:24.761246Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "5a4d77d1bfc2e5dc3b5a19e784312505b306bad1b2adcbe2e0a5423006d94b65",
+  "bytes": 1228433,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "20001"
+  },
+  "fetched_at": "2026-11-23T08:24:28.061558Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "eb4134f2f0f5cfa676682bbfd560b792c2bdc8d5ff88f6de16ea14770f72dd16",
+  "bytes": 1241045,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "aux": "platform,first_historical_data,last_historical_data,is_active,status",
+   "limit": "5000",
+   "listing_status": "untracked",
+   "start": "25001"
+  },
+  "fetched_at": "2026-11-23T08:24:30.062892Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "cdd2b6ec5bb3e97849c206ba3afbdfd54033f79af1b106a905107fcf2d5be08d",
+  "bytes": 1254057,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "id": "9,1833,2428,2905,3296,3734,4109,4446,4778,5124,5479,5834,6214,6566,6921,7297,7641,8005,8369,8748,9108,9476,9830,10187,10570,10939,11305,11661,12014,12375,12726,13133,13635,14026,14378,14718,15066,15411,15778,16120,16466,16808,17155,17501,17852,18209,18549,18899,19264,19631,19999,20363,20730,21077,21469,21817,22194,22551,22936,23333,23706,24096,24467,24830,25185,25524,25858,26194,26531,26881,27217,27567,27979,28393,28816,29257,29691,30118,30531,30992,31438,31872,32318,32764,33228,33693,34183,34671,35133,35625,36106,36668,37239,38155,38953,40084,41013,41334,41654,42187",
+   "skip_invalid": "true"
+  },
+  "fetched_at": "2026-11-23T08:24:33.963375Z",
+  "http_status": 200,
+  "credit_count": 1,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "b388a944485c1623e22fba6d5989252ca3b50fae1c6a06cc79bd1132011cdd2b",
+  "bytes": 165227,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/cryptocurrency/listings/historical",
+  "params": {
+   "date": "2014-01-01",
+   "limit": "5"
+  },
+  "fetched_at": "2026-11-23T08:24:35.963595Z",
+  "http_status": 400,
+  "credit_count": 0,
+  "error_code": 400,
+  "error_message": "Invalid value for \"date\": \"Your plan allows 12 months of historical access. Please upgrade your plan or choose a startDate that is newer than 2025-11-22.\"",
+  "sha256": "cc6292076908d9eea7a5d23ac9594f8d9c54b766bb6566ea6ed5e29adc6354ee",
+  "bytes": 288,
+  "mode": "keyed",
+  "attempt": 1
+ },
+ {
+  "endpoint": "/v1/key/info",
+  "params": {},
+  "fetched_at": "2026-11-23T08:24:37.965276Z",
+  "http_status": 200,
+  "credit_count": 0,
+  "error_code": 0,
+  "error_message": null,
+  "sha256": "3186b4ca9eee151c031e8f870112e83cc0e549d61fbba1d68451a5df8f27ea5f",
+  "bytes": 484,
+  "mode": "keyed",
+  "attempt": 1
+ }
+]
