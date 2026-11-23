@@ -2,6 +2,35 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Demo video (2026-11-23, live site captured 16:39 UTC, snapshot 2026-11-23T13:48:23Z)
+
+The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2), animated with
+Hyperframes, with narration and burned-in English captions. Every number shown or spoken, and where it comes from:
+
+| On screen | Value | Source |
+|---|---|---|
+| Assets with the symbol exactly `PEPE` | 33: 16 active, 17 untracked, 0 inactive | `catalogue.json` of the snapshot, `symbol == "PEPE"`; 33 also in the keyless `info?symbol=PEPE` receipt `b8125d8eb248` (README) |
+| Search `PEPE` (prefix) | 254 assets start with "PEPE", first 40 shown | the search page, as captured |
+| Headline | 1,750 of 9,640 inactive on CoinMarketCap, 18.2% (95% CI 17.4–18.9%) | F1b |
+| Quarter added | 2014 Q1–Q4: 87.5%, 89.7%, 94.0%, 94.0%; every quarter from 2022 Q1 with a share (n ≥ 100): at most 1.9% | `model.json` `share.groups.quarter` |
+| Finding | native coins 68.0% (1,458 of 2,145), Solana tokens 0.1% (1 of 1,488) | F1a, finding page `chain-native-vs-solana` |
+| Live proof call for id 24478 | HTTP 200, 1 credit, source `live`, fetched 2026-11-23T16:39:52Z | the asset page's proof button, as captured |
+| One full fetch | 395 credits, about 14 minutes, one call at a time | F1b |
+| Top 100 fate | all 100 of the 2025-12-01 top 100 still active; 83 still in the top 100 | F1c |
+
+Measured on the final file (1920 × 1080, 30 fps):
+
+| Measure | Value |
+|---|---|
+| Length | 99.0 s video, 99.0 s audio (V3 limit ± 0.5 s); own limit 150 s |
+| Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −3.0 dBTP (limit −1.5) |
+| Music under the voice | narration lines −16.8 to −17.8 LUFS, music bed −32.5 LUFS at its mix level: about 15 dB lower (target at least 10 dB) |
+| Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 10.8 s (target ≤ 12 s) |
+| Captions | 39 burned-in caption groups (the hook, claim and end card are on screen as text) and a matching `.srt` |
+| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except two names: "Aktuari" is heard as "Actuary" and "life table" as "live table" |
+| Render | 34 min 31 s wall on the build host at load average about 30 |
+
+
 ## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
 
 Snapshot `2026-11-23T13:48:23Z` on the live store. H7 command: `python tools/recompute.py --model state/data/model.json

@@ -48,3 +48,5 @@ One line per day.
   12 credits; all still active, 83–95 still in the top 100.
   Independent recount from the raw responses (`tools/recompute.py`): 429 numbers, 0 differences; every number on a
   finding page links to its receipts, measured by `tools/receipt_links.py` (124 linked, 0 unlinked).
+  Demo video: 99 s from captures of the live site, narrated by a voice clone with captions; −16.5 LUFS, every number
+  on screen listed with its source in TEST-RESULTS.
