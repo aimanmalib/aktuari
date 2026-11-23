@@ -32,7 +32,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### A credit count on every response
 
-Every successful response carried `status.credit_count` (1 for each of the 5 keyless calls that succeeded). With a key, each of the 12 `map` pages of up to 5,000 assets was charged 0 credits and each `info` call for 100 ids 1 credit (receipts `07e7c6cf6712`, `83a0ec6de709`), so reading the whole catalogue costs next to nothing. Aktuari writes it into a receipt for each call, so the cost of a full refresh can be added up from the receipts instead of estimated.
+Every successful response carried `status.credit_count` (1 for each of the 5 keyless calls that succeeded). With a key, each of the 9 `map` pages of up to 5,000 assets was charged 0 credits and each `info` call for 100 ids 1 credit (receipts `07e7c6cf6712`, `83a0ec6de709`), so reading the whole catalogue costs next to nothing. Aktuari writes it into a receipt for each call, so the cost of a full refresh can be added up from the receipts instead of estimated.
 
 ### Keyless access for offline tests
 

@@ -51,6 +51,16 @@ class FeedbackFileTest(unittest.TestCase):
                 self.assertIn('X-CMC_PRO_API_KEY: $CMC_API_KEY"', line)
         self.assertNotRegex(self.text, r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
+    def test_map_page_count_matches_the_keyed_receipts(self):
+        # Every "N `map` pages" / "(N pages)" claim in FEEDBACK.md and TEST-RESULTS.md must equal the map calls on record.
+        keyed = json.loads(RECEIPTS[1].read_text(encoding="utf-8"))
+        pages = sum(1 for r in keyed if r["endpoint"].endswith("/cryptocurrency/map"))
+        results = (config.ROOT / "docs" / "TEST-RESULTS.md").read_text(encoding="utf-8")
+        claims = re.findall(r"(\d+) `map` pages", self.text)
+        claims += re.findall(r"`map` credit cost[^\n]*\((\d+) pages\)", results)
+        self.assertEqual(len(claims), 2)
+        self.assertEqual({int(c) for c in claims}, {pages})
+
     def test_uses_only_what_the_site_renderer_understands(self):
         # The /maklum-balas page renders this file with the site's small Markdown subset: no tables, no bold.
         self.assertNotRegex(self.text, r"(?m)^\|")

@@ -14,7 +14,7 @@ Command: `python tools/measure_p0.py --receipts docs/receipts/p0-2026-11-23.json
 | `map` active | 7,890 assets; 7,889 with `first_historical_data` and `last_historical_data` |
 | `map` inactive | 1,750 assets; 0 with either date field (keys absent) |
 | `map` untracked | 29,709 assets; 1 with either date field |
-| `map` credit cost | 0 per page of up to 5,000 (12 pages) |
+| `map` credit cost | 0 per page of up to 5,000 (9 pages) |
 | `info` sample, 100 ids per status (1 credit each) | tags: active 98, inactive 47, untracked 44; `date_added` 300 of 300; `date_launched` 60 / 3 / 68 |
 | `listings/historical?date=2014-01-01` | HTTP 400, `error_code` 400: plan allows 12 months of history |
 
