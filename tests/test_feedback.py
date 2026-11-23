@@ -52,7 +52,8 @@ class FeedbackFileTest(unittest.TestCase):
         self.assertNotRegex(self.text, r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
     def test_map_page_count_matches_the_keyed_receipts(self):
-        # Every "N `map` pages" / "(N pages)" claim in FEEDBACK.md and TEST-RESULTS.md must equal the map calls on record.
+        # Every "N `map` pages" / "(N pages)" claim in FEEDBACK.md and TEST-RESULTS.md
+        # must equal the map calls on record.
         keyed = json.loads(RECEIPTS[1].read_text(encoding="utf-8"))
         pages = sum(1 for r in keyed if r["endpoint"].endswith("/cryptocurrency/map"))
         results = (config.ROOT / "docs" / "TEST-RESULTS.md").read_text(encoding="utf-8")
