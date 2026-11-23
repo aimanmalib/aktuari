@@ -199,6 +199,7 @@
     "port": 8080,
     "html_cache_control": "no-cache, no-transform",
     "asset_cache_control": "public, max-age=3600, no-transform",
+    "error_cache_control": "no-store",
     "api_cache_control": "no-store, no-transform"
   },
   "paths": {

@@ -69,6 +69,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(headers["Cache-Control"], config.get(self.cfg, "server.asset_cache_control"))
         self.assertIn("no-transform", headers["Cache-Control"])
 
+    def test_missing_files_are_not_cached(self):
+        # A cached 404 outlives the fix: a favicon added later stayed 404 at the CDN for hours.
+        for path in ("/favicon.ico", "/missing/", "/empty/"):
+            status, headers, _ = self.get(path)
+            self.assertEqual(status, 404, path)
+            self.assertEqual(headers["Cache-Control"], config.get(self.cfg, "server.error_cache_control"), path)
+        status, headers, _ = self.get("/base.css")
+        self.assertEqual(headers["Cache-Control"], config.get(self.cfg, "server.asset_cache_control"))
+
     def test_page_without_trailing_slash_is_served_not_redirected(self):
         port = self.server.server_address[1]
         for method in ("GET", "HEAD"):

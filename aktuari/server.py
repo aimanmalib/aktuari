@@ -81,13 +81,23 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(404)
         return None
 
+    def send_response(self, code, message=None):
+        self._status = code
+        super().send_response(code, message)
+
     def end_headers(self):
         for name, value in SECURITY_HEADERS.items():
             self.send_header(name, value)
         if not getattr(self, "_api_reply", False):
-            html = posixpath.splitext(urllib.parse.urlsplit(self.path).path)[1] in ("", ".html")
-            self.send_header("Cache-Control", self.app.html_cache if html else self.app.asset_cache)
+            self.send_header("Cache-Control", self._cache_control())
         super().end_headers()
+
+    def _cache_control(self) -> str:
+        """Errors are never cached: a CDN that keeps a 404 hides a file added later (an icon, a new page)."""
+        if getattr(self, "_status", 200) >= 400:
+            return self.app.error_cache
+        html = posixpath.splitext(urllib.parse.urlsplit(self.path).path)[1] in ("", ".html")
+        return self.app.html_cache if html else self.app.asset_cache
 
     def _proof(self, rest: str) -> None:
         asset_id = rest.strip("/")
@@ -128,6 +138,7 @@ class App:
         self.id_pattern = re.compile(rf"[0-9]{{1,{cfgmod.get(cfg, 'proof.max_id_digits')}}}")
         self.html_cache = cfgmod.get(cfg, "server.html_cache_control")
         self.asset_cache = cfgmod.get(cfg, "server.asset_cache_control")
+        self.error_cache = cfgmod.get(cfg, "server.error_cache_control")
         self.api_cache = cfgmod.get(cfg, "server.api_cache_control")
 
 

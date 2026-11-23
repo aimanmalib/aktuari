@@ -35,6 +35,11 @@ Link previews (PRD §8 M5–M8): every page now carries `og:title`, `og:descript
 `twitter:card` `summary_large_image`; `/favicon.ico` holds 16, 32 and 48 px renders of `brand/logo.svg`.
 `tests/test_social.py` checks the tags on every built page and the files they name.
 
+Found while checking this on the live site: `/favicon.ico` stayed 404 through Cloudflare after the file was deployed
+(origin 200), because the server sent its asset `Cache-Control` on error replies too and the CDN kept the 404 (`age`
+1,242 s, `cf-cache-status: HIT`). Error replies now carry `server.error_cache_control` (`no-store`);
+`test_missing_files_are_not_cached` fails on the old server and passes on the new one.
+
 ## Demo video (2026-11-23, live site captured 16:39 UTC, snapshot 2026-11-23T13:48:23Z)
 
 The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2), animated with

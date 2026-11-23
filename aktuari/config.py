@@ -121,6 +121,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "server.port": int,
     "server.html_cache_control": str,
     "server.asset_cache_control": str,
+    "server.error_cache_control": str,
     "server.api_cache_control": str,
     "paths.database": str,
     "paths.raw_dir": str,
