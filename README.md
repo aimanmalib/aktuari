@@ -155,7 +155,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 230 tests, OK, and the sample site builds in the same run; also run on CI from a clean checkout |
+| Unit tests (`make check`, offline) | 254 tests, OK, and the sample site builds in the same run; also run on CI from a clean checkout |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Full fetch and build on the server | 395 credits, 39,350 of 39,350 assets received, 19,456 pages; 14 min 24 s from fetch to the new site live |
@@ -163,6 +163,8 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Browser checks on the live site with CoinMarketCap data (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 107 checks, 0 failed: no horizontal overflow, no clipped chart text, no console error, `PEPE` search, remembered language, proof button |
 | Proof button | `/api/bukti/1`: HTTP 200, a live keyed call, `credit_count` 1 |
 | Keyless API | 9 calls: 5 answered, 4 refused with HTTP 429 `error_code` 1022 at 30 s spacing |
+| Recount from the raw responses (`tools/recompute.py`) | 416 of 416 stored bodies match their receipts; 429 published numbers recounted with separate code, 0 differences |
+| Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 124 of 124 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" |
 | Findings | 2 pass the rule; the target was 3 to 5, and no threshold was changed to reach it |
 
 ## Limits

@@ -2,6 +2,26 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
+
+Snapshot `2026-11-23T13:48:23Z` on the live store. H7 command: `python tools/recompute.py --model state/data/model.json
+--database state/data/aktuari.sqlite --raw-dir state/data/mentah` on the build host. H6 command:
+`python tools/receipt_links.py <site>` on the real build made by image `74da0bf` (`aktuari bina` only, no API call).
+
+| Measure | Value |
+|---|---|
+| Raw bodies named by the model (`source.data_receipts`) | 416; 416 found, 416 match their receipt's SHA-256 |
+| Numbers recounted with separate code (statuses, excluded, undated, overall share and all 78 groups (50 with a share) with Wilson bounds, both findings' sides, gap, χ² and rule) | 429 compared, **0 differences** (target 0) |
+| Recount time | 9.7 s wall on the build host |
+| Finding pages checked (2 findings × English and Malay) | 4 |
+| Numbers on those pages outside charts | 132: 124 linked to the receipts page, 8 are the "95%" of "95% CI" (a definition, not a measurement), **0 unlinked** (H6 target 100 %) |
+| Charts with a receipts link in the caption | 4 of 4 |
+| Same check on the build before this change | the snapshot date and the degrees of freedom were plain text and no chart caption linked the receipts |
+| "Computed from" on a finding page | `/v1/cryptocurrency/map` 9 responses, `/v2/cryptocurrency/info` 394 responses, each a link to its calls |
+| Layout, WebKit iPhone 13 and Chromium 320 px, an English and a Malay finding page after scrolling | no horizontal overflow (390/390, 320/320), 0 console errors |
+| Unit suite in a clean copy | 254 tests, OK, 213 s on the build host under load |
+| Findings | still 2; H7 asks for at least 3 and the rule was not changed to reach it (F1a) |
+
 ## F1b: first real build on the live site (2026-11-23, 13:48–14:03 UTC)
 
 Command: `bash deploy/refresh.sh` on the host (the daily cron job, run once by hand ahead of its 19:00 UTC slot) with
