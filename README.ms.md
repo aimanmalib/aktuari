@@ -37,7 +37,9 @@ Laman hidup memakai data CoinMarketCap (kunci pelan Basic percuma). Binaan seben
 - Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 68.0% berbanding token Solana 0.1%; aset
   tanpa tag 67.2% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
 - Satu ambilan penuh: 395 kredit, kira-kira 14 minit.
-- Belum dibina: jadual nasib 100 teratas setiap tahun (`listings/historical`; pelan Basic hanya 12 bulan ke belakang).
+- Nasib 100 teratas, 12 bulan terakhir: pelan Basic hanya menjawab `listings/historical` bagi 12 bulan, jadi jadual
+  ada satu baris sebulan dari 2025-12-01 (12 panggilan, 12 kredit). Semua 100 aset setiap 100 teratas itu masih aktif
+  hari ini; 83 daripada 100 teratas 2025-12-01 masih dalam 100 teratas, dan 95 daripada 100 teratas 2026-11-01.
 
 ## Cuba sendiri
 
@@ -61,7 +63,7 @@ semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Angka penu
   memakai data CoinMarketCap.
 - Bahagian, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif.
 - Tidak aktif bukan bermakna mati; aset yang kembali aktif dikira dan dilapor.
-- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan); jadual nasib belum dibina.
+- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan); jadual nasib meliputi setahun sahaja.
 
 ## Pendedahan AI
 

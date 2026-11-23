@@ -21,9 +21,24 @@ image `9b099ae`: `ambil`, `kira` and `bina` in a one-off container, then the new
 | 9 main pages (`/`, `/ms/`, `/cari/`, `/kaedah/`, `/resit/`, `/maklum-balas/`, `/dapatan/`, `/kohort/`, `/nasib/`) | HTTP 200 on all 9; `/` `Cache-Control: no-cache, no-transform` |
 | Proof button, `/api/bukti/1` | HTTP 200, `"source": "live"`, CoinMarketCap HTTP 200, `credit_count` 1 |
 | Time to first byte on `/`, 20 requests | p50 188 ms, p95 413 ms, max 807 ms (target p95 < 500 ms) |
-| Fate table (`listings/historical`) | not built yet: `model.fate` is empty; `/nasib/` says so |
+| Fate table (`listings/historical`) | built after F1c, see below |
 | Browser checks on the live site (`e2e/shots.py https://aktuari.sasateguh.com --require-live-proof --symbol PEPE`) | 107 checks, 0 failed: Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px, English and Malay; no overflow, no clipped chart text, 0 console errors |
 | Unit suite after the README update | 230 tests, OK, 74 s on the build host |
+
+## F1c: fate table within the Basic plan's window (2026-11-23, 15:05–15:08 UTC)
+
+Command: `aktuari ambil --history-only`, then `kira` and `bina`, in the deployed image `d246243` on the live store
+(ADR 0017). Snapshot of today's catalogue: 2026-11-23T13:48:23Z.
+
+| Measure | Result |
+|---|---|
+| `listings/historical` calls | 12 (2025-12-01 to 2026-11-01, first of each month), 12 HTTP 200, 0 refused |
+| Credits | 12 (`/v1/key/info` credits used today 798 before, 810 after) |
+| Top 100 of each date now active / inactive / untracked or not listed | 100 / 0 / 0 on all 12 dates |
+| Still in today's top 100 | 83 (2025-12-01), 84, 88, 89, 90, 88, 90, 90, 92, 93, 94, 95 (2026-11-01) |
+| Rows linked to their receipt on `/nasib/` | 12 of 12 (`/resit/#r-<sha12>`; the 2025-12-01 anchor checked live) |
+| Fate finding | none: PRD §5 keeps a one-year fate table out of the findings |
+| Browser checks on the live site (`e2e/shots.py … --require-live-proof --symbol PEPE`) | 107 checks, 0 failed (Chromium 1440 light/dark, WebKit iPhone 13, WebKit 320 px, EN and MS) |
 
 ## G0: first measurement with an API key (2026-11-23, 08:24–08:25 UTC)
 

@@ -42,8 +42,9 @@ on 23 November 2026 (snapshot 13:48 UTC); a cron job refreshes it every night at
   against 0.1% for Solana tokens (1 of 1,488); assets with no tag at 67.2% (1,718 of 2,555) against 0.0% for the
   `solana-ecosystem` tag (0 of 1,223). The two overlap: most native coins carry no tag.
 - **One full fetch:** 395 credits and about 14 minutes, one call at a time.
-- **Not built yet:** the fate table of each year's top 100 (`listings/historical`). On the Basic plan it can reach
-  back only 12 months.
+- **Top 100 fate, last 12 months:** the Basic plan answers `listings/historical` for 12 months only, so the table
+  has one row a month from 2025-12-01 (12 calls, 12 credits). All 100 assets of every one of those top 100s are
+  still active today; 83 of the 2025-12-01 top 100 are still in the top 100, and 95 of the 2026-11-01 one.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -95,7 +96,7 @@ without calling the API.
 |---|---|---|
 | `GET /v1/cryptocurrency/map` | `listing_status` = `active`, `inactive`, `untracked`; `aux=platform,first_historical_data,last_historical_data,is_active,status` | the catalogue, status and the first and last data dates |
 | `GET /v2/cryptocurrency/info` | `id` in batches of 100 (the proof button: one `id`) | `tags`, `category`, `platform`, `date_added` |
-| `GET /v1/cryptocurrency/listings/historical` | `date` = 1 January and 1 July of each year 2014–2026, `limit=100` | each year's top 100, for the fate table |
+| `GET /v1/cryptocurrency/listings/historical` | `date` = 1 January and 1 July of each year 2014–2026 and the first of each of the last 12 months, within the plan's window; `limit=100` | past top 100s, for the fate table |
 | `GET /v3/cryptocurrency/listings/latest` (the v3 path, not `/v1/cryptocurrency/listings/latest`) | `limit=200` | current rank of the top 200; its status block differs from the other endpoints (see [FEEDBACK.md](FEEDBACK.md)) |
 | `GET /v1/key/info` | none | plan and credit use, for the receipts and the credit budget |
 
@@ -174,7 +175,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
   findings are close to one fact. No quarter pair passes the rule: the old quarters with high shares hold fewer than
   500 assets each.
 - **History depends on the plan.** `listings/historical` reaches back to 2013 on the Startup plan and 12 months on the
-  free Basic plan this entry runs on. The fate table of each year's top 100 is not built yet.
+  free Basic plan this entry runs on, so the fate table covers one year and shows no inactive asset yet.
 - **Groups need size.** A share is shown only for a group with at least 100 assets, and a finding needs 500 in each
   group (`config/aktuari.json`).
 - **No raw data.** The site and the CSV downloads carry derived statistics only, never a copy of the catalogue.

@@ -44,3 +44,5 @@ One line per day.
   Findings redefined for the inactive share (ADR 0016): two-proportion test, no group repeated; 2 findings on real data.
   First real build live (refresh run once ahead of its cron slot): 9,640 assets, 18.2% inactive, 2 findings; README
   and screenshots now describe the real site and its limits.
+  Fate table from `listings/historical` within the Basic plan's 12 months (ADR 0017): 12 monthly top 100s,
+  12 credits; all still active, 83–95 still in the top 100.
