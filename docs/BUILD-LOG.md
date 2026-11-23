@@ -50,3 +50,6 @@ One line per day.
   finding page links to its receipts, measured by `tools/receipt_links.py` (124 linked, 0 unlinked).
   Demo video: 99 s from captures of the live site, narrated by a voice clone with captions; −16.5 LUFS, every number
   on screen listed with its source in TEST-RESULTS.
+  Link previews and a favicon on every page (preview image = a screenshot of the live site); `docs/AI_USAGE.md`;
+  H1–H7 summary in TEST-RESULTS with a simulated Basic-mode day (12 calls, 10 credits). Error replies are no longer
+  cached (a 404 for the favicon had stayed at the CDN after the file was deployed).
