@@ -49,16 +49,23 @@ def by_endpoint(receipts: list[dict]) -> list[tuple[str, list[dict]]]:
     return list(groups.items())
 
 
-def used_by_endpoint(model: dict) -> list[tuple[str, list[dict]]]:
-    """The calls the published numbers were computed from (`source.data_receipts`), grouped like `by_endpoint`."""
+def used_by_endpoint(model: dict, endpoints: set[str] | None = None) -> list[tuple[str, list[dict]]]:
+    """The calls the published numbers were computed from (`source.data_receipts`), grouped like `by_endpoint`;
+    only `endpoints` when given."""
     used = set(model["source"]["data_receipts"])
-    return by_endpoint([r for r in model["receipts"] if r.get("sha256") in used])
+    kept = [r for r in model["receipts"] if r.get("sha256") in used]
+    return by_endpoint([r for r in kept if endpoints is None or r.get("endpoint") in endpoints])
+
+
+def share_endpoints(ctx: Context) -> set[str]:
+    """The shares and findings come from the catalogue (`map`: status, chain) and `info` (date added, tags)."""
+    return {config.get(ctx.cfg, "api.map.path"), config.get(ctx.cfg, "api.info.path")}
 
 
 def sources(ctx: Context) -> str:
-    """One line per endpoint the numbers came from, each a link to that endpoint's calls on the receipts page."""
+    """One line per endpoint the share numbers came from, each a link to that endpoint's calls on the receipts page."""
     items = []
-    for endpoint, calls in used_by_endpoint(ctx.model):
+    for endpoint, calls in used_by_endpoint(ctx.model, share_endpoints(ctx)):
         key = "receipts.source_one" if len(calls) == 1 else "receipts.source"
         text = ctx.t(
             key, endpoint=f"<code>{esc(endpoint)}</code>", n=integer(len(calls)), span=_span(calls[0], calls[-1])

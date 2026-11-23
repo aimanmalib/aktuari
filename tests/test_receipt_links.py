@@ -74,9 +74,15 @@ class FindingPagesTest(unittest.TestCase):
 
     def test_sources_name_each_endpoint_with_a_link_to_its_calls(self):
         page = (self.site / "dapatan" / self.model["findings"][0]["id"] / "index.html").read_text(encoding="utf-8")
-        for endpoint, calls in pages_receipts.used_by_endpoint(self.model):
+        api = self.cfg["api"]
+        share = {api["map"]["path"], api["info"]["path"]}
+        listed = pages_receipts.used_by_endpoint(self.model, share)
+        self.assertEqual({endpoint for endpoint, _ in listed}, share & {r["endpoint"] for r in self.model["receipts"]})
+        self.assertTrue(listed)
+        for endpoint, _ in listed:
             self.assertIn(f'href="/resit/#{pages_receipts.list_id(endpoint)}"><code>{endpoint}</code>', page)
-            self.assertTrue(calls)
+        for endpoint in {r["endpoint"] for r in self.model["receipts"]} - share:
+            self.assertNotIn(f"<code>{endpoint}</code>", page.split('id="d-terms"')[1])
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(receipt_links.main([str(self.site)]), 0)
         self.assertIn(" 0 unlinked; ", out.getvalue())
