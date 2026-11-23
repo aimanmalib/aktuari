@@ -42,3 +42,5 @@ One line per day.
   Asset pages only for active and inactive assets, untracked found by search only; receipts summed by endpoint with
   folded call lists (ADR 0015): real build 19,450 pages, 302 MB, 80 s.
   Findings redefined for the inactive share (ADR 0016): two-proportion test, no group repeated; 2 findings on real data.
+  First real build live (refresh run once ahead of its cron slot): 9,640 assets, 18.2% inactive, 2 findings; README
+  and screenshots now describe the real site and its limits.

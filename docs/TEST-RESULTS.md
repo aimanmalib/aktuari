@@ -2,6 +2,29 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## F1b: first real build on the live site (2026-11-23, 13:48–14:03 UTC)
+
+Command: `bash deploy/refresh.sh` on the host (the daily cron job, run once by hand ahead of its 19:00 UTC slot) with
+image `9b099ae`: `ambil`, `kira` and `bina` in a one-off container, then the new site swapped in. Snapshot
+`2026-11-23T13:48:23Z`. Checks with `curl` from the build host.
+
+| Measure | Value |
+|---|---|
+| Refresh, start to public page 200 | 14 min 24 s wall (13:48:23 → 14:02:47 UTC); fetch is most of it, one call at a time |
+| Credits (`/v1/key/info` used today, before → after) | 398 → 793: 395 credits, the same as the K1 fetch |
+| `map` | active 7,890 · inactive 1,750 · untracked 29,710 = 39,350 ids; `info` 39,350 requested, 39,350 received |
+| Inactive share, all tracked assets | 1,750 of 9,640 = 18.2 % (95 % Wilson interval 17.4–18.9 %) |
+| Groups with a share (n ≥ 100) | quarter 32 of 56, tag 9 of 12, chain 9 of 10 |
+| Findings (rule of ADR 0016) | 2: native coins 1,458 / 2,145 (68.0 %, 66.0–69.9) against Solana 1 / 1,488 (0.1 %, 0.0–0.4); no tag 1,718 / 2,555 (67.2 %, 65.4–69.0) against `solana-ecosystem` 0 / 1,223 (0.0 %, 0.0–0.3) |
+| Site built | 19,456 pages, 302 MB |
+| Sample notice on `/` after the swap | 0, three checks 10 s apart; headline 9,640 and 18.2 % |
+| 9 main pages (`/`, `/ms/`, `/cari/`, `/kaedah/`, `/resit/`, `/maklum-balas/`, `/dapatan/`, `/kohort/`, `/nasib/`) | HTTP 200 on all 9; `/` `Cache-Control: no-cache, no-transform` |
+| Proof button, `/api/bukti/1` | HTTP 200, `"source": "live"`, CoinMarketCap HTTP 200, `credit_count` 1 |
+| Time to first byte on `/`, 20 requests | p50 188 ms, p95 413 ms, max 807 ms (target p95 < 500 ms) |
+| Fate table (`listings/historical`) | not built yet: `model.fate` is empty; `/nasib/` says so |
+| Browser checks on the live site (`e2e/shots.py https://aktuari.sasateguh.com --require-live-proof --symbol PEPE`) | 107 checks, 0 failed: Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px, English and Malay; no overflow, no clipped chart text, 0 console errors |
+| Unit suite after the README update | 230 tests, OK, 74 s on the build host |
+
 ## G0: first measurement with an API key (2026-11-23, 08:24–08:25 UTC)
 
 Command: `python tools/measure_p0.py --receipts docs/receipts/p0-2026-11-23.json` with `CMC_API_KEY` set. Receipts

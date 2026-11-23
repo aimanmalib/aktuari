@@ -17,13 +17,27 @@ Syiling baharu disenaraikan setiap hari. Pembeli melihat carta harga, bukan kada
 ini biasanya kekal aktif? Katalog CoinMarketCap sudah memegang jawapannya, tetapi berselerak sebagai bendera status dan
 tarikh. Simbol pun tidak membantu: 33 aset berbeza dalam katalog memakai simbol PEPE.
 
-Aktuari membaca katalog itu melalui API CoinMarketCap dan menjadikannya jadual kemandirian. Setiap aset "lahir" pada
-data pertamanya dan "mati" bila CoinMarketCap menandanya tidak aktif, pada data terakhirnya. Laman melukis lengkung
-Kaplan–Meier dengan jalur keyakinan 95% ikut suku tahun lahir, tag dan rantai, membandingkan kumpulan dengan ujian
-log-rank, dan menunjukkan nasib 100 teratas setiap tahun. Setiap angka memaut ke panggilan API di belakangnya.
+Aktuari membaca katalog itu melalui API CoinMarketCap dan menjadikannya jadual. Setiap aset dikumpul ikut suku tahun
+CoinMarketCap menambahnya, tag utamanya dan rantainya. Bagi setiap kumpulan, laman menunjukkan bahagian yang kini tidak
+aktif di CoinMarketCap dengan selang Wilson 95%, dan melaporkan dapatan hanya bila dua kumpulan yang masing-masing
+sekurang-kurangnya 500 aset berbeza 10 mata atau lebih dengan selang yang tidak bertindih. Setiap angka memaut ke
+panggilan API di belakangnya.
 
 > **Bukan nasihat kewangan.** Tiada ramalan harga, tiada isyarat beli atau jual. "Tidak aktif di CoinMarketCap" ialah
 > bendera status CoinMarketCap, bukan dakwaan bahawa projek itu sudah tamat.
+
+## Keadaan hari ini
+
+Laman hidup memakai data CoinMarketCap (kunci pelan Basic percuma). Binaan sebenar pertama hidup pada 23 November 2026
+(snapshot 13:48 UTC) dan disegarkan setiap malam pukul 03:00 waktu Malaysia.
+
+- Katalog: 39,350 aset: 7,890 aktif, 1,750 tidak aktif, 29,710 tidak dijejak (dikira berasingan, tidak masuk bahagian).
+- Tajuk: 1,750 daripada 9,640 aset aktif dan tidak aktif kini tidak aktif di CoinMarketCap: 18.2% (selang 95%
+  17.4–18.9%).
+- Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 68.0% berbanding token Solana 0.1%; aset
+  tanpa tag 67.2% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
+- Satu ambilan penuh: 395 kredit, kira-kira 14 minit.
+- Belum dibina: jadual nasib 100 teratas setiap tahun (`listings/historical`; pelan Basic hanya 12 bulan ke belakang).
 
 ## Cuba sendiri
 
@@ -37,15 +51,17 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 172 ujian lulus dan laman sampel dibina. Angka penuh dalam
+`make check` (luar talian): 230 ujian lulus dan laman sampel dibina. Laman hidup dengan data CoinMarketCap: 107
+semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 ## Had
 
-- Hari ini laman hidup dan demo memakai **binaan sampel** (katalog sintetik 5,000 aset), dilabel pada setiap halaman,
-  sehingga kunci API sampai ke pelayan.
+- Demo luar talian memakai **binaan sampel** (katalog sintetik 5,000 aset), dilabel pada setiap halaman; laman hidup
+  memakai data CoinMarketCap.
+- Bahagian, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif.
 - Tidak aktif bukan bermakna mati; aset yang kembali aktif dikira dan dilapor.
-- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: satu tahun).
+- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan); jadual nasib belum dibina.
 
 ## Pendedahan AI
 
