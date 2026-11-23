@@ -18,7 +18,7 @@ from aktuari import config, fate, findings, groups, share
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4  # 4: findings compare inactive shares (ADR 0016)
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -122,10 +122,11 @@ def build(
     dated = share.dated(assets)
     grouper = Grouper.from_assets(dated, cfg, parse_moment)
     data = groups.split(assets, cfg, snapshot, grouper, lifetime)
-    dimensions, drawn, skipped = {}, {}, []
+    dimensions, skipped = {}, []
     for name in DIMENSIONS:
-        dimensions[name], drawn[name] = groups.dimension(name, data[name], cfg, grouper, summarise, skipped)
-    chosen = findings.select(dimensions, drawn, cfg, skipped)
+        dimensions[name], _ = groups.dimension(name, data[name], cfg, grouper, summarise, skipped)
+    shares = share.build(dated, cfg, grouper)
+    chosen = findings.select(shares["groups"], cfg, skipped)
     return {
         "schema": SCHEMA_VERSION,
         "snapshot_at": snapshot_at,
@@ -138,7 +139,7 @@ def build(
             "no_birth": counts["no_birth"],
             "no_end": counts["no_end"],
         },
-        "share": share.build(dated, cfg, grouper),
+        "share": shares,
         "overall": summarise(curve, times, cfg),
         "groups": dimensions,
         "findings": chosen,

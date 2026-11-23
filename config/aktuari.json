@@ -10,7 +10,6 @@
     "locales": ["en", "ms"],
     "attribution_url": "https://coinmarketcap.com/api/",
     "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
-    "chart_tick_months": {"wide": 12, "narrow": 24},
     "days_per_month": 30.4375,
     "home_findings": 3,
     "share_year_step": {"wide": 2, "narrow": 4}
@@ -142,7 +141,8 @@
   },
   "findings": {
     "min_n_per_group": 500,
-    "min_diff_points_12m": 10,
+    "min_diff_points": 10,
+    "max_per_group": 1,
     "require_non_overlapping_ci": true,
     "min_count": 3,
     "max_count": 5,

@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from aktuari import catalogue, cli, config
-from aktuari.site import build, chart, downloads, fmt, pages, pages_receipts, sharechart
+from aktuari.site import build, downloads, fmt, pages, pages_receipts, sharechart
 
 
 class Collector(HTMLParser):
@@ -260,29 +260,6 @@ class HelpersTest(unittest.TestCase):
             "<h2>Title</h2>\n<p>A <code>code</code> and <em>em</em> &lt;script&gt;.</p>\n"
             "<ul><li>one</li><li>two</li></ul>",
         )
-
-    def test_step_path_is_right_continuous(self):
-        frame = chart.Frame(chart.SHAPES["wide"], 10)
-        vertices = chart.step_path(frame, [0, 2, 5], [1.0, 0.5, 0.25], 8)
-        ys = [frame.y(v) for v in (1.0, 0.5, 0.25)]
-        expected = [(frame.x(0), ys[0]), (frame.x(2), ys[0]), (frame.x(2), ys[1]), (frame.x(5), ys[1])]
-        expected += [(frame.x(5), ys[2]), (frame.x(8), ys[2])]
-        self.assertEqual(vertices, expected)
-
-    def test_thin_keeps_the_last_step_in_each_column(self):
-        points = [
-            [0, 1.0, 1.0, 1.0],
-            [0.1, 0.9, 0.8, 1.0],
-            [0.2, 0.8, 0.7, 0.9],
-            [5.0, 0.5, 0.4, 0.6],
-            [9.9, 0.2, 0.1, 0.3],
-        ]
-        self.assertEqual(chart.thin(points, 10, 10), [points[0], points[2], points[3], points[4]])
-        self.assertEqual(chart.thin(points[:2], 10, 10), points[:2])
-
-    def test_axis_rounds_up_to_a_tick(self):
-        self.assertEqual(chart.axis_max(143.3, 12), 144)
-        self.assertEqual(chart.axis_max(0.0, 12), 12)
 
 
 if __name__ == "__main__":

@@ -41,3 +41,4 @@ One line per day.
   and tag/chain charts, `shares.csv`; the catalogue dates assets by `date_added`. First build from real data: 78,868 pages.
   Asset pages only for active and inactive assets, untracked found by search only; receipts summed by endpoint with
   folded call lists (ADR 0015): real build 19,450 pages, 302 MB, 80 s.
+  Findings redefined for the inactive share (ADR 0016): two-proportion test, no group repeated; 2 findings on real data.

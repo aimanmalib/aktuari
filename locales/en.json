@@ -29,11 +29,6 @@
   "home": {
     "title": "Share of listed coins now inactive on CoinMarketCap",
     "lede": "Of {n} assets CoinMarketCap lists as active or inactive, {inactive} are inactive on CoinMarketCap.",
-    "chart_title": "Share still active, by months since first data",
-    "chart_desc": "Kaplan–Meier step curve of the share of assets still active, with a shaded 95% confidence band.",
-    "chart_at": "{s} at {m} mo",
-    "chart_median": "median {m} mo",
-    "axis_x": "Months since first data",
     "table_link": "receipts",
     "findings_title": "Findings",
     "check_title": "Check it in 60 seconds",
@@ -133,19 +128,20 @@
   },
   "findings": {
     "title": "Findings",
-    "rule": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each group compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share still active at 12 months. At most {max} are shown, largest gap first.",
+    "rule": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each of the two groups compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share inactive on CoinMarketCap. Pairs are taken largest gap first, no group appears in more than {per} of them, and at most {max} are shown.",
     "list_title": "Comparisons that pass the rule",
-    "none": "No comparison passes the rule yet. The rule: at least {n} assets in each group, 95% intervals that do not overlap, and a gap of at least {d} percentage points at 12 months.",
-    "card": "{sa} against {sb} still active at {months} months: a gap of {d} points."
+    "none": "No comparison passes the rule yet. The rule: at least {n} assets in each group, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share inactive on CoinMarketCap.",
+    "card": "{sa} against {sb} inactive on CoinMarketCap: a gap of {d} points."
   },
   "finding": {
-    "title": "{a} and {b}: share still active at {months} months",
-    "statement": "{months} months after their first data point, {sa} (95% CI {ca}) of the {na} assets in {a} were still active on CoinMarketCap, against {sb} (95% CI {cb}) of the {nb} assets in {b}: a gap of {d} percentage points.",
+    "title": "{a} and {b}: share inactive on CoinMarketCap",
+    "statement": "On {date}, {sa} (95% CI {ca}) of the {na} assets in {a} were inactive on CoinMarketCap, against {sb} (95% CI {cb}) of the {nb} assets in {b}: a gap of {d} percentage points.",
     "terms_title": "Exactly what was asked",
     "question_term": "Question",
-    "question": "Grouping assets by {dimension}, what share of {a} and of {b} had not become inactive on CoinMarketCap {months} months after their first data point? Kaplan–Meier estimate; assets still active at the snapshot are censored.",
+    "question": "Grouping assets by {dimension}, what share of {a} and of {b} is inactive on CoinMarketCap at the snapshot? Untracked assets are left out. CoinMarketCap gives no date for when an asset became inactive, so this is a share at one date, not a lifetime.",
     "test_term": "Test",
-    "test": "Log-rank over the whole curves: χ² {stat}, {df} degree of freedom, p {p}. The test compares curves; it says nothing about why they differ.",
+    "test": "Two-proportion z-test with a pooled share: χ² {stat}, {df} degree of freedom, p {p}. The test compares two shares at one date; it says nothing about why they differ.",
+    "groups_term": "Groups",
     "rule_term": "Selection",
     "rule_link": "Chosen by the fixed findings rule"
   },

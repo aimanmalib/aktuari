@@ -3,7 +3,6 @@
 /* Published numbers: tabular figures, each a link to its source. */
 .num,
 table,
-.km,
 .share,
 .steps {
   font-variant-numeric: tabular-nums lining-nums;
@@ -43,83 +42,6 @@ caption,
 .plate-art {
   margin-top: 0.4rem;
 }
-.km {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  touch-action: pan-y;
-}
-.km-narrow {
-  display: none;
-}
-@media (max-width: 560px) {
-  .km-wide {
-    display: none;
-  }
-  .km-narrow {
-    display: block;
-  }
-}
-.km-grid {
-  stroke: var(--rule);
-  stroke-width: 1;
-}
-.km-axis {
-  stroke: var(--ink-3);
-  stroke-width: 1;
-}
-.km-tick,
-.km-axis-title,
-.km-note {
-  fill: var(--ink-3);
-}
-.km-note {
-  font-style: italic;
-}
-.km-band {
-  fill: var(--band);
-}
-.km-line {
-  fill: none;
-  stroke: var(--active);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.km-guide {
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-}
-.km-mark {
-  fill: var(--active);
-  stroke: var(--paper);
-  stroke-width: 2;
-}
-.km-label {
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .plate-art .km-line,
-  .plate-art .km-band {
-    animation: reveal 1.1s var(--ease-out) both;
-  }
-}
-@keyframes reveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
 /* Tables: heavy rule on top, hairlines between rows, figures right-aligned. */
 table {
   border-collapse: collapse;

@@ -42,7 +42,9 @@ def _words(ctx: Context, dimension: str) -> dict[str, str]:
     }
 
 
-def figure(ctx: Context, dimension: str, chart_id: str, highlight: str | None = None, caption: str = "") -> str:
+def figure(
+    ctx: Context, dimension: str, chart_id: str, highlight: str | tuple[str, ...] | None = None, caption: str = ""
+) -> str:
     """The dimension's chart in a wide and a narrow shape (CSS shows one)."""
     data = rows(ctx, dimension)
     if not data:

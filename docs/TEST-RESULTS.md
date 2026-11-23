@@ -42,6 +42,25 @@ Snapshot `2026-11-23T09:30:20Z`; 406 calls, 404 receipts read by `kira`.
 Groups frozen in `config/aktuari.json` by `tools/freeze_groups.py` from this snapshot (untracked assets do not rank).
 Most inactive assets carry no tag today and are native coins; that is what the catalogue holds, not a finding yet.
 
+## F1a: findings on the inactive share (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
+
+Rule (ADR 0016): n ≥ 500 in each group, Wilson 95% intervals apart, gap ≥ 10 points, each group in at most 1 finding,
+at most 5. Target 3–5 findings; **2 pass** on this snapshot (below target; no threshold changed):
+
+| Finding | Group A: inactive / n (share, 95% CI) | Group B: inactive / n (share, 95% CI) | Gap | χ² (1 df) |
+| --- | --- | --- | --- | --- |
+| `chain-native-vs-solana` | 1,458 / 2,144 (68.0%, 66.0–69.9) | 1 / 1,489 (0.1%, 0.0–0.4) | 67.94 | 1,687.63, p < 0.0001 |
+| `tag-no-tag-vs-solana-ecosystem` | 1,718 / 2,554 (67.3%, 65.4–69.1) | 0 / 1,224 (0.0%, 0.0–0.3) | 67.27 | 1,510.01, p < 0.0001 |
+
+Why not more: no quarter has both 500 assets and a gap ≥ 10 points to another quarter of 500 (old quarters with high
+shares hold fewer than 500 assets each); Ethereum (9.9%) against BNB (0.8%) or Solana (0.1%) is under 10 points; every
+other passing pair repeats native coins or untagged assets. The p value underflows to 0 in double precision and is shown
+as "< 0.0001". Native coins and untagged assets overlap heavily, so the two findings are not independent.
+
+Checks: real build 19,454 pages in 57 s; `e2e/shots.py --symbol PEPE` 104 checks (Chromium 1440, WebKit iPhone 13,
+WebKit 320, English and Malay, both finding pages included) 0 failed; unit suite 230 tests OK; sabotage: dropping the
+per-group limit turns `test_no_group_is_used_more_than_the_limit` red.
+
 ## K1c: asset pages and receipts at real scale (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
 
 Commands: `python -m aktuari bina --out <folder>` from the real model and catalogue, then a focused browser check of

@@ -44,10 +44,12 @@ def _mark_title(row: dict, words: dict[str, str]) -> str:
     )
 
 
-def _state(row: dict, highlight: str | None) -> str:
+def _state(row: dict, highlight: str | tuple[str, ...] | None) -> str:
+    """One key, or several (a finding singles out both of its groups)."""
     if highlight is None:
         return ""
-    return " is-here" if row["key"] == highlight else " is-muted"
+    keys = (highlight,) if isinstance(highlight, str) else highlight
+    return " is-here" if row["key"] in keys else " is-muted"
 
 
 def _open(kind: str, chart: str, width: int, height: float, words: dict[str, str], chart_id: str) -> list[str]:
@@ -65,7 +67,7 @@ def timeline(
     chart_id: str,
     overall: float | None,
     year_step: int,
-    highlight: str | None = None,
+    highlight: str | tuple[str, ...] | None = None,
 ) -> str:
     """`rows` are quarter groups in time order with `key`, `label` (escaped), `n`, `share`, `lower`, `upper`.
     `words` holds escaped text: title, desc, mark, too_few, overall (with {share}) and strip (axis title)."""
@@ -144,7 +146,7 @@ def ladder(
     words: dict[str, str],
     chart_id: str,
     overall: float | None,
-    highlight: str | None = None,
+    highlight: str | tuple[str, ...] | None = None,
 ) -> str:
     """`rows` are tag or chain groups in display order, with the same fields as for `timeline`. On the narrow shape
     the label sits above its track, so long tag names keep the whole width."""

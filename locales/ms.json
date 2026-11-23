@@ -29,11 +29,6 @@
   "home": {
     "title": "Bahagian syiling tersenarai yang kini tidak aktif di CoinMarketCap",
     "lede": "Daripada {n} aset yang CoinMarketCap senaraikan sebagai aktif atau tidak aktif, {inactive} tidak aktif di CoinMarketCap.",
-    "chart_title": "Bahagian yang masih aktif, ikut bulan sejak data pertama",
-    "chart_desc": "Lengkung tangga Kaplan–Meier bagi bahagian aset yang masih aktif, dengan jalur keyakinan 95% berlorek.",
-    "chart_at": "{s} pada {m} bln",
-    "chart_median": "median {m} bln",
-    "axis_x": "Bulan sejak data pertama",
     "table_link": "resit",
     "findings_title": "Dapatan",
     "check_title": "Semak dalam 60 saat",
@@ -133,19 +128,20 @@
   },
   "findings": {
     "title": "Dapatan",
-    "rule": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap kumpulan yang dibanding, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang masih aktif pada 12 bulan. Paling banyak {max} dipapar, jurang terbesar dahulu.",
+    "rule": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap satu daripada dua kumpulan yang dibanding, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang tidak aktif di CoinMarketCap. Pasangan diambil ikut jurang terbesar dahulu, tiada kumpulan muncul dalam lebih daripada {per} daripadanya, dan paling banyak {max} dipapar.",
     "list_title": "Perbandingan yang lulus peraturan",
-    "none": "Belum ada perbandingan yang lulus peraturan. Peraturannya: sekurang-kurangnya {n} aset dalam setiap kumpulan, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus pada 12 bulan.",
-    "card": "{sa} berbanding {sb} masih aktif pada {months} bulan: jurang {d} mata."
+    "none": "Belum ada perbandingan yang lulus peraturan. Peraturannya: sekurang-kurangnya {n} aset dalam setiap kumpulan, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang tidak aktif di CoinMarketCap.",
+    "card": "{sa} berbanding {sb} tidak aktif di CoinMarketCap: jurang {d} mata."
   },
   "finding": {
-    "title": "{a} dan {b}: bahagian masih aktif pada {months} bulan",
-    "statement": "{months} bulan selepas titik data pertama, {sa} (SK 95% {ca}) daripada {na} aset dalam {a} masih aktif di CoinMarketCap, berbanding {sb} (SK 95% {cb}) daripada {nb} aset dalam {b}: jurang {d} mata peratus.",
+    "title": "{a} dan {b}: bahagian tidak aktif di CoinMarketCap",
+    "statement": "Pada {date}, {sa} (SK 95% {ca}) daripada {na} aset dalam {a} tidak aktif di CoinMarketCap, berbanding {sb} (SK 95% {cb}) daripada {nb} aset dalam {b}: jurang {d} mata peratus.",
     "terms_title": "Apa yang ditanya, dengan tepat",
     "question_term": "Soalan",
-    "question": "Mengumpulkan aset ikut {dimension}, berapa bahagian {a} dan {b} yang belum menjadi tidak aktif di CoinMarketCap {months} bulan selepas titik data pertama? Anggaran Kaplan–Meier; aset yang masih aktif pada masa snapshot ditapis.",
+    "question": "Mengumpulkan aset ikut {dimension}, berapa bahagian {a} dan {b} yang tidak aktif di CoinMarketCap pada masa snapshot? Aset tidak dijejak diketepikan. CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif, jadi ini bahagian pada satu tarikh, bukan jangka hayat.",
     "test_term": "Ujian",
-    "test": "Log-rank atas keseluruhan lengkung: χ² {stat}, {df} darjah kebebasan, p {p}. Ujian ini membandingkan lengkung; ia tidak menerangkan sebab perbezaannya.",
+    "test": "Ujian z dua bahagian dengan bahagian terkumpul: χ² {stat}, {df} darjah kebebasan, p {p}. Ujian ini membandingkan dua bahagian pada satu tarikh; ia tidak menerangkan sebab perbezaannya.",
+    "groups_term": "Kumpulan",
     "rule_term": "Pemilihan",
     "rule_link": "Dipilih oleh peraturan dapatan yang tetap"
   },

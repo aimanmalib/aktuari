@@ -5,16 +5,15 @@ from __future__ import annotations
 import copy
 import csv
 import io
+import math
 import re
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from aktuari import cohorts, config, fate, findings, groups, model
-from aktuari.site import bars, build, downloads, pages
+from aktuari.site import bars, build, downloads, pages, sharechart
 from aktuari.site.fmt import markdown
-from aktuari.stats import LogRankUndefined
 from tests.test_site import small
 
 SNAPSHOT = "2026-01-01T00:00:00Z"
@@ -110,28 +109,59 @@ class FindingsRuleTest(unittest.TestCase):
         self.cfg = config.load()
         self.rule = config.get(self.cfg, "findings")
 
-    def side(self, n: int, s: float, half: float = 0.02) -> dict:
-        return {"n": n, "survival": s, "lower": s - half, "upper": s + half}
+    def side(self, n: int, s: float, half: float = 0.02, key: str = "a") -> dict:
+        return {
+            "key": key,
+            "label": key,
+            "n": n,
+            "inactive": round(n * s),
+            "share": s,
+            "lower": s - half,
+            "upper": s + half,
+        }
 
     def test_each_condition_can_reject(self):
-        n, gap = self.rule["min_n_per_group"], self.rule["min_diff_points_12m"] / 100
+        n, gap = self.rule["min_n_per_group"], self.rule["min_diff_points"] / 100
         self.assertTrue(findings.qualifies(self.side(n, 0.5), self.side(n, 0.5 + gap + 0.01), self.cfg))
         self.assertFalse(findings.qualifies(self.side(n - 1, 0.5), self.side(n, 0.5 + gap + 0.01), self.cfg))
         self.assertFalse(findings.qualifies(self.side(n, 0.5), self.side(n, 0.5 + gap - 0.01), self.cfg))
         wide = gap  # intervals this wide overlap even across the gap
         self.assertFalse(findings.qualifies(self.side(n, 0.5, wide), self.side(n, 0.5 + gap + 0.01, wide), self.cfg))
+        no_share = {**self.side(n, 0.9), "share": None, "lower": None, "upper": None}
+        self.assertFalse(findings.qualifies(no_share, self.side(n, 0.1), self.cfg))
+
+    def test_two_proportion_test_matches_the_closed_form(self):
+        # 30/100 against 10/100: pooled 0.2, z = 0.2 / sqrt(0.2 * 0.8 * 0.02) = 3.5355..., z^2 = 12.5.
+        test = findings.two_proportion({"n": 100, "inactive": 30}, {"n": 100, "inactive": 10})
+        self.assertAlmostEqual(test["statistic"], 12.5, places=6)
+        self.assertEqual(test["df"], 1)
+        self.assertAlmostEqual(test["p"], math.erfc(math.sqrt(12.5) / math.sqrt(2)), places=7)
+        with self.assertRaises(findings.TestUndefined):
+            findings.two_proportion({"n": 10, "inactive": 0}, {"n": 20, "inactive": 0})
 
     def test_a_pair_without_a_test_is_not_a_finding(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["findings"].update(min_diff_points=0, require_non_overlapping_ci=False)
         n = self.rule["min_n_per_group"]
-        data = {"a": ([6.0] * n + [24.0] * n, [True] * n + [False] * n), "b": ([24.0] * 2 * n, [False] * 2 * n)}
-        grouper = cohorts.Grouper(self.cfg, ["a", "b"], [], model.parse_moment)
-        summary, drawn = groups.dimension("tag", data, self.cfg, grouper, model.summarise)
-        self.assertEqual(len(findings.select({"tag": summary}, {"tag": drawn}, self.cfg)), 1)
+        rows = [self.side(n, 0.0, 0.0, "a"), self.side(n, 0.0, 0.0, "b")]
         skipped = []
-        undefined = mock.Mock(side_effect=LogRankUndefined("covariance matrix is singular"))
-        with mock.patch.object(findings, "logrank", undefined):
-            self.assertEqual(findings.select({"tag": summary}, {"tag": drawn}, self.cfg, skipped), [])
-        self.assertEqual(skipped, [{"test": "finding:tag-b-vs-a", "reason": "covariance matrix is singular"}])
+        self.assertEqual(findings.select({"tag": rows}, cfg, skipped), [])
+        self.assertEqual(
+            skipped, [{"test": "finding:tag-a-vs-b", "reason": "both groups have the same share of 0 or 1"}]
+        )
+
+    def test_no_group_is_used_more_than_the_limit(self):
+        # One group far above three others: every pair with it qualifies, but the list must not repeat it.
+        n = self.rule["min_n_per_group"]
+        rows = [self.side(n, 0.7, key="high")] + [self.side(n, 0.01 * i, 0.005, f"low{i}") for i in (1, 2, 3)]
+        found = findings.select({"chain": rows}, self.cfg)
+        self.assertEqual([f["id"] for f in found], ["chain-high-vs-low1"])
+        cfg = copy.deepcopy(self.cfg)
+        cfg["findings"]["max_per_group"] = 2
+        found = findings.select({"chain": rows}, cfg)
+        self.assertEqual([f["id"] for f in found], ["chain-high-vs-low1", "chain-high-vs-low2"])
+        a, b = found[0]["groups"]
+        self.assertEqual((a["key"], b["key"], found[0]["diff_points"]), ("high", "low1", 69.0))
 
     def test_fixture_findings_follow_the_rule(self):
         doc = build.load_model(config.ROOT / config.get(self.cfg, "paths.fixture_model"))
@@ -139,10 +169,13 @@ class FindingsRuleTest(unittest.TestCase):
         self.assertLessEqual(len(doc["findings"]), self.rule["max_count"])
         gaps = [f["diff_points"] for f in doc["findings"]]
         self.assertEqual(gaps, sorted(gaps, reverse=True))
+        rows = {(d, r["key"]): r for d, group in doc["share"]["groups"].items() for r in group}
         for found in doc["findings"]:
             a, b = found["groups"]
-            self.assertGreaterEqual(a["survival"], b["survival"])
+            self.assertGreaterEqual(a["share"], b["share"])
             self.assertTrue(findings.qualifies(a, b, self.cfg))
+            for side in (a, b):
+                self.assertEqual(side, {k: rows[(found["dimension"], side["key"])][k] for k in side})
 
 
 class FateTest(unittest.TestCase):
@@ -210,8 +243,8 @@ class DownloadsAndPagesTest(unittest.TestCase):
                 self.assertIn(f"{side['n']:,}", text)
                 self.assertIn(f"{side['lower'] * 100:.1f}–{side['upper'] * 100:.1f}%", text)
             self.assertIn("χ²", text)
-            axes = set(re.findall(r'class="km km-narrow"[^>]* data-tmax="([0-9.]+)"', text))
-            self.assertEqual(len(axes), 1, "the two charts of a finding must share one time axis")
+            here = re.findall(r'<g class="share-mark is-here">', text)
+            self.assertEqual(len(here), 2 * len(sharechart.FONT), "both groups singled out in each chart shape")
         home = self.read("")
         limit = config.get(self.cfg, "site.home_findings")
         self.assertEqual(len(re.findall(r'<li class="card">', home)), min(limit, len(self.model["findings"])))

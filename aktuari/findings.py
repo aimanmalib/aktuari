@@ -1,86 +1,99 @@
-"""The findings rule (PRD K9): which group comparisons the site may present as findings.
+"""The findings rule (PRD K9, restated for the inactive share by ADR 0016): which group comparisons the site may
+present as findings.
 
-Chosen after the computation, never before: two groups of the same dimension qualify when each has at least
-`findings.min_n_per_group` assets, their 95% intervals for the share still active at the comparison horizon do not
-overlap (when `findings.require_non_overlapping_ci`), and the shares differ by at least `findings.min_diff_points_12m`
-percentage points. Qualifying pairs are ranked by the size of the gap; at most `findings.max_count` are kept. The
-statement of a finding is numbers and definitions only.
+Chosen after the computation, never before. Two groups of the same dimension qualify when each has at least
+`findings.min_n_per_group` assets, their 95% intervals for the share inactive on CoinMarketCap do not overlap (when
+`findings.require_non_overlapping_ci`), and the shares differ by at least `findings.min_diff_points` percentage points.
+Qualifying pairs are taken largest gap first; a group already in `findings.max_per_group` findings is not used again,
+so the list does not repeat one group against every other. At most `findings.max_count` are kept. The statement of a
+finding is numbers and definitions only.
+
+The test is the two-proportion z-test with a pooled share, reported as its chi-squared form (z², one degree of
+freedom). It compares two shares at one date; it says nothing about why they differ.
 """
 
 from __future__ import annotations
 
+import math
+from collections import Counter
 from itertools import combinations
 
 from aktuari import config
-from aktuari.groups import Series, round_p
-from aktuari.stats.logrank import LogRankUndefined, logrank
+from aktuari.groups import round_p
+from aktuari.stats.logrank import chi2_sf
 
-HORIZON_MONTHS = 12
-
-
-def _row(entry: dict, months: int) -> dict | None:
-    return next((r for r in entry["curve"]["table"] if r["months"] == months), None)
+SIDE_FIELDS = ("key", "label", "n", "inactive", "share", "lower", "upper")
 
 
-def _side(entry: dict, row: dict) -> dict:
-    return {
-        "key": entry["key"],
-        "label": entry["label"],
-        "n": entry["n"],
-        "events": entry["events"],
-        "survival": row["survival"],
-        "lower": row["lower"],
-        "upper": row["upper"],
-    }
+class TestUndefined(ValueError):
+    """The two-proportion test has no value: both groups are all inactive or all active."""
+
+
+def two_proportion(a: dict, b: dict) -> dict:
+    """Pooled two-proportion z-test of `a` and `b` (rows with `n` and `inactive`), as chi-squared with one df."""
+    n = a["n"] + b["n"]
+    pooled = (a["inactive"] + b["inactive"]) / n
+    variance = pooled * (1 - pooled) * (1 / a["n"] + 1 / b["n"])
+    if variance <= 0:
+        raise TestUndefined("both groups have the same share of 0 or 1")
+    z = (a["inactive"] / a["n"] - b["inactive"] / b["n"]) / math.sqrt(variance)
+    statistic = z * z
+    return {"method": "two-proportion", "statistic": round(statistic, 6), "df": 1, "p": round_p(chi2_sf(statistic, 1))}
 
 
 def qualifies(a: dict, b: dict, cfg: dict) -> bool:
-    """`a` and `b` are life-table rows at the horizon, with the group size added as `n`."""
+    """`a` and `b` are share rows (see aktuari.share) with a share computed."""
     rule = config.get(cfg, "findings")
+    if a["share"] is None or b["share"] is None:
+        return False
     if min(a["n"], b["n"]) < rule["min_n_per_group"]:
         return False
-    if abs(a["survival"] - b["survival"]) * 100 < rule["min_diff_points_12m"]:
+    if abs(a["share"] - b["share"]) * 100 < rule["min_diff_points"]:
         return False
     apart = a["upper"] < b["lower"] or b["upper"] < a["lower"]
     return apart or not rule["require_non_overlapping_ci"]
 
 
-def select(
-    dimensions: dict[str, dict], drawn: dict[str, dict[str, Series]], cfg: dict, skipped: list[dict] | None = None
-) -> list[dict]:
-    """Every qualifying comparison, largest gap first, cut to `findings.max_count`. A pair whose log-rank test does
-    not exist is not a finding; it is named in `skipped`."""
-    skipped = [] if skipped is None else skipped
+def candidates(groups: dict[str, list[dict]], cfg: dict, skipped: list[dict]) -> list[dict]:
+    """Every qualifying pair with its test, largest gap first. A pair whose test has no value is named in `skipped`."""
     found = []
-    for name, summary in dimensions.items():
-        entries = [e for e in summary["groups"] if e["curve"] is not None]
-        for first, second in combinations(entries, 2):
-            ra, rb = _row(first, HORIZON_MONTHS), _row(second, HORIZON_MONTHS)
-            if ra is None or rb is None:
+    for name, rows in groups.items():
+        for first, second in combinations(rows, 2):
+            if not qualifies(first, second, cfg):
                 continue
-            a, b = _side(first, ra), _side(second, rb)
-            if not qualifies(a, b, cfg):
-                continue
-            if b["survival"] > a["survival"]:
-                a, b = b, a
+            a, b = (first, second) if first["share"] >= second["share"] else (second, first)
             pair = f"{name}-{a['key']}-vs-{b['key']}"
             try:
-                test = logrank({a["key"]: drawn[name][a["key"]], b["key"]: drawn[name][b["key"]]})
-            except LogRankUndefined as exc:
+                test = two_proportion(a, b)
+            except TestUndefined as exc:
                 skipped.append({"test": f"finding:{pair}", "reason": str(exc)})
                 continue
             found.append(
                 {
                     "id": pair,
                     "dimension": name,
-                    "months": HORIZON_MONTHS,
-                    "groups": [a, b],
-                    "diff_points": round((a["survival"] - b["survival"]) * 100, 2),
-                    "logrank": {"statistic": round(test.statistic, 6), "df": test.df, "p": round_p(test.p_value)},
+                    "groups": [{k: a[k] for k in SIDE_FIELDS}, {k: b[k] for k in SIDE_FIELDS}],
+                    "diff_points": round((a["share"] - b["share"]) * 100, 2),
+                    "test": test,
                 }
             )
     found.sort(key=lambda f: (-f["diff_points"], f["id"]))
+    return found
+
+
+def select(groups: dict[str, list[dict]], cfg: dict, skipped: list[dict] | None = None) -> list[dict]:
+    """The findings: `groups` is the share section's groups by dimension (`model["share"]["groups"]`)."""
+    skipped = [] if skipped is None else skipped
+    limit = config.get(cfg, "findings.max_per_group")
+    used: Counter = Counter()
+    chosen = []
+    for found in candidates(groups, cfg, skipped):
+        keys = [(found["dimension"], side["key"]) for side in found["groups"]]
+        if any(used[k] >= limit for k in keys):
+            continue
+        used.update(keys)
+        chosen.append(found)
     order = config.get(cfg, "findings.order")
     if order:
-        found.sort(key=lambda f: order.index(f["id"]) if f["id"] in order else len(order))
-    return found[: config.get(cfg, "findings.max_count")]
+        chosen.sort(key=lambda f: order.index(f["id"]) if f["id"] in order else len(order))
+    return chosen[: config.get(cfg, "findings.max_count")]

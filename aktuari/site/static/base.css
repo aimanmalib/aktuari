@@ -48,7 +48,6 @@
   --rule: #d3c9b5;
   --active: #0a8060;
   --inactive: #c0452c;
-  --band: color-mix(in srgb, var(--active) 17%, transparent);
   --select: color-mix(in srgb, var(--active) 24%, transparent);
   --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -68,7 +67,6 @@
     --rule: #3a3b40;
     --active: #2ea383;
     --inactive: #d9634a;
-    --band: color-mix(in srgb, var(--active) 22%, transparent);
   }
 }
 
