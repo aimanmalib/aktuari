@@ -119,9 +119,10 @@ def build(
     statuses = config.get(cfg, "api.map.listing_statuses")
     grouper = Grouper.from_assets(assets, cfg, parse_moment)
     data = groups.split(assets, cfg, snapshot, grouper, lifetime)
-    dimensions, drawn = {}, {}
+    dimensions, drawn, skipped = {}, {}, []
     for name in DIMENSIONS:
-        dimensions[name], drawn[name] = groups.dimension(name, data[name], cfg, grouper, summarise)
+        dimensions[name], drawn[name] = groups.dimension(name, data[name], cfg, grouper, summarise, skipped)
+    chosen = findings.select(dimensions, drawn, cfg, skipped)
     return {
         "schema": SCHEMA_VERSION,
         "snapshot_at": snapshot_at,
@@ -136,7 +137,8 @@ def build(
         },
         "overall": summarise(curve, times, cfg),
         "groups": dimensions,
-        "findings": findings.select(dimensions, drawn, cfg),
+        "findings": chosen,
+        "tests_skipped": skipped,
         "fate": fate.table(history or [], current or {}, cfg),
         "receipts": [_receipt_row(r) for r in receipts],
     }

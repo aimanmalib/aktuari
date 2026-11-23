@@ -9,10 +9,12 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from aktuari import cohorts, config, fate, findings, groups, model
 from aktuari.site import bars, build, downloads, pages
 from aktuari.site.fmt import markdown
+from aktuari.stats import LogRankUndefined
 from tests.test_site import small
 
 SNAPSHOT = "2026-01-01T00:00:00Z"
@@ -88,6 +90,17 @@ class MinimumSizeTest(unittest.TestCase):
         self.assertEqual(list(drawn), ["a"])
         self.assertIsNone(summary["test"], "a log-rank test needs two drawn groups")
 
+    def test_groups_without_events_skip_the_test_and_say_why(self):
+        cfg = config_with(definitions__min_n_per_curve=2)
+        data = {"a": ([1.0, 2.0, 3.0], [False] * 3), "b": ([1.0, 4.0], [False] * 2)}
+        grouper = cohorts.Grouper(cfg, ["a", "b"], [], model.parse_moment)
+        skipped = []
+        summary, _ = groups.dimension("tag", data, cfg, grouper, model.summarise, skipped)
+        self.assertIsNone(summary["test"])
+        self.assertTrue(all(g["vs_rest"] is None for g in summary["groups"]))
+        self.assertEqual({s["test"] for s in skipped}, {"tag:a-vs-rest", "tag:b-vs-rest", "tag:all"})
+        self.assertEqual({s["reason"] for s in skipped}, {"no events in any group"})
+
 
 class FindingsRuleTest(unittest.TestCase):
     def setUp(self):
@@ -104,6 +117,18 @@ class FindingsRuleTest(unittest.TestCase):
         self.assertFalse(findings.qualifies(self.side(n, 0.5), self.side(n, 0.5 + gap - 0.01), self.cfg))
         wide = gap  # intervals this wide overlap even across the gap
         self.assertFalse(findings.qualifies(self.side(n, 0.5, wide), self.side(n, 0.5 + gap + 0.01, wide), self.cfg))
+
+    def test_a_pair_without_a_test_is_not_a_finding(self):
+        n = self.rule["min_n_per_group"]
+        data = {"a": ([6.0] * n + [24.0] * n, [True] * n + [False] * n), "b": ([24.0] * 2 * n, [False] * 2 * n)}
+        grouper = cohorts.Grouper(self.cfg, ["a", "b"], [], model.parse_moment)
+        summary, drawn = groups.dimension("tag", data, self.cfg, grouper, model.summarise)
+        self.assertEqual(len(findings.select({"tag": summary}, {"tag": drawn}, self.cfg)), 1)
+        skipped = []
+        undefined = mock.Mock(side_effect=LogRankUndefined("covariance matrix is singular"))
+        with mock.patch.object(findings, "logrank", undefined):
+            self.assertEqual(findings.select({"tag": summary}, {"tag": drawn}, self.cfg, skipped), [])
+        self.assertEqual(skipped, [{"test": "finding:tag-b-vs-a", "reason": "covariance matrix is singular"}])
 
     def test_fixture_findings_follow_the_rule(self):
         doc = build.load_model(config.ROOT / config.get(self.cfg, "paths.fixture_model"))

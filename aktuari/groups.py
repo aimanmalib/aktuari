@@ -12,7 +12,7 @@ from datetime import datetime
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import kaplan_meier
-from aktuari.stats.logrank import logrank
+from aktuari.stats.logrank import LogRankUndefined, logrank
 
 Series = tuple[list[float], list[bool]]
 
@@ -35,10 +35,15 @@ def split(
     return out
 
 
-def _test(series: dict[str, Series]) -> dict | None:
+def _test(series: dict[str, Series], where: str, skipped: list[dict]) -> dict | None:
+    """The log-rank result, or None. A test the data cannot support is left out and named in `skipped`."""
     if len(series) < 2 or any(not times for times, _ in series.values()):
         return None
-    result = logrank(series)
+    try:
+        result = logrank(series)
+    except LogRankUndefined as exc:
+        skipped.append({"test": where, "reason": str(exc)})
+        return None
     return {"statistic": round(result.statistic, 6), "df": result.df, "p": round_p(result.p_value)}
 
 
@@ -48,9 +53,11 @@ def round_p(value: float) -> float:
 
 
 def dimension(
-    name: str, data: dict[str, Series], cfg: dict, grouper: Grouper, summarise
+    name: str, data: dict[str, Series], cfg: dict, grouper: Grouper, summarise, skipped: list[dict] | None = None
 ) -> tuple[dict, dict[str, Series]]:
-    """The published summary of one dimension, and the series of its drawn groups (for the findings rule)."""
+    """The published summary of one dimension, and the series of its drawn groups (for the findings rule). Tests
+    the data cannot support are appended to `skipped`."""
+    skipped = [] if skipped is None else skipped
     min_n = config.get(cfg, "definitions.min_n_per_curve")
     level = config.get(cfg, "definitions.confidence_level")
     drawn: dict[str, Series] = {}
@@ -62,12 +69,14 @@ def dimension(
             drawn[key] = (times, events)
             entry["curve"] = summarise(kaplan_meier(times, events, level), times, cfg)
             rest = _merge(series for other, series in data.items() if other != key)
-            entry["vs_rest"] = _test({key: (times, events), "rest": rest}) if rest[0] else None
+            entry["vs_rest"] = (
+                _test({key: (times, events), "rest": rest}, f"{name}:{key}-vs-rest", skipped) if rest[0] else None
+            )
         else:
             entry["curve"] = None
             entry["vs_rest"] = None
         entries.append(entry)
-    return {"groups": entries, "test": _test(drawn)}, drawn
+    return {"groups": entries, "test": _test(drawn, f"{name}:all", skipped)}, drawn
 
 
 def _merge(parts) -> Series:

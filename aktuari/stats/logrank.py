@@ -16,6 +16,11 @@ _EPS = 1e-15
 _MAX_ITER = 10_000
 
 
+class LogRankUndefined(ValueError):
+    """The statistic does not exist for these data: no events at all, or a variance of zero (every event falls where
+    only one group is at risk). Callers skip the test and say why; they do not report a p-value."""
+
+
 @dataclass(frozen=True)
 class LogRankResult:
     groups: tuple[str, ...]
@@ -79,7 +84,7 @@ def _solve(matrix: list[list[float]], vector: list[float]) -> list[float]:
     for col in range(size):
         pivot = max(range(col, size), key=lambda r: abs(rows[r][col]))
         if abs(rows[pivot][col]) < 1e-300:
-            raise ValueError("log-rank covariance matrix is singular (a group with no subjects at risk at any event?)")
+            raise LogRankUndefined("covariance matrix is singular (no group comparison is possible at any event time)")
         rows[col], rows[pivot] = rows[pivot], rows[col]
         for r in range(col + 1, size):
             f = rows[r][col] / rows[col][col]
@@ -109,6 +114,8 @@ def logrank(groups: Mapping[str, tuple[Iterable[float], Iterable[bool | int]]]) 
 
     at_risk = [sum(c.values()) for c in exits]
     observed = [sum(c.values()) for c in deaths]
+    if not any(observed):
+        raise LogRankUndefined("no events in any group")
     expected = [0.0] * size
     cov = [[0.0] * size for _ in range(size)]
     for t in sorted(set().union(*exits)):

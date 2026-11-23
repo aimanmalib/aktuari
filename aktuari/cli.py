@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 from pathlib import Path
 
 from aktuari import __version__, config, i18n
@@ -172,6 +173,9 @@ def cmd_kira(args: argparse.Namespace) -> int:
     print(
         f"kira: {len(snap.receipts)} receipts, {len(document['findings'])} findings, {snap.duplicates} ids listed twice"
     )
+    reasons = Counter(skipped["reason"] for skipped in document["tests_skipped"])
+    for reason, count in sorted(reasons.items()):
+        print(f"kira: {count} log-rank tests skipped: {reason}")
     return 0
 
 

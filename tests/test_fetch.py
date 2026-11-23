@@ -15,8 +15,8 @@ import urllib.parse
 from pathlib import Path
 from unittest import mock
 
-from aktuari import compute, config, fetch, snapshot
-from aktuari.cmc import Client
+from aktuari import cli, compute, config, fetch, snapshot
+from aktuari.cmc import Client, CMCError
 from aktuari.store import Store
 from tests.cmc_fake import FAKE_KEY, FakeClock, envelope
 
@@ -49,6 +49,7 @@ class Routes:
     def __init__(self, cfg: dict, lists: dict):
         self.cfg, self.lists, self.paths = cfg, lists, []
         self.credits_today = 0
+        self.refuse_map_page: tuple[str, int] | None = None  # (listing_status, start) answered with a 400
 
     def __call__(self, request, timeout):
         url = urllib.parse.urlsplit(request.full_url)
@@ -58,6 +59,8 @@ class Routes:
         api = self.cfg["api"]
         if path == api["map"]["path"]:
             start, limit = int(query["start"]), int(query["limit"])
+            if self.refuse_map_page == (query["listing_status"], start):
+                raise self._error("refused")
             return self._reply(self.lists[query["listing_status"]][start - 1 : start - 1 + limit], 1)
         if path == api["listings_latest"]["path"]:
             ranked = [{"id": r["id"], "cmc_rank": n + 1} for n, r in enumerate(self.lists["active"])]
@@ -101,8 +104,9 @@ class FetchTestCase(unittest.TestCase):
         self.store = Store(self.root / "a.sqlite", self.root / "mentah")
         self.addCleanup(self.store.close)
 
-    def run_fetch(self, mode=fetch.EVENT):
+    def run_fetch(self, mode=fetch.EVENT, refuse_map_page=None):
         routes = Routes(self.cfg, self.lists)
+        routes.refuse_map_page = refuse_map_page
         clock = FakeClock()
         client = Client(self.cfg, FAKE_KEY, store=self.store, sleep=clock.sleep, clock=clock.clock, opener=routes)
         previous = snapshot.read(self.store, self.cfg)
@@ -148,6 +152,18 @@ class EventRunTest(FetchTestCase):
         self.run_fetch()
         snap = snapshot.read(self.store, self.cfg)
         self.assertEqual(sum(1 for a in snap.assets if a["status"] == "active"), 4)
+
+    def test_a_run_that_stopped_half_way_is_not_counted(self):
+        self.run_fetch()
+        self.lists["inactive"] = self.lists["inactive"][:3] + [{**self.lists["inactive"][0], "id": 99}]
+        with self.assertRaises(CMCError):
+            self.run_fetch(refuse_map_page=("inactive", 4))
+        snap = snapshot.read(self.store, self.cfg)
+        self.assertEqual(snap.incomplete, ["inactive"])
+        self.assertEqual(sum(1 for a in snap.assets if a["status"] == "inactive"), 4, "the older complete run")
+        self.assertNotIn(99, {a["id"] for a in snap.assets})
+        with self.assertRaisesRegex(compute.ComputeError, "stopped half way for: inactive"):
+            compute.compute(self.store, self.cfg)
 
     def test_empty_store_has_no_snapshot(self):
         self.assertIsNone(snapshot.read(self.store, self.cfg))
@@ -209,6 +225,68 @@ class ComputeTest(FetchTestCase):
     def test_empty_store_is_an_error(self):
         with self.assertRaises(compute.ComputeError):
             compute.compute(self.store, self.cfg)
+
+    def test_no_asset_on_the_curve_is_an_error_not_a_traceback(self):
+        for rows in self.lists.values():
+            for row in rows:
+                row["first_historical_data"] = None
+        self.cfg["definitions"]["birth_fallback_field"] = "not_in_info"
+        self.run_fetch()
+        with self.assertRaisesRegex(compute.ComputeError, "cannot be computed"):
+            compute.compute(self.store, self.cfg)
+
+
+KEYLESS = Path(__file__).parent / "fixtures" / "keyless"
+
+
+def keyless_catalogue(copies: int) -> dict[str, list[dict]]:
+    """The measured keyless map rows, repeated under fresh ids: `inactive` and `untracked` rows carry no
+    first_/last_historical_data (as measured), so birth comes from info `date_added` and no death has an end."""
+    lists = {}
+    for status in ("active", "inactive", "untracked"):
+        rows = json.loads((KEYLESS / f"map_{status}.json").read_text("utf-8"))["data"]
+        lists[status] = [{**row, "id": copy * 1_000_000 + row["id"]} for copy in range(copies) for row in rows]
+    return lists
+
+
+class KeylessShapeComputeTest(unittest.TestCase):
+    """`kira` on the shape the keyless fixtures show, at the real config's group sizes, finishes cleanly."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.cfg = json.loads(config.DEFAULT_PATH.read_text("utf-8"))
+        for name in self.cfg["paths"]:
+            self.cfg["paths"][name] = str(self.root / name)
+        self.config_path = self.root / "aktuari.json"
+        self.config_path.write_text(json.dumps(self.cfg), "utf-8")
+        self.store = Store(Path(self.cfg["paths"]["database"]), Path(self.cfg["paths"]["raw_dir"]))
+        self.addCleanup(self.store.close)
+        lists = keyless_catalogue(copies=60)
+        self.assertGreaterEqual(len(lists["inactive"]), config.get(self.cfg, "findings.min_n_per_group"))
+        self.assertFalse(any(r.get("last_historical_data") for r in lists["inactive"]))
+        clock = FakeClock()
+        routes = Routes(self.cfg, lists)
+        client = Client(self.cfg, FAKE_KEY, store=self.store, sleep=clock.sleep, clock=clock.clock, opener=routes)
+        fetch.Fetcher(client, self.cfg, fetch.EVENT).run(None)
+
+    def test_no_events_skips_the_tests_and_says_why(self):
+        document, assets, _ = compute.compute(self.store, self.cfg)
+        self.assertEqual(document["overall"]["events"], 0)
+        self.assertEqual(document["counts"]["no_end"], len(assets["rows"]) // 3)
+        self.assertEqual(document["findings"], [])
+        self.assertTrue(document["tests_skipped"])
+        self.assertTrue(all(s["reason"] for s in document["tests_skipped"]))
+
+    def test_kira_exits_zero(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = cli.main(["--config", str(self.config_path), "kira"])
+        self.assertEqual(code, 0, stderr.getvalue())
+        self.assertIn("kira: OK", stdout.getvalue())
+        self.assertIn("log-rank tests skipped: no events in any group", stdout.getvalue())
+        self.assertTrue(Path(self.cfg["paths"]["model"]).exists())
 
 
 if __name__ == "__main__":

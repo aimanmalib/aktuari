@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from aktuari.stats import chi2_sf, logrank
+from aktuari.stats import LogRankUndefined, chi2_sf, logrank
 
 
 class ChiSquaredTest(unittest.TestCase):
@@ -51,8 +51,12 @@ class LogRankTest(unittest.TestCase):
             logrank({"only": ([1, 2], [1, 1])})
         with self.assertRaises(ValueError):
             logrank({"a": ([1], [1]), "b": ([], [])})
-        with self.assertRaises(ValueError):
+        with self.assertRaises(LogRankUndefined):
             logrank({"a": ([5, 6], [1, 1]), "b": ([1], [0]), "c": ([7], [0])})  # b leaves before any event
+
+    def test_no_events_is_undefined(self) -> None:
+        with self.assertRaisesRegex(LogRankUndefined, "no events"):
+            logrank({"a": ([1, 2, 3], [0, 0, 0]), "b": ([4, 5], [0, 0])})
 
 
 if __name__ == "__main__":

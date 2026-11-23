@@ -30,3 +30,5 @@ One line per day.
 - 2026-11-23 — Fetch and compute (ADR 0012): `aktuari ambil` (map pages, info batches that skip or split on a 400,
   listings, key info before and after; Basic mode within the daily credit budget; dry run with estimated credits) and
   `aktuari kira` (latest snapshot in the store -> model + catalogue), tested against a stand-in API; no key yet.
+  `kira` on the keyless shape (inactive rows without dates, 3,600 assets) skips the undefined log-rank tests with a
+  reason instead of crashing, and refuses a map run that stopped half way.

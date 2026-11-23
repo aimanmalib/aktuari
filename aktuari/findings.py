@@ -13,7 +13,7 @@ from itertools import combinations
 
 from aktuari import config
 from aktuari.groups import Series, round_p
-from aktuari.stats.logrank import logrank
+from aktuari.stats.logrank import LogRankUndefined, logrank
 
 HORIZON_MONTHS = 12
 
@@ -45,8 +45,12 @@ def qualifies(a: dict, b: dict, cfg: dict) -> bool:
     return apart or not rule["require_non_overlapping_ci"]
 
 
-def select(dimensions: dict[str, dict], drawn: dict[str, dict[str, Series]], cfg: dict) -> list[dict]:
-    """Every qualifying comparison, largest gap first, cut to `findings.max_count`."""
+def select(
+    dimensions: dict[str, dict], drawn: dict[str, dict[str, Series]], cfg: dict, skipped: list[dict] | None = None
+) -> list[dict]:
+    """Every qualifying comparison, largest gap first, cut to `findings.max_count`. A pair whose log-rank test does
+    not exist is not a finding; it is named in `skipped`."""
+    skipped = [] if skipped is None else skipped
     found = []
     for name, summary in dimensions.items():
         entries = [e for e in summary["groups"] if e["curve"] is not None]
@@ -59,10 +63,15 @@ def select(dimensions: dict[str, dict], drawn: dict[str, dict[str, Series]], cfg
                 continue
             if b["survival"] > a["survival"]:
                 a, b = b, a
-            test = logrank({a["key"]: drawn[name][a["key"]], b["key"]: drawn[name][b["key"]]})
+            pair = f"{name}-{a['key']}-vs-{b['key']}"
+            try:
+                test = logrank({a["key"]: drawn[name][a["key"]], b["key"]: drawn[name][b["key"]]})
+            except LogRankUndefined as exc:
+                skipped.append({"test": f"finding:{pair}", "reason": str(exc)})
+                continue
             found.append(
                 {
-                    "id": f"{name}-{a['key']}-vs-{b['key']}",
+                    "id": pair,
                     "dimension": name,
                     "months": HORIZON_MONTHS,
                     "groups": [a, b],

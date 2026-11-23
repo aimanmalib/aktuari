@@ -1,6 +1,7 @@
 """Read the latest fetched snapshot back out of the store: asset records for the model, today's status and rank.
 
-For each listing status the latest complete `map` run is used (its first page and every page stored after it).
+For each listing status the latest complete `map` run is used (see `latest_map_run`); a newer run that stopped half
+way is passed over and its status named in `Snapshot.incomplete`, so `kira` can refuse a partial count.
 `info` is merged across all stored responses, newer answers winning, so a budgeted day that refreshes only some
 ids still sees the rest. Birth is `definitions.birth_field` from the map, else `definitions.birth_fallback_field`
 from info, and the field used is kept per asset (PRD K6). An id listed under two statuses keeps the first status in
@@ -26,17 +27,40 @@ class Snapshot:
     snapshot_at: str
     info_ids: set[int] = field(default_factory=set)
     duplicates: int = 0
+    incomplete: list[str] = field(default_factory=list)
 
 
 def _ok(receipts: list[Receipt]) -> list[Receipt]:
     return [r for r in receipts if r.http_status == 200]
 
 
-def latest_map_run(receipts: list[Receipt], status: str) -> list[Receipt]:
-    """Pages of the newest run for one status, in the order they were stored (receipts are oldest first)."""
+def latest_map_run(receipts: list[Receipt], status: str, page_rows) -> tuple[list[Receipt], bool]:
+    """(pages of the newest complete run for one status, whether a newer run was left out as incomplete).
+
+    A run starts at a page with `start=1`. It is complete when its pages follow one another (each `start` is the
+    previous one plus `limit`) and its last page holds fewer rows than `limit`, the way `ambil` stops. A run that
+    stopped half way (a refused page, a killed process) is passed over for the newest complete one before it.
+    `page_rows(receipt)` is the number of rows in a stored page. Receipts are oldest first."""
     pages = [r for r in _ok(receipts) if r.params.get("listing_status") == status]
     starts = [i for i, r in enumerate(pages) if str(r.params.get("start", "1")) == "1"]
-    return pages[starts[-1] :] if starts else []
+    if not starts:
+        return [], False
+    bounds = list(zip(starts, starts[1:] + [len(pages)], strict=True))
+    for position, (begin, end) in enumerate(reversed(bounds)):
+        run = pages[begin:end]
+        if _complete(run, page_rows):
+            return run, position > 0
+    return [], bool(bounds)
+
+
+def _complete(run: list[Receipt], page_rows) -> bool:
+    expected = 1
+    for receipt in run:
+        start, limit = int(receipt.params.get("start", 1)), int(receipt.params.get("limit", 0))
+        if start != expected or limit < 1:
+            return False
+        expected += limit
+    return page_rows(run[-1]) < limit
 
 
 def _platform(value) -> dict | None:
@@ -61,7 +85,7 @@ def _second(text: str) -> str:
 
 
 def read(store, cfg: dict) -> Snapshot | None:
-    """The latest snapshot in `store`, or None when no map page has been stored yet."""
+    """The latest snapshot in `store`, or None when no complete map run has been stored yet."""
     api = config.get(cfg, "api")
     defs = config.get(cfg, "definitions")
     body = {}
@@ -70,11 +94,17 @@ def read(store, cfg: dict) -> Snapshot | None:
         body[receipt.sha256] = receipt
         return json.loads(store.read_raw(receipt).decode("utf-8")).get("data")
 
+    def rows_in(receipt: Receipt) -> int:
+        return len(json.loads(store.read_raw(receipt).decode("utf-8")).get("data") or [])
+
     map_receipts = store.receipts(api["map"]["path"])
     rows: dict[int, dict] = {}
-    duplicates, first_page = 0, None
+    duplicates, first_page, incomplete = 0, None, []
     for status in api["map"]["listing_statuses"]:
-        for receipt in latest_map_run(map_receipts, status):
+        run, passed_over = latest_map_run(map_receipts, status, rows_in)
+        if passed_over:
+            incomplete.append(status)
+        for receipt in run:
             first_page = first_page or receipt
             for row in payload(receipt) or []:
                 if row["id"] in rows:
@@ -118,4 +148,4 @@ def read(store, cfg: dict) -> Snapshot | None:
         )
         current[asset_id] = {"status": row["status"], "rank": ranks.get(asset_id)}
     used = sorted(body.values(), key=lambda r: (r.fetched_at, r.sha256))
-    return Snapshot(assets, current, used, _second(first_page.fetched_at), set(info), duplicates)
+    return Snapshot(assets, current, used, _second(first_page.fetched_at), set(info), duplicates, incomplete)

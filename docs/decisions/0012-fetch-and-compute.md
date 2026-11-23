@@ -25,17 +25,25 @@ info only for new or changed ids, daily credit budget).
   credits with the per-endpoint rules in `api.credits` (from the API docs). Its output says "simulated"; a real run
   sums the `credit_count` CoinMarketCap returned.
 - No key: `ambil` prints that nothing was fetched and exits 2, which the refresh treats as "skipped".
-- `aktuari/snapshot.py` reads the store back: per status the newest complete map run (its first page and every page
-  stored after it); `info` merged across all stored answers, newer winning, so a Basic day that refreshes some ids
+- `aktuari/snapshot.py` reads the store back: per status the newest complete map run (pages that follow one another
+  from `start=1` and end on a short page, the way `ambil` stops). When a newer run stopped half way, the status is
+  named as incomplete and `kira` refuses to compute (exit 1) rather than publish an older day as today's; `info` merged across all stored answers, newer winning, so a Basic day that refreshes some ids
   still sees the rest; rank from the newest `listings/latest`. An id under two statuses keeps the first status in
   `api.map.listing_statuses` order and is counted as a duplicate. Birth = `first_historical_data`, else info
   `date_added`, and the field used is kept per asset (K6).
 - `aktuari kira` (module `aktuari/compute.py`) builds the model and the catalogue from that snapshot with
   `source.kind = "store"`, lists every receipt it read as a data receipt, checks both documents, and writes them by
   rename so `bina` never reads half a file. The fate table stays empty until the historical listings are fetched.
+- A log-rank test the data cannot support (no events in any group, or a variance of zero) is left out and listed in
+  the model's `tests_skipped` with the reason; a pair without a test is never a finding. Any other error the
+  statistics raise on the stored data (no asset on the curve, a bad date) becomes a one-line `kira: FAIL` and exit 1.
 
 ## Not yet
 
+- The keyless sample gave no `first_historical_data` or `last_historical_data` for any inactive or untracked asset
+  (FEEDBACK.md). If a keyed call shows the same, every inactive asset counts as "no end", the curve has no events,
+  `kira` finishes with all log-rank tests skipped and no findings, and the PRD fallback (inactive share by cohort,
+  with its own ADR) is still to be built. The real data, not this code, decides which path the site takes.
 - Assets that came back to active between two snapshots (K6) are not reported yet: it needs two real snapshots.
 - The tag and chain lists are still ranked from the assets; freezing them in config follows the first real run.
 
