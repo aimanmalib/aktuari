@@ -49,6 +49,26 @@ def by_endpoint(receipts: list[dict]) -> list[tuple[str, list[dict]]]:
     return list(groups.items())
 
 
+def used_by_endpoint(model: dict) -> list[tuple[str, list[dict]]]:
+    """The calls the published numbers were computed from (`source.data_receipts`), grouped like `by_endpoint`."""
+    used = set(model["source"]["data_receipts"])
+    return by_endpoint([r for r in model["receipts"] if r.get("sha256") in used])
+
+
+def sources(ctx: Context) -> str:
+    """One line per endpoint the numbers came from, each a link to that endpoint's calls on the receipts page."""
+    items = []
+    for endpoint, calls in used_by_endpoint(ctx.model):
+        key = "receipts.source_one" if len(calls) == 1 else "receipts.source"
+        text = ctx.t(
+            key, endpoint=f"<code>{esc(endpoint)}</code>", n=integer(len(calls)), span=_span(calls[0], calls[-1])
+        )
+        items.append(f'<li><a href="{ctx.href("receipts", anchor=list_id(endpoint))}">{text}</a></li>')
+    if not items:  # a sample build: no response behind the numbers, said so with the same link
+        return f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{ctx.t("receipts.source_synthetic")}</a>'
+    return f'<ul class="sources">{"".join(items)}</ul>'
+
+
 def _time(receipt: dict) -> str:
     return receipt.get("fetched_at") or ""
 
@@ -85,7 +105,7 @@ def _summary(t: Text, groups: list[tuple[str, list[dict]]], used: set) -> str:
             ("span", _span(calls[0], calls[-1])),
         ]
         tds = "".join(f'<td class="s-{k}" data-label="{t("receipts.col_" + k)}">{v}</td>' for k, v in cells)
-        head = f'<a href="#{_list_id(endpoint)}"><code>{esc(endpoint)}</code></a>'
+        head = f'<a href="#{list_id(endpoint)}"><code>{esc(endpoint)}</code></a>'
         rows.append(f'<tr><th scope="row">{head}</th>{tds}</tr>')
     every = [r for _, calls in groups for r in calls]
     heads = "".join(f'<th scope="col">{t("receipts.col_" + k)}</th>' for k in SUMMARY_COLUMNS)
@@ -96,14 +116,14 @@ def _summary(t: Text, groups: list[tuple[str, list[dict]]], used: set) -> str:
   <tbody>{"".join(rows)}</tbody></table></div>"""
 
 
-def _list_id(endpoint: str) -> str:
+def list_id(endpoint: str) -> str:
     return "e-" + "".join(c if c.isalnum() else "-" for c in endpoint).strip("-")
 
 
 def _calls(t: Text, endpoint: str, calls: list[dict], used: set, opened: bool) -> str:
     rows = "".join(_receipt_row(t, r, r.get("sha256") in used) for r in calls)
     label = t("receipts.list_label_one") if len(calls) == 1 else t("receipts.list_label", n=integer(len(calls)))
-    return f"""<details class="call-list" id="{_list_id(endpoint)}"{" open" if opened else ""}>
+    return f"""<details class="call-list" id="{list_id(endpoint)}"{" open" if opened else ""}>
   <summary><code>{esc(endpoint)}</code> <span class="muted">{label}</span></summary>
   <div class="scroll" tabindex="0" role="region" aria-label="{esc(endpoint)}"><table class="ledger calls">
   <thead><tr><th scope="col">{t("receipts.col_time")}</th><th scope="col">{t("receipts.col_endpoint")}</th>

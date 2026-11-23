@@ -43,9 +43,14 @@ def _words(ctx: Context, dimension: str) -> dict[str, str]:
 
 
 def figure(
-    ctx: Context, dimension: str, chart_id: str, highlight: str | tuple[str, ...] | None = None, caption: str = ""
+    ctx: Context,
+    dimension: str,
+    chart_id: str,
+    highlight: str | tuple[str, ...] | None = None,
+    caption: str = "",
+    source: str = "",
 ) -> str:
-    """The dimension's chart in a wide and a narrow shape (CSS shows one)."""
+    """The dimension's chart in a wide and a narrow shape (CSS shows one). `source` (HTML) follows the caption."""
     data = rows(ctx, dimension)
     if not data:
         return ""
@@ -61,7 +66,7 @@ def figure(
             svgs.append(sharechart.ladder(data, kind, words, cid, overall, highlight))
     return f"""
 <figure class="plate share-plate">
-  <figcaption>{caption or words["title"]}</figcaption>
+  <figcaption>{caption or words["title"]}{source}</figcaption>
   <div class="plate-art">{"".join(svgs)}</div>
 </figure>"""
 

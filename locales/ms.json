@@ -71,6 +71,9 @@
     "no_end_text": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif. Oleh itu bahagian diukur pada satu tarikh, bukan sepanjang jangka hayat."
   },
   "receipts": {
+    "source": "{endpoint}: {n} jawapan, {span} UTC",
+    "source_synthetic": "Katalog sampel sintetik: tiada jawapan CoinMarketCap di sebalik angka ini",
+    "source_one": "{endpoint}: 1 jawapan, {span} UTC",
     "title": "Resit",
     "lede": "Setiap panggilan CoinMarketCap disimpan bersama titik akhir, parameter (tanpa kunci), masa, status HTTP, kredit dan SHA-256 jawapan yang tepat.",
     "data_title": "Dari mana angka datang",
@@ -134,6 +137,8 @@
     "card": "{sa} berbanding {sb} tidak aktif di CoinMarketCap: jurang {d} mata."
   },
   "finding": {
+    "sources_term": "Dikira daripada",
+    "chart_receipts": "resit",
     "title": "{a} dan {b}: bahagian tidak aktif di CoinMarketCap",
     "statement": "Pada {date}, {sa} (SK 95% {ca}) daripada {na} aset dalam {a} tidak aktif di CoinMarketCap, berbanding {sb} (SK 95% {cb}) daripada {nb} aset dalam {b}: jurang {d} mata peratus.",
     "terms_title": "Apa yang ditanya, dengan tepat",

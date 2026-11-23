@@ -6,22 +6,26 @@ singled out, and says exactly what was asked and how it was tested."""
 from __future__ import annotations
 
 from aktuari import config
-from aktuari.site import pages_cohorts
-from aktuari.site.context import Context
-from aktuari.site.fmt import esc, integer, p_value, percent, percent_range, points, statistic
+from aktuari.site import pages_cohorts, pages_receipts
+from aktuari.site.context import DATA_ANCHOR, Context
+from aktuari.site.fmt import integer, p_value, percent, percent_range, points, statistic
 
 
 def _finding(ctx: Context) -> dict:
     return next(f for f in ctx.model["findings"] if f["id"] == ctx.slug)
 
 
-def _names(ctx: Context, finding: dict) -> tuple[str, str]:
-    a, b = finding["groups"]
-    return ctx.group_label(finding["dimension"], a), ctx.group_label(finding["dimension"], b)
+def _names(ctx: Context, finding: dict, marked: bool = False) -> tuple[str, str]:
+    """The two group labels; `marked` wraps each in `data-name` so a digit in a label (a quarter, "Sample chain 1")
+    is read as part of a name, not a published number (tools/receipt_links.py)."""
+    a, b = (ctx.group_label(finding["dimension"], side) for side in finding["groups"])
+    if marked:
+        return f"<span data-name>{a}</span>", f"<span data-name>{b}</span>"
+    return a, b
 
 
-def _heading(ctx: Context, finding: dict) -> str:
-    a, b = _names(ctx, finding)
+def _heading(ctx: Context, finding: dict, marked: bool = False) -> str:
+    a, b = _names(ctx, finding, marked)
     return ctx.t("finding.title", a=a, b=b)
 
 
@@ -77,7 +81,7 @@ def finding(ctx: Context) -> str:
     t = ctx.t
     found = _finding(ctx)
     a, b = found["groups"]
-    name_a, name_b = _names(ctx, found)
+    name_a, name_b = _names(ctx, found, marked=True)
     dimension = found["dimension"]
     statement = t(
         "finding.statement",
@@ -90,22 +94,26 @@ def finding(ctx: Context) -> str:
         nb=ctx.num(integer(b["n"])),
         b=name_b,
         d=ctx.num(points(found["diff_points"])),
-        date=esc(ctx.model["snapshot_at"][:10]),
+        date=ctx.num(ctx.model["snapshot_at"][:10]),
     )
     test = found["test"]
     question = t("finding.question", dimension=t(f"cohorts.noun_{dimension}"), a=name_a, b=name_b)
     test_text = t(
-        "finding.test", stat=ctx.num(statistic(test["statistic"])), df=test["df"], p=ctx.num(p_value(test["p"]))
+        "finding.test",
+        stat=ctx.num(statistic(test["statistic"])),
+        df=ctx.num(str(test["df"])),
+        p=ctx.num(p_value(test["p"])),
     )
     links = " · ".join(
         f'<a href="{ctx.href("cohort", slug=f"{dimension}-{side['key']}")}">{name}</a>'
         for side, name in ((a, name_a), (b, name_b))
     )
-    chart = pages_cohorts.figure(ctx, dimension, "d-chart", highlight=(a["key"], b["key"]))
+    receipts = f' · <a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("finding.chart_receipts")}</a>'
+    chart = pages_cohorts.figure(ctx, dimension, "d-chart", highlight=(a["key"], b["key"]), source=receipts)
     return f"""
 <section class="opening" aria-labelledby="d-title">
   <p class="eyebrow"><a href="{ctx.href("findings")}">{t("findings.title")}</a> · {t(f"cohorts.dim_{dimension}")}</p>
-  <h1 id="d-title">{_heading(ctx, found)}</h1>
+  <h1 id="d-title">{_heading(ctx, found, marked=True)}</h1>
   <p class="lede">{statement}</p>
 </section>
 {chart}
@@ -114,6 +122,7 @@ def finding(ctx: Context) -> str:
   <dl class="defs">
     <div><dt>{t("finding.question_term")}</dt><dd>{question}</dd></div>
     <div><dt>{t("finding.test_term")}</dt><dd>{test_text}</dd></div>
+    <div><dt>{t("finding.sources_term")}</dt><dd>{pages_receipts.sources(ctx)}</dd></div>
     <div><dt>{t("finding.groups_term")}</dt><dd>{links}</dd></div>
     <div><dt>{t("finding.rule_term")}</dt><dd><a href="{ctx.href("findings")}">{t("finding.rule_link")}</a></dd></div>
   </dl>

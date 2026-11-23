@@ -138,6 +138,17 @@ thead th {
 .defs dd {
   margin: 0;
 }
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sources li + li {
+  margin-top: 0.25rem;
+}
+.sources code {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 520px) {
   .defs div {
     grid-template-columns: minmax(0, 1fr);

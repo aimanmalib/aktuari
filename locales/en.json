@@ -71,6 +71,9 @@
     "no_end_text": "CoinMarketCap gives no date for when an asset became inactive. The share is therefore measured at one date, not over a lifetime."
   },
   "receipts": {
+    "source": "{endpoint}: {n} responses, {span} UTC",
+    "source_synthetic": "A synthetic sample catalogue: no CoinMarketCap response is behind these numbers",
+    "source_one": "{endpoint}: 1 response, {span} UTC",
     "title": "Receipts",
     "lede": "Every CoinMarketCap call is stored with its endpoint, parameters (never the key), time, HTTP status, credits and the SHA-256 of the exact response.",
     "data_title": "Where the numbers come from",
@@ -134,6 +137,8 @@
     "card": "{sa} against {sb} inactive on CoinMarketCap: a gap of {d} points."
   },
   "finding": {
+    "sources_term": "Computed from",
+    "chart_receipts": "receipts",
     "title": "{a} and {b}: share inactive on CoinMarketCap",
     "statement": "On {date}, {sa} (95% CI {ca}) of the {na} assets in {a} were inactive on CoinMarketCap, against {sb} (95% CI {cb}) of the {nb} assets in {b}: a gap of {d} percentage points.",
     "terms_title": "Exactly what was asked",
