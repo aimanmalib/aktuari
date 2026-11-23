@@ -185,20 +185,23 @@ class DownloadsAndPagesTest(unittest.TestCase):
             for column in header:
                 self.assertNotIn(column, ("id", "name", "symbol", "slug", "birth", "last"), f"{name}: {column}")
             self.assertEqual((self.out / "data" / name).read_text(encoding="utf-8"), text)
-        rows = list(csv.DictReader(io.StringIO(downloads.curves(self.model))))
-        min_n = config.get(self.cfg, "definitions.min_n_per_curve")
-        self.assertTrue(all(int(r["n"]) >= min_n for r in rows), "a curve below the minimum size was exported")
+        rows = list(csv.DictReader(io.StringIO(downloads.shares(self.model))))
+        min_n = self.model["share"]["min_n"]
+        self.assertTrue(
+            all(r["share_inactive"] == "" for r in rows if int(r["n"]) < min_n), "a share below the minimum"
+        )
 
-    def test_curves_are_drawn_only_above_the_minimum(self):
-        min_n = config.get(self.cfg, "definitions.min_n_per_curve")
+    def test_a_share_is_given_only_at_or_above_the_minimum(self):
+        min_n = self.model["share"]["min_n"]
         seen = {True: 0, False: 0}
-        for dimension, summary in self.model["groups"].items():
-            for entry in summary["groups"]:
+        for dimension, rows in self.model["share"]["groups"].items():
+            for entry in rows:
                 text = self.read(f"kohort/{dimension}-{entry['key']}")
-                drawn = 'class="km-line"' in text
-                self.assertEqual(drawn, entry["n"] >= min_n, f"{dimension}-{entry['key']} n={entry['n']}")
-                seen[drawn] += 1
-        self.assertTrue(seen[True] and seen[False], "the fixture should exercise both drawn and undrawn groups")
+                mark = re.search(r'<g class="share-mark is-here">.*?</g>', text, re.S).group(0)
+                given = 'class="share-dot"' in mark
+                self.assertEqual(given, entry["n"] >= min_n, f"{dimension}-{entry['key']} n={entry['n']}")
+                seen[given] += 1
+        self.assertTrue(seen[True] and seen[False], "the fixture should exercise groups with and without a share")
 
     def test_finding_pages_state_n_interval_and_test(self):
         for found in self.model["findings"]:

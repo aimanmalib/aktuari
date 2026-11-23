@@ -81,3 +81,6 @@ class Context:
 
     def group(self, dimension: str, key: str) -> dict | None:
         return next((g for g in self.model["groups"][dimension]["groups"] if g["key"] == key), None)
+
+    def share_group(self, dimension: str, key: str) -> dict | None:
+        return next((g for g in self.model["share"]["groups"][dimension] if g["key"] == key), None)

@@ -1,0 +1,111 @@
+/* Aktuari share charts (ADR 0004): dots and 95% whiskers for the inactive share, grey columns for counts.
+   Tokens: base.css. The inactive colour marks the measured share; counts stay grey so they never read as a result. */
+
+.opening .aside {
+  margin-top: 0.6rem;
+  max-width: var(--measure);
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+.share {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.share-narrow {
+  display: none;
+}
+@media (max-width: 560px) {
+  .share-wide {
+    display: none;
+  }
+  .share-narrow {
+    display: block;
+  }
+}
+.share-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.share-axis {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.share-tick,
+.share-note,
+.share-ref-label {
+  fill: var(--ink-3);
+}
+.share-note {
+  font-style: italic;
+}
+/* Notes and labels can sit on the reference line or a grid line: a paper halo keeps them legible. */
+.share-note,
+.share-label,
+.share-ref-label {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.share-label {
+  fill: var(--ink);
+}
+.share-ref {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.share-ref-label {
+  font-style: italic;
+}
+.share-ci {
+  stroke: color-mix(in srgb, var(--inactive) 55%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.share-dot {
+  fill: var(--inactive);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.share-n {
+  fill: var(--ink-3);
+  opacity: 0.55;
+}
+.share-n.is-few {
+  opacity: 0.22;
+}
+
+/* One group singled out (its own page): the rest steps back, the group keeps full ink. */
+.share-mark.is-muted {
+  opacity: 0.32;
+}
+.share-mark.is-here .share-dot {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.share-mark.is-here .share-n {
+  fill: var(--ink);
+  opacity: 0.8;
+}
+.share-mark.is-here .share-label {
+  font-weight: 600;
+}
+.groups tr.is-here th,
+.groups tr.is-here td {
+  background: var(--paper-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plate-art .share-mark {
+    animation: share-in 0.7s var(--ease-out) both;
+  }
+}
+@keyframes share-in {
+  from {
+    opacity: 0;
+  }
+}

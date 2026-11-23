@@ -81,42 +81,21 @@
     display: block;
     margin-left: 0;
   }
-  /* The inactive count stays on each group page; phones keep the four columns that fit. */
+  /* The inactive count stays on each group page; phones keep the three columns that fit. */
   .groups .opt {
     display: none;
   }
+  /* Long tag names and the "too few" note wrap, so the share column stays on screen at 320 px. */
   .groups th[scope="row"] {
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-}
-
-/* Sibling groups: a quiet index of links. */
-.siblings {
-  margin-top: 2.4rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 0.8rem;
-  max-width: var(--wide);
-}
-.siblings h2 {
-  font-size: 1.05rem;
-}
-.siblings ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-width: none;
-  font-variant-numeric: tabular-nums;
-}
-.siblings a {
-  display: inline-block;
-  padding: 0.3rem 0;
-}
-.siblings a[aria-current="page"] {
-  font-weight: 600;
-  text-decoration: none;
+  .groups td .muted {
+    white-space: normal;
+  }
+  .groups thead th {
+    white-space: normal;
+  }
 }
 
 /* Findings: numbered cards with a hairline each. */

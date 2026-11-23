@@ -1,8 +1,9 @@
 """Where the browser checks find their pages: a built site folder, or the live site at a URL.
 
 Both answer `read(path)` with the page text (or None), so the page list is chosen the same way for each: the fixed
-pages, one drawn group, one undrawn group, the first finding, a search with results and three asset pages, in English
-and Malay. Groups and findings are taken from the links on their index pages, not from the folder layout.
+pages, one group with a share, one too small for a share, the first finding, a search with results and three asset
+pages, in English and Malay. Groups and findings are taken from the links on their index pages, not from the folder
+layout.
 """
 
 from __future__ import annotations
@@ -76,9 +77,18 @@ def asset_pages(src, symbol: str) -> list[str]:
     return [f"/cari/?q={symbol}"] + [f"/aset/{r[0]}/" for r in (shared, active, untracked)]
 
 
+HERE_MARK = re.compile(r'<g class="share-mark is-here">.*?</g>', re.S)
+
+
+def has_share(text: str | None) -> bool:
+    """A group page whose own mark on the chart carries a share (a dot), not only a count."""
+    mark = HERE_MARK.search(text or "")
+    return bool(mark) and 'class="share-dot"' in mark.group(0)
+
+
 def pages(src, symbol: str) -> list[str]:
     groups = links(src, "kohort")
-    drawn = [g for g in groups if 'class="km-line"' in (src.read(g) or "")]
+    drawn = [g for g in groups if has_share(src.read(g))]
     undrawn = [g for g in groups if g not in drawn]
     findings = links(src, "dapatan")
     english = FIXED + drawn[-1:] + undrawn[:1] + findings[:1] + asset_pages(src, symbol)

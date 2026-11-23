@@ -37,3 +37,5 @@ One line per day.
   First full keyed fetch (395 credits, 39,348 ids, `info` for all); tag and chain groups frozen from it
   (`tools/freeze_groups.py`; untracked assets do not rank); model schema 3 adds the inactive share by quarter, tag and
   chain with Wilson intervals (ADR 0013): 18.2 % of 9,639 tracked assets inactive.
+  Site switched from lifetime curves to the inactive share (ADR 0014): home, group and asset pages, quarter timeline
+  and tag/chain charts, `shares.csv`; the catalogue dates assets by `date_added`. First build from real data: 78,868 pages.

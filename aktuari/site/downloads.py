@@ -1,11 +1,13 @@
-"""CSV downloads of derived statistics only (PRD K18): life tables per group and the fate table. No asset rows."""
+"""CSV downloads of derived statistics only (PRD K18): the inactive share per group and the fate table.
+
+No asset rows: a group too small for a share keeps only its counts."""
 
 from __future__ import annotations
 
 import csv
 import io
 
-CURVE_COLUMNS = ("dimension", "group", "n", "months", "still_observed", "survival", "lower", "upper")
+SHARE_COLUMNS = ("dimension", "group", "n", "inactive", "share_inactive", "lower_95", "upper_95")
 FATE_COLUMNS = ("snapshot_date", "top_n", "active", "inactive", "untracked", "unknown", "still_in_top")
 
 
@@ -17,17 +19,21 @@ def _write(columns: tuple[str, ...], rows: list[tuple]) -> str:
     return buffer.getvalue()
 
 
-def curves(model: dict) -> str:
-    """Every drawn curve's life table: the whole catalogue first, then each group with a curve."""
-    curves_out = [("all", "all", model["overall"])]
-    for dimension, summary in model["groups"].items():
-        curves_out += [(dimension, e["key"], e["curve"]) for e in summary["groups"] if e["curve"] is not None]
+def shares(model: dict) -> str:
+    """The share of assets inactive on CoinMarketCap: the whole catalogue first, then every group. A group too small
+    for a share keeps its counts with empty share cells."""
+    section = model["share"]
+    entries = [("all", "all", section["overall"])]
+    entries += [(dimension, row["key"], row) for dimension, rows in section["groups"].items() for row in rows]
     rows = [
-        (dimension, key, curve["n"], r["months"], r["at_risk"], r["survival"], r["lower"], r["upper"])
-        for dimension, key, curve in curves_out
-        for r in curve["table"]
+        (dimension, key, r["n"], r["inactive"], _blank(r["share"]), _blank(r["lower"]), _blank(r["upper"]))
+        for dimension, key, r in entries
     ]
-    return _write(CURVE_COLUMNS, rows)
+    return _write(SHARE_COLUMNS, rows)
+
+
+def _blank(value: float | None) -> float | str:
+    return "" if value is None else value
 
 
 def fate(model: dict) -> str | None:
@@ -43,7 +49,7 @@ def fate(model: dict) -> str | None:
 
 def files(model: dict) -> dict[str, str]:
     """File name -> CSV text, for the files the model can fill."""
-    out = {"curves.csv": curves(model)}
+    out = {"shares.csv": shares(model)}
     fate_csv = fate(model)
     if fate_csv is not None:
         out["fate.csv"] = fate_csv

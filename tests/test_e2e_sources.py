@@ -25,8 +25,8 @@ class SourcesTest(unittest.TestCase):
         r = self.root
         index = '<a href="/kohort/">x</a><a href="/kohort/b/">b</a><a href="/kohort/a/">a</a><a href="/kohort/b/">'
         page(r / "kohort", index)
-        page(r / "kohort" / "a", '<path class="km-line"/>')
-        page(r / "kohort" / "b", "<p>too few</p>")
+        page(r / "kohort" / "a", '<g class="share-mark is-here"><title>a</title><circle class="share-dot"/></g>')
+        page(r / "kohort" / "b", '<g class="share-mark is-here"><title>b</title><rect class="share-n"/></g>')
         page(r / "dapatan", '<a href="/dapatan/f1/">f</a>')
         rows = [
             [1, "X", "X one", "active", "", "c"],

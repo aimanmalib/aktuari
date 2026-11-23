@@ -22,7 +22,7 @@ LAYOUT = HERE / "templates" / "layout.html"
 MARKER = ".aktuari-site"
 LANG_STORAGE_KEY = "aktuari.lang"
 PRELOAD_FONT = "fonts/source-serif-4-latin.woff2"
-STYLESHEETS = ("base.css", "data.css", "groups.css", "assets.css")
+STYLESHEETS = ("base.css", "data.css", "groups.css", "share.css", "assets.css")
 
 
 class BuildError(RuntimeError):

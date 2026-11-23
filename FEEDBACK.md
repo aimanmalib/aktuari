@@ -19,7 +19,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### Birth and last-seen dates in one call
 
-With `aux=first_historical_data,last_historical_data`, `map` gives the first and last date CoinMarketCap holds data for each asset. For active assets this was complete: 20 of 20 had both dates (receipt `a7a0dcf96360`). Aktuari uses `first_historical_data` as the date an asset entered the catalogue.
+With `aux=first_historical_data,last_historical_data`, `map` gives the first and last date CoinMarketCap holds data for each asset. For active assets this was complete: 20 of 20 had both dates (receipt `a7a0dcf96360`). Aktuari planned to date assets by `first_historical_data`; because inactive assets have no such date (below), it dates every asset by `date_added` from `info` instead.
 
 ### Every asset that shares a symbol
 

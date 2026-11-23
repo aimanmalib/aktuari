@@ -12,9 +12,11 @@ from aktuari.site import search_index
 from tools import make_site_fixture
 
 
-def asset(asset_id, birth, status="active", tag="t1", chain=None, symbol="S", last=None):
+def asset(asset_id, birth, status="active", tag="t1", chain=None, symbol="S", last=None, added=...):
+    """`added` (the date the share dates an asset by) defaults to `birth`."""
     platform = {"slug": chain, "name": chain} if chain else None
     return {
+        "added": birth if added is ... else added,
         "id": asset_id,
         "symbol": symbol,
         "name": f"{symbol} {asset_id}",
@@ -63,6 +65,17 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((rows[0]["birth"], rows[0]["quarter"], rows[0]["tag"]), (None, None, "no-tag"))
         self.assertEqual(rows[1]["chain"], "native")
 
+    def test_dated_by_the_share_birth_field_not_the_first_data_point(self):
+        # Inactive assets have no first data point (ADR 0004): an asset page must link to the quarter whose share
+        # counts the asset, which is the quarter CoinMarketCap added it.
+        doc = self.document([asset(1, "2021-03-30T00:00:00Z", added="2021-04-02T10:00:00Z")])
+        row = dict(zip(doc["fields"], doc["rows"][0], strict=True))
+        self.assertEqual((row["birth"], row["quarter"]), ("2021-04-02", "2021-q2"))
+        self.assertEqual(row["birth_source"], config.get(self.cfg, "share.birth_field"))
+        doc = self.document([asset(2, "2021-03-30T00:00:00Z", "inactive", added=None)])
+        row = dict(zip(doc["fields"], doc["rows"][0], strict=True))
+        self.assertEqual((row["birth"], row["birth_source"], row["quarter"]), (None, None, None))
+
     def test_check_names_shape_problems(self):
         doc = self.document([asset(1, "2021-01-01")])
         self.assertTrue(catalogue.check({**doc, "schema": 99}))
@@ -71,7 +84,7 @@ class BuildTest(unittest.TestCase):
     def test_similar_assets_share_all_groups_and_have_the_nearest_births(self):
         births = ["2021-01-01", "2021-01-05", "2021-01-09", "2021-02-01", "2021-02-02", "2021-03-30"]
         assets = [asset(i + 1, b) for i, b in enumerate(births)]
-        assets.append(asset(20, "2021-01-06", "untracked"))  # left out of the curves: never listed as similar
+        assets.append(asset(20, "2021-01-06", "untracked"))  # left out of the shares: never listed as similar
         assets.append(asset(21, "2021-01-06", chain="c1"))  # another chain group
         assets.append(asset(22, "2021-04-01"))  # another quarter
         assets.append(asset(23, None))
@@ -106,7 +119,7 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(len(doc["rows"]), fixture_model["counts"]["assets"])
         found = catalogue.Assets(doc, self.cfg)
         self.assertGreater(sum(1 for r in found.rows if r["symbol"] == make_site_fixture.SHARED_SYMBOL), 1)
-        excluded = config.get(self.cfg, "definitions.excluded_statuses")
+        excluded = config.get(self.cfg, "share.excluded_statuses")
         for row in found.rows[:300]:
             if not row["birth"]:
                 continue

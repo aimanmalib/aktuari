@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.catalogue import Assets
-from aktuari.site import pages_assets, pages_fate, pages_groups
+from aktuari.site import pages_assets, pages_cohorts, pages_fate, pages_groups
 from aktuari.site.context import DATA_ANCHOR, PATHS, Context
-from aktuari.site.figure import figure
-from aktuari.site.fmt import Text, esc, integer, months, percent
+from aktuari.site.fmt import Text, esc, integer
 
 __all__ = ["DATA_ANCHOR", "PATHS", "Assets", "Context", "PAGES", "instances", "title"]
 
@@ -21,36 +20,31 @@ CHECK_STEPS = (
 
 
 def home(ctx: Context) -> str:
-    t, overall = ctx.t, ctx.model["overall"]
-    lede = [t("home.lede", n=ctx.num(integer(overall["n"])), inactive=ctx.num(integer(overall["events"])))]
-    median, lower, upper = overall["median"]
-    if median is None:
-        lede.append(t("home.lede_no_median", max=ctx.num(months(overall["max_months"]))))
-    else:
-        lede.append(
-            t(
-                "home.lede_median",
-                median=ctx.num(months(median)),
-                lower=ctx.num("–" if lower is None else months(lower)),
-                upper=ctx.num("–" if upper is None else months(upper)),
-            )
-        )
-    first = overall["horizons"][0] if overall["horizons"] else None
-    if first:
-        lede.append(t("home.lede_horizon", share=ctx.num(percent(first["survival"])), months=first["months"]))
+    t, share = ctx.t, ctx.model["share"]
+    overall = share["overall"]
+    lede = [t("home.lede", n=ctx.num(integer(overall["n"])), inactive=ctx.num(integer(overall["inactive"])))]
+    if overall["share"] is not None:
+        lede.append(t("home.lede_share", value=pages_cohorts.share_text(ctx, overall)))
+    excluded = sum(share["excluded"].values())
+    if excluded:
+        lede.append(t("home.lede_excluded", n=ctx.num(integer(excluded))))
     steps = "".join(
         f'<li><a href="{ctx.href(page, anchor="headline" if page == "home" else "")}">{t("home." + key)}</a></li>'
         for key, page in CHECK_STEPS
         if page in ctx.built
     )
     finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
+    method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
+    cohorts_link = f'<a href="{ctx.href("cohorts")}">{t("home.cohorts_link")}</a>'
     return f"""
 <section class="opening" id="headline" aria-labelledby="h-title">
   <h1 id="h-title">{t("home.title")}</h1>
   <p class="lede">{" ".join(lede)}</p>
+  <p class="aside">{t("home.no_end_date", date=esc(ctx.model["snapshot_at"][:10]), link=method_link)}</p>
   {finder}
 </section>
-{figure(ctx, overall, "overall")}
+{pages_cohorts.figure(ctx, "quarter", "overall")}
+<p class="caption">{t("home.chart_caption", link=cohorts_link)}</p>
 <div class="pair">
   <section aria-labelledby="h-findings">
     <h2 id="h-findings">{t("home.findings_title")}</h2>
@@ -65,18 +59,16 @@ def home(ctx: Context) -> str:
 
 
 def method(ctx: Context) -> str:
-    t, cfg, counts = ctx.t, ctx.cfg, ctx.model["counts"]
-    d = config.get(cfg, "definitions")
+    t, cfg, counts, share = ctx.t, ctx.cfg, ctx.model["counts"], ctx.model["share"]
     code = lambda text: f"<code>{esc(text)}</code>"  # noqa: E731
-    level = f"{d['confidence_level'] * 100:g}%"
+    level = f"{share['confidence'] * 100:g}%"
     terms = [
-        ("birth", {"field": code(d["birth_field"]), "fallback": code(d["birth_fallback_field"])}),
-        ("event", {"status": code(d["death_status"]), "field": code(d["death_time_field"])}),
-        ("censored", {}),
-        ("excluded", {"statuses": ", ".join(code(s) for s in d["excluded_statuses"])}),
+        ("birth", {"field": code(share["birth_field"])}),
+        ("event", {"status": code(config.get(cfg, "share.inactive_status"))}),
+        ("no_end", {}),
+        ("excluded", {"statuses": ", ".join(code(s) for s in share["excluded"])}),
         ("cohort", {}),
-        ("min_n", {"n": integer(d["min_n_per_curve"])}),
-        ("horizons", {"list": ", ".join(str(m) for m in d["horizons_months"])}),
+        ("min_n", {"n": integer(share["min_n"])}),
         ("ci", {"level": level}),
     ]
     defs = "".join(
@@ -85,10 +77,10 @@ def method(ctx: Context) -> str:
     rows = [(t("method.count_assets"), counts["assets"])]
     rows += [(t("method.count_status", status=code(s)), n) for s, n in counts["by_status"].items()]
     rows += [
-        (t("method.count_excluded"), counts["excluded"]),
-        (t("method.count_no_birth"), counts["no_birth"]),
-        (t("method.count_used"), counts["used"]),
-        (t("method.count_events"), ctx.model["overall"]["events"]),
+        (t("method.count_excluded"), sum(share["excluded"].values())),
+        (t("method.count_no_birth"), sum(share["no_birth"].values())),
+        (t("method.count_used"), share["overall"]["n"]),
+        (t("method.count_events"), share["overall"]["inactive"]),
     ]
     count_rows = "".join(f'<tr><th scope="row">{label}</th><td>{ctx.num(integer(n))}</td></tr>' for label, n in rows)
     return f"""
@@ -177,8 +169,8 @@ PAGES = {
     "home": home,
     "search": pages_assets.search,
     "asset": pages_assets.asset,
-    "cohorts": pages_groups.cohorts,
-    "cohort": pages_groups.cohort,
+    "cohorts": pages_cohorts.cohorts,
+    "cohort": pages_cohorts.cohort,
     "fate": pages_fate.fate,
     "findings": pages_groups.findings,
     "finding": pages_groups.finding,
@@ -187,21 +179,21 @@ PAGES = {
     "feedback": pages_fate.feedback,
 }
 TITLES = {
-    "cohort": pages_groups.cohort_title,
+    "cohort": pages_cohorts.cohort_title,
     "finding": pages_groups.finding_title,
     "asset": pages_assets.asset_title,
 }
 
 
 def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, str]]:
-    """Every (page, slug) the model calls for: one page per group and per finding, one per asset in the catalogue
+    """Every (page, slug) the model calls for: one page per share group and per finding, one per asset in the catalogue
     (when there is one), one of each other page."""
     out = []
     for page, path in PATHS.items():
         if page == "asset":
             out += [(page, str(row["id"])) for row in (assets.rows if assets else [])]
         elif page == "cohort":
-            out += [(page, f"{d}-{g['key']}") for d, s in document["groups"].items() for g in s["groups"]]
+            out += [(page, slug) for slug in pages_cohorts.instances(document)]
         elif page == "finding":
             out += [(page, f["id"]) for f in document["findings"]]
         elif "{slug}" not in path:

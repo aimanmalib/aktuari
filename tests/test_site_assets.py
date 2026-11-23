@@ -13,6 +13,7 @@ from pathlib import Path
 
 from aktuari import catalogue, cli, config
 from aktuari.site import build, pages, search_index
+from aktuari.site.fmt import percent
 from tests.test_site import small, small_catalogue
 
 
@@ -56,14 +57,14 @@ class AssetPagesTest(unittest.TestCase):
             self.assertTrue((self.out / "aset" / str(asset_id) / "index.html").exists())
 
     def test_status_words_follow_the_record(self):
-        expected = {"inactive": "Inactive on CoinMarketCap", "untracked": "left out of every curve"}
+        expected = {"inactive": "Inactive on CoinMarketCap", "untracked": "left out of every share"}
         for status, words in expected.items():
             row = self.pick(lambda r, s=status: r["status"] == s)
             text = self.read(f"/aset/{row['id']}/")
             self.assertIn(f"status-{status}", text)
             self.assertIn(words, text)
         no_birth = self.pick(lambda r: r["birth"] is None)
-        self.assertIn("none: left out of the curves", self.read(f"/aset/{no_birth['id']}/"))
+        self.assertIn("none: left out of the shares", self.read(f"/aset/{no_birth['id']}/"))
 
     def test_search_page_points_to_a_versioned_index_that_exists(self):
         files = search_index.render(self.assets)
@@ -97,16 +98,11 @@ class AssetPagesTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no asset catalogue", stderr.getvalue())
 
-    def test_horizons_no_group_member_reached_are_not_given_a_share(self):
-        def unreached(row):
-            entry = next((g for g in self.model["groups"]["quarter"]["groups"] if g["key"] == row["quarter"]), None)
-            return (
-                entry
-                and entry["curve"]
-                and any(r["at_risk"] == 0 for r in entry["curve"]["table"] if r["months"] == 24)
-            )
-
-        row = self.pick(lambda r: r["quarter"] and unreached(r))
+    def test_groups_give_their_share_or_say_they_are_too_small(self):
+        shares = {(d, r["key"]): r for d, rows in self.model["share"]["groups"].items() for r in rows}
+        row = self.pick(lambda r: r["quarter"] and shares[("quarter", r["quarter"])]["share"] is None)
         odds = re.search(r'<table class="groups odds">(.*?)</table>', self.read(f"/aset/{row['id']}/"), re.S).group(1)
-        quarter_row = re.search(r"<tr><th scope=\"row\">.*?</tr>", odds.split("<tbody>")[1], re.S).group(0)
-        self.assertIn("not yet reached", quarter_row)
+        quarter_row, tag_row = re.findall(r'<tr><th scope="row">.*?</tr>', odds.split("<tbody>")[1], re.S)[:2]
+        self.assertIn("too few for a share", quarter_row)
+        tag = shares[("tag", row["tag"])]
+        self.assertIn(percent(tag["share"]) if tag["share"] is not None else "too few for a share", tag_row)

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import copy
+import csv
 import io
-import json
 import re
 import tempfile
 import unittest
@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from aktuari import catalogue, cli, config
-from aktuari.site import build, chart, fmt, pages
+from aktuari.site import build, chart, downloads, fmt, pages, sharechart
 
 
 class Collector(HTMLParser):
@@ -35,6 +35,8 @@ def small(document: dict) -> dict:
     out = copy.deepcopy(document)
     for summary in out["groups"].values():
         summary["groups"] = []
+    for dimension in out["share"]["groups"]:
+        out["share"]["groups"][dimension] = []
     out["findings"] = []
     return out
 
@@ -84,7 +86,7 @@ class SiteBuildTest(unittest.TestCase):
             for key, slug in instances:
                 text = self.page(code, key, slug)
                 self.assertIn(f'<html lang="{code}">', text)
-                # The chart readout template (JSON for the script) keeps its placeholders on purpose.
+                # The search box settings (JSON for the script) keep their placeholders on purpose.
                 visible = re.sub(r'<script type="application/json".*?</script>', "", text, flags=re.S)
                 found = re.search(r"\{[a-z_]+\}", visible)
                 self.assertIsNone(found, f"unfilled placeholder in {code}/{key}/{slug}")
@@ -112,9 +114,11 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn(f'id="{pages.DATA_ANCHOR}"', text)
         self.assertNotIn(config.get(self.cfg, "api.key_header"), text)
 
-    def test_life_table_has_a_source_link(self):
+    def test_share_tables_have_a_source_link(self):
         for code in self.codes:
-            self.assertRegex(self.page(code, "home"), r'<caption>[^<]*<a href="[^"]*#data">')
+            text = self.page(code, "cohorts")
+            notes = re.findall(r'<p class="caption" id="c-[a-z]+-note">[^<]*<a href="[^"]*#data">', text)
+            self.assertEqual(len(notes), len(self.model["share"]["groups"]))
 
     def test_language_switch_points_to_the_same_page(self):
         for key, slug in self.instances:
@@ -146,18 +150,45 @@ class SiteBuildTest(unittest.TestCase):
         self.assertNotIn('class="notice"', home)
         self.assertEqual(receipts.count('class="used"'), 1)
 
-    def test_charts_wide_and_narrow(self):
-        text = self.page(self.default, "home")
-        for kind in chart.SHAPES:
-            self.assertIn(f'class="km km-{kind}"', text)
-        self.assertEqual(text.count('class="km-line"'), len(chart.SHAPES))
-        data = re.search(r'<script type="application/json" class="curve-data">(.*?)</script>', text, re.S)
-        reading = json.loads(data.group(1))["points"]
-        wide = chart.SHAPES["wide"]
-        t_max = chart.axis_max(self.model["overall"]["max_months"], config.get(self.cfg, "site.chart_tick_months.wide"))
-        columns = wide["width"] - wide["left"] - wide["right"]
-        self.assertEqual(reading, chart.thin(self.model["overall"]["points"], t_max, columns))
-        self.assertLessEqual(len(reading), columns + 1)
+    def test_share_charts_wide_and_narrow(self):
+        home = self.page(self.default, "home")
+        for kind in sharechart.FONT:
+            self.assertIn(f'class="share share-timeline share-{kind}"', home)
+        drawn = [r for r in self.model["share"]["groups"]["quarter"] if r["share"] is not None]
+        self.assertEqual(home.count('class="share-dot"'), len(drawn) * len(sharechart.FONT))
+        self.assertNotIn('class="km', home)
+        cohorts = self.page(self.default, "cohorts")
+        for kind in sharechart.FONT:
+            self.assertIn(f'class="share share-ladder share-{kind}"', cohorts)
+
+    def test_group_page_singles_out_its_group(self):
+        row = next(r for r in self.model["share"]["groups"]["tag"] if r["share"] is not None)
+        text = self.page(self.default, "cohort", f"tag-{row['key']}")
+        self.assertEqual(text.count('class="share-mark is-here"'), len(sharechart.FONT))
+        self.assertIn('<tr class="is-here">', text)
+        self.assertIn(fmt.percent(row["share"]), text)
+
+    def test_group_too_small_for_a_share_shows_counts_only(self):
+        row = next(r for r in self.model["share"]["groups"]["quarter"] if r["share"] is None and r["n"])
+        text = self.page(self.default, "cohort", f"quarter-{row['key']}")
+        lede = re.search(r'<p class="lede">(.*?)</p>', text, re.S).group(1)
+        self.assertIn(fmt.integer(row["n"]), lede)
+        self.assertIn("no share is given", lede)
+        self.assertNotIn("Inactive share", lede)
+
+    def test_shares_csv_holds_derived_statistics_only(self):
+        rows = list(csv.reader(io.StringIO((self.out / "data" / "shares.csv").read_text(encoding="utf-8"))))
+        self.assertEqual(tuple(rows[0]), downloads.SHARE_COLUMNS)
+        groups = sum(len(g) for g in self.model["share"]["groups"].values())
+        self.assertEqual(len(rows), 1 + 1 + groups)
+        self.assertEqual(
+            rows[1][:4],
+            ["all", "all", str(self.model["share"]["overall"]["n"]), str(self.model["share"]["overall"]["inactive"])],
+        )
+        few = [r for r in rows[2:] if int(r[2]) < self.model["share"]["min_n"]]
+        self.assertTrue(few)
+        self.assertTrue(all(r[4:] == ["", "", ""] for r in few))
+        self.assertFalse((self.out / "data" / "curves.csv").exists())
 
 
 class OutputFolderTest(unittest.TestCase):

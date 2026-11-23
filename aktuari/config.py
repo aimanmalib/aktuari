@@ -25,6 +25,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.chart_tick_months.narrow": int,
     "site.days_per_month": (int, float),
     "site.home_findings": int,
+    "site.share_year_step.wide": int,
+    "site.share_year_step.narrow": int,
     "event.name": str,
     "api.base_url": str,
     "api.keyless_base_url": str,
@@ -127,7 +129,6 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.proof_database": str,
     "paths.proof_raw_dir": str,
     "assets.similar_count": int,
-    "assets.horizons_months": list,
     "search.max_results": int,
     "search.index_dir": str,
 }
@@ -202,6 +203,8 @@ def validate(cfg: dict) -> list[str]:
         "site.days_per_month",
         "site.chart_tick_months.wide",
         "site.chart_tick_months.narrow",
+        "site.share_year_step.wide",
+        "site.share_year_step.narrow",
     ):
         if get(cfg, dotted) <= 0:
             errors.append(f"{dotted} must be positive")

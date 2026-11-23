@@ -84,7 +84,7 @@ def synthetic_assets(seed: int = SEED, count: int = ASSETS) -> list[dict]:
                 "status": status,
                 "birth": None if no_birth else birth.date().isoformat(),
                 "birth_source": "synthetic",
-                "added": birth.date().isoformat(),
+                "added": None if no_birth else birth.date().isoformat(),
                 "last": end.date().isoformat() if status == "inactive" else None,
                 "end": end.date().isoformat(),
                 "tags": [tag] if tag else [],

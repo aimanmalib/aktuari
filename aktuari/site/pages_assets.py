@@ -97,7 +97,7 @@ def _facts(ctx: Context, row: dict) -> str:
         items.append((t("asset.fact_last"), ctx.num(row["last"])))
     for dimension in DIMENSIONS:
         key = row[dimension]
-        entry = ctx.group(dimension, key) if key else None
+        entry = ctx.share_group(dimension, key) if key else None
         value = f'<span class="muted">{t("asset.no_group")}</span>'
         if entry:
             label = ctx.group_label(dimension, entry)
@@ -106,46 +106,36 @@ def _facts(ctx: Context, row: dict) -> str:
     return "".join(f"<div><dt>{term}</dt><dd>{value}</dd></div>" for term, value in items)
 
 
-def _odds_row(ctx: Context, dimension: str, key: str | None, horizons: list[int]) -> str:
-    entry = ctx.group(dimension, key) if key else None
+def _odds_row(ctx: Context, dimension: str, key: str | None) -> str:
+    entry = ctx.share_group(dimension, key) if key else None
     if entry is None:
         return ""
+    t = ctx.t
     label = ctx.group_label(dimension, entry)
     link = f'<a href="{ctx.href("cohort", slug=f"{dimension}-{key}")}">{label}</a>'
-    cells = []
-
-    def label(months: int) -> str:
-        return f' data-label="{ctx.t("asset.col_at", months=months)}"'
-
-    for months in horizons:
-        row = next((r for r in entry["curve"]["table"] if r["months"] == months), None) if entry["curve"] else None
-        if row is None:
-            cells.append(f'<td{label(months)}><span class="muted">{ctx.t("cohorts.not_drawn")}</span></td>')
-        elif row["at_risk"] == 0:
-            # No asset in the group has been observed this long: the step curve would only repeat its last value.
-            cells.append(f'<td{label(months)}><span class="muted">{ctx.t("asset.not_reached")}</span></td>')
-        else:
-            share = ctx.num(percent(row["survival"]))
-            cells.append(
-                f"<td{label(months)}>{share} <small>{ctx.num(percent_range(row['lower'], row['upper']))}</small></td>"
-            )
+    if entry["share"] is None:
+        share = f'<span class="muted">{t("share.too_few")}</span>'
+    else:
+        interval = ctx.num(percent_range(entry["lower"], entry["upper"]))
+        share = f"{ctx.num(percent(entry['share']))} <small>{interval}</small>"
     return (
-        f'<tr><th scope="row"><span class="dim">{ctx.t(f"cohorts.dim_{dimension}")}</span> {link}</th>'
-        f'<td data-label="{ctx.t("cohorts.col_n")}">{ctx.num(integer(entry["n"]))}</td>{"".join(cells)}</tr>'
+        f'<tr><th scope="row"><span class="dim">{t(f"cohorts.dim_{dimension}")}</span> {link}</th>'
+        f'<td data-label="{t("cohorts.col_n")}">{ctx.num(integer(entry["n"]))}</td>'
+        f'<td data-label="{t("cohorts.col_inactive")}">{ctx.num(integer(entry["inactive"]))}</td>'
+        f'<td data-label="{t("cohorts.col_share")}">{share}</td></tr>'
     )
 
 
 def _odds(ctx: Context, row: dict) -> str:
     t = ctx.t
-    horizons = config.get(ctx.cfg, "assets.horizons_months")
-    rows = "".join(_odds_row(ctx, d, row[d], horizons) for d in DIMENSIONS)
+    rows = "".join(_odds_row(ctx, d, row[d]) for d in DIMENSIONS)
     if not rows:
         return f"<p>{t('asset.odds_none')}</p>"
-    heads = "".join(f'<th scope="col">{t("asset.col_at", months=m)}</th>' for m in horizons)
     source = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
     return f"""<div class="scroll" tabindex="0" role="region" aria-labelledby="a-odds">
   <table class="groups odds">
-  <thead><tr><th scope="col">{t("cohorts.col_group")}</th><th scope="col">{t("cohorts.col_n")}</th>{heads}</tr></thead>
+  <thead><tr><th scope="col">{t("cohorts.col_group")}</th><th scope="col">{t("cohorts.col_n")}</th>
+  <th scope="col">{t("cohorts.col_inactive")}</th><th scope="col">{t("cohorts.col_share")}</th></tr></thead>
   <tbody>{rows}</tbody></table></div>
   <p class="caption">{t("asset.odds_caption", link=source)}</p>"""
 

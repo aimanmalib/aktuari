@@ -1,12 +1,12 @@
 """Screenshots and layout checks of the site, Chromium desktop and WebKit phones, every checked page in both languages.
 
-    python e2e/shots.py <site folder | https://live.site> <screenshot folder> [--require-live-proof]
+    python e2e/shots.py <site folder | https://live.site> <screenshot folder> [--require-live-proof] [--symbol S]
 
 A folder is served on a free local port; a URL is checked as it is. For each page: no horizontal overflow
 (scrollWidth <= clientWidth), no console errors, no clipped text (chart labels inside their SVG, captions and notes
-inside their clipping box, snapshot dates on one line), and the chart readout answers the pointer wherever there is a
-readable curve. Then the journeys in `flows.py`: search by a shared symbol in each language, the remembered language
-choice, and (live URL only) the "Show the live CoinMarketCap call" button. Exit 1 on any failure.
+inside their clipping box, snapshot dates on one line). Then the journeys in `flows.py`: search by a shared symbol in
+each language, the remembered language choice, and (live URL only) the "Show the live CoinMarketCap call" button.
+Exit 1 on any failure.
 """
 
 from __future__ import annotations
@@ -53,6 +53,8 @@ CLIPPED_JS = """() => {
 }"""
 # A symbol several fixture assets share (tools/make_site_fixture.py SHARED_SYMBOL); with real data, a symbol like it.
 SHARED_SYMBOL = "SAMPLE"
+SHOT_TIMEOUT_MS = 120_000
+SHOT_MAX_HEIGHT = 8_000
 # The page the language check opens after choosing Malay on the home page.
 LANG_CHECK_PAGE = "/kaedah/"
 
@@ -79,32 +81,25 @@ def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
     width = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
     result = {"url": url, "scrollWidth": width[0], "clientWidth": width[1], "overflow": width[0] > width[1]}
     result["clipped"] = page.evaluate(CLIPPED_JS)
-    if page.locator(".plate .curve-data").count():
-        svg = page.locator("svg.km:visible .km-hit").first
-        svg.scroll_into_view_if_needed()
-        box = svg.bounding_box()
-        before = page.locator(".readout").inner_text()
-        x, y = box["x"] + box["width"] * 0.3, box["y"] + box["height"] / 2
-        if page.viewport_size["width"] < 600:
-            page.touchscreen.tap(x, y)
-        else:
-            page.mouse.move(x, y)
-        page.wait_for_timeout(100)
-        after = page.locator(".readout").inner_text()
-        result["readout"] = after
-        result["readout_changed"] = after != before
-    page.screenshot(path=str(shot), full_page=True, animations="disabled")
+    # The receipts page lists every call (hundreds of rows). A full-page shot taller than the browser can paint in one
+    # piece stalls, so a tall page is shot down to SHOT_MAX_HEIGHT; the checks above still cover the whole page.
+    height = page.evaluate("document.documentElement.scrollHeight")
+    clip = None
+    if height > SHOT_MAX_HEIGHT:
+        clip = {"x": 0, "y": 0, "width": page.viewport_size["width"], "height": SHOT_MAX_HEIGHT}
+        result["shot_height"] = f"{SHOT_MAX_HEIGHT} of {height}"
+    page.screenshot(path=str(shot), full_page=True, clip=clip, animations="disabled", timeout=SHOT_TIMEOUT_MS)
     result["console_errors"] = list(errors)
     errors.clear()
     return result
 
 
-def run(where: str, shots: Path, require_live_proof: bool = False) -> int:
+def run(where: str, shots: Path, require_live_proof: bool = False, symbol: str = SHARED_SYMBOL) -> int:
     shots.mkdir(parents=True, exist_ok=True)
     src = sources.source(where)
     server = serve(src.root) if isinstance(src, sources.Folder) else None
     base = f"http://127.0.0.1:{server.server_address[1]}" if server else src.base
-    paths_all = sources.pages(src, SHARED_SYMBOL)
+    paths_all = sources.pages(src, symbol)
     proof_page = next(p for p in paths_all if p.startswith("/aset/"))
     results = []
     with sync_playwright() as p:
@@ -127,9 +122,7 @@ def run(where: str, shots: Path, require_live_proof: bool = False) -> int:
                 result["run"] = name
                 results.append(result)
             if not dark:
-                journeys = [
-                    functools.partial(flows.search_flow, page, base, prefix, SHARED_SYMBOL) for prefix in ("", "/ms")
-                ]
+                journeys = [functools.partial(flows.search_flow, page, base, prefix, symbol) for prefix in ("", "/ms")]
                 journeys.append(functools.partial(flows.lang_flow, page, base, LANG_CHECK_PAGE))
                 if server is None:
                     journeys.append(functools.partial(flows.proof_flow, page, base, proof_page, require_live_proof))
@@ -146,13 +139,7 @@ def run(where: str, shots: Path, require_live_proof: bool = False) -> int:
     if server:
         server.shutdown()
     failed = [
-        r
-        for r in results
-        if r.get("overflow")
-        or r.get("clipped")
-        or r["console_errors"]
-        or r.get("readout_changed") is False
-        or r.get("ok") is False
+        r for r in results if r.get("overflow") or r.get("clipped") or r["console_errors"] or r.get("ok") is False
     ]
     for r in results:
         print(json.dumps(r, ensure_ascii=False))
@@ -165,8 +152,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("where", help="a built site folder, or the live site URL")
     parser.add_argument("shots", type=Path, help="folder for the screenshots")
     parser.add_argument("--require-live-proof", action="store_true", help="the proof button must get HTTP 200")
+    parser.add_argument("--symbol", default=SHARED_SYMBOL, help="a symbol several assets share (real data: PEPE)")
     args = parser.parse_args(argv)
-    return run(args.where, args.shots, args.require_live_proof)
+    return run(args.where, args.shots, args.require_live_proof, args.symbol)
 
 
 if __name__ == "__main__":

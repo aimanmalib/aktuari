@@ -42,6 +42,23 @@ Snapshot `2026-11-23T09:30:20Z`; 406 calls, 404 receipts read by `kira`.
 Groups frozen in `config/aktuari.json` by `tools/freeze_groups.py` from this snapshot (untracked assets do not rank).
 Most inactive assets carry no tag today and are native coins; that is what the catalogue holds, not a finding yet.
 
+## K1b: the site shows the inactive share (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
+
+Commands: `python -m aktuari kira`, `python -m aktuari bina --out <folder>`, then
+`python e2e/shots.py <folder> <shots> --symbol PEPE` (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px;
+every fixed page, one group with a share, one too small for one, a finding, a PEPE search and three asset pages, in
+English and Malay).
+
+| Measure | Value |
+|---|---|
+| Pages built from the real model and catalogue | 78,868 (39,348 assets and every other page, two languages) |
+| Build time / size | 6 min 28 s and 16 min 28 s wall (59 s and 65 s CPU; the rest is writing files on a busy host, load average about 26); 1.1 GB |
+| Browser checks | 98 checks, 0 failed: no horizontal overflow, no clipped chart text or caption, 0 console errors |
+| Receipts page height (404 calls) | 109,140 px on desktop, 387,132 px on a 320 px phone; shots of pages over 8,000 px are cut at 8,000 px |
+| `data/shares.csv` | 1 row for all assets + 78 group rows; groups under 100 assets have empty share cells |
+
+The receipts page grows with every call; at this size it is a long scroll on a phone. Found here, not changed in K1b.
+
 ## Keyless API (2026-11-22, fixtures for offline tests)
 
 Command: `python tools/keyless_fixtures.py`, then `--only map_inactive,info_pepe,listings_latest --interval 90`, then

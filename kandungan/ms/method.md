@@ -1,15 +1,17 @@
-## Penganggar
+## Apa yang diukur
 
-Setiap aset diikuti dari lahirnya hingga hari ia menjadi tidak aktif di CoinMarketCap, atau hingga petikan jika ia masih aktif. Aset yang masih aktif belum gagal; membuangnya, atau menganggapnya kekal hidup selama-lamanya, akan memesongkan jawapan. Penganggar Kaplan–Meier memakainya tepat selama ia diperhati.
+Bagi setiap aset yang CoinMarketCap senaraikan sebagai aktif atau tidak aktif, Aktuari membaca tarikh CoinMarketCap menambahnya dan status penyenaraiannya pada masa petikan. Bahagian ialah bilangan aset tidak aktif dibahagi bilangan aset dalam kumpulan. Ia dikira untuk seluruh katalog dan untuk setiap suku tahun ditambah, tag utama dan rantai.
 
-Lengkung bermula pada 100% dan turun setiap bulan yang ada aset menjadi tidak aktif. Pada setiap langkah, penurunan itu ialah bahagian aset yang masih diperhati pada saat itu yang menjadi tidak aktif ketika itu.
+Carta suku tahun dibaca sebagai profil umur katalog: aset yang ditambah pada 2014 sudah dua belas tahun berpeluang menjadi tidak aktif, aset yang ditambah tahun ini baru beberapa bulan. Ia bukan ramalan untuk mana-mana aset.
+
+## Kenapa bahagian dan bukan jangka hayat
+
+Rancangan asal ialah jadual hayat Kaplan–Meier: berapa lama aset kekal aktif, dari titik data pertama hingga hari ia menjadi tidak aktif. CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif: titik akhir map tidak memulangkan titik data pertama atau terakhir untuk mana-mana aset tidak aktif, dan titik akhir info tiada medan untuknya (lihat halaman maklum balas API). Tanpa tarikh itu tiada jangka hayat untuk dilukis, jadi Aktuari melaporkan bahagian pada satu tarikh. Kod Kaplan–Meier dan ujiannya kekal dalam repositori untuk hari tarikh tamat itu tersedia.
 
 ## Selang
 
-Jalur berlorek ialah selang keyakinan 95% setiap titik. Lebarnya datang daripada varians Greenwood, dikira pada skala log-log supaya jalur kekal antara 0% dan 100%. Median hayat ialah bulan pertama lengkung mencecah 50%; selangnya ialah peraturan yang sama pada dua tepi jalur.
-
-Kiraan disemak dengan pelaksanaan rujukan bebas; beza terbesar pada empat set ujian kurang daripada satu dalam sejuta juta (lihat `docs/TEST-RESULTS.md`, H2).
+Setiap bahagian membawa selang skor Wilson 95%. Tidak seperti selang normal biasa, ia kekal antara 0% dan 100% dan mengekalkan liputannya untuk kumpulan yang bahagiannya hampir 0% atau 100%, iaitu kebanyakan suku tahun terkini. Kumpulan dengan aset kurang daripada minimum di halaman ini tidak diberi bahagian, hanya kiraannya.
 
 ## Maksud "tidak aktif"
 
-Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran bagi aset itu. Projek boleh terus berjalan, berpindah rantai atau menukar nama. Aset yang kembali aktif dikira dan dilapor. Aktuari menerangkan katalog; ia tidak menilai syiling dan tidak mencadangkan membeli atau menjual mana-mana syiling.
+Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran untuk aset itu. Sesuatu projek boleh terus berjalan, berpindah ke rantai lain atau menukar nama. Aset tidak dijejak, yang CoinMarketCap senaraikan tanpa menjejaknya, dikira berasingan dan dikecualikan daripada setiap bahagian. Aktuari menerangkan katalog; ia tidak menilai syiling atau mencadangkan membeli atau menjual mana-mana daripadanya.

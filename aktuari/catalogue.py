@@ -2,7 +2,7 @@
 
 `aktuari kira` will write it next to the model; `tools/make_site_fixture.py` writes the offline fixture. Unlike the
 model, it holds per-asset rows, so the site publishes it only as asset pages and a symbol/name search index, never as
-a download. A row keeps the asset's group keys so the site can link each asset to its cohort curves.
+a download. A row keeps the asset's group keys so the site can link each asset to the shares of its groups.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datetime import date
 from aktuari import config, share
 from aktuari.cohorts import Grouper
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: `birth` is the share birth date (`share.birth_field`), not the first data point
 FIELDS = ("id", "symbol", "name", "status", "birth", "birth_source", "last", "quarter", "tag", "chain")
 OTHER_SHARD = "other"
 
@@ -36,9 +36,12 @@ def _day(text: str | None, parse: Callable) -> str | None:
 
 def build(assets: list[dict], cfg: dict, *, snapshot_at: str, source_kind: str, parse: Callable) -> dict:
     """Asset records (as for aktuari.model.build, plus `symbol` and `name`) -> the catalogue document."""
-    grouper = Grouper.from_assets(share.dated(assets), cfg, parse)  # same ranking as the model
+    # Dated the way the share dates them (ADR 0004): the quarter on an asset page is the quarter whose share it joins.
+    dated = share.dated(assets)
+    grouper = Grouper.from_assets(dated, cfg, parse)  # same ranking as the model
+    birth_field = config.get(cfg, "share.birth_field")
     rows = []
-    for asset in sorted(assets, key=lambda a: a["id"]):
+    for asset in sorted(dated, key=lambda a: a["id"]):
         keys = grouper.keys(asset)
         rows.append(
             [
@@ -47,7 +50,7 @@ def build(assets: list[dict], cfg: dict, *, snapshot_at: str, source_kind: str, 
                 asset.get("name") or "",
                 asset.get("status"),
                 _day(asset.get("birth"), parse),
-                asset.get("birth_source"),
+                birth_field if asset.get("birth") else None,
                 _day(asset.get("last"), parse),
                 keys["quarter"],
                 keys["tag"],
@@ -78,14 +81,14 @@ def check(document: dict) -> list[str]:
 
 class Assets:
     """Catalogue rows by id, and each asset's most similar assets: the same birth quarter, primary tag and chain
-    group, the closest start dates first (PRD K10). Only assets the curves use can be similar to another."""
+    group, the closest start dates first (PRD K10). Only assets the shares count can be similar to another."""
 
     def __init__(self, document: dict, cfg: dict):
         self.cfg = cfg
         self.rows = [dict(zip(FIELDS, row, strict=True)) for row in document["rows"]]
         self.by_id = {row["id"]: row for row in self.rows}
         self.count = config.get(cfg, "assets.similar_count")
-        excluded = set(config.get(cfg, "definitions.excluded_statuses"))
+        excluded = set(config.get(cfg, "share.excluded_statuses"))
         peers: dict[tuple, list[tuple[str, int]]] = defaultdict(list)
         for row in self.rows:
             if row["birth"] and row["quarter"] and row["status"] not in excluded:
