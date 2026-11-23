@@ -1,0 +1,138 @@
+"""The receipts page (PRD K12): a summary of the calls by endpoint, then every call, folded by endpoint so a full
+fetch of several hundred calls does not make the page tens of thousands of pixels long (ADR 0015)."""
+
+from __future__ import annotations
+
+from collections import Counter
+
+from aktuari import config
+from aktuari.site.context import DATA_ANCHOR, Context
+from aktuari.site.fmt import Text, esc, integer
+
+SUMMARY_COLUMNS = ("calls", "credits", "http", "used", "span")
+
+
+def receipts(ctx: Context) -> str:
+    t, model = ctx.t, ctx.model
+    used = set(model["source"]["data_receipts"])
+    if model["source"]["kind"] == "synthetic":
+        data_note = t("receipts.data_synthetic")
+    else:
+        data_note = t("receipts.data_store", n=integer(len(used)))
+    groups = by_endpoint(model["receipts"])
+    body = f"<p>{t('receipts.empty')}</p>"
+    if groups:
+        open_up_to = config.get(ctx.cfg, "receipts.open_up_to")
+        lists = "".join(_calls(t, endpoint, calls, used, len(calls) <= open_up_to) for endpoint, calls in groups)
+        body = _summary(t, groups, used) + lists
+    return f"""
+<section class="opening" aria-labelledby="r-title">
+  <h1 id="r-title">{t("receipts.title")}</h1>
+  <p class="lede">{t("receipts.lede")}</p>
+</section>
+<section id="{DATA_ANCHOR}" aria-labelledby="r-data">
+  <h2 id="r-data">{t("receipts.data_title")}</h2>
+  <p>{data_note}</p>
+</section>
+<section aria-labelledby="r-calls">
+  <h2 id="r-calls">{t("receipts.calls_title")}</h2>
+  {body}
+</section>
+"""
+
+
+def by_endpoint(receipts: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Calls grouped by endpoint, each group in time order, groups in the order of their first call."""
+    groups: dict[str, list[dict]] = {}
+    for r in sorted(receipts, key=_time):
+        groups.setdefault(r.get("endpoint") or "", []).append(r)
+    return list(groups.items())
+
+
+def _time(receipt: dict) -> str:
+    return receipt.get("fetched_at") or ""
+
+
+def _minute(receipt: dict) -> str:
+    return esc(_time(receipt)[:16].replace("T", " "))
+
+
+def _span(first: dict, last: dict) -> str:
+    """'2026-11-23 09:30–09:43' within one day, both full times across days."""
+    start, end = _minute(first), _minute(last)
+    if start == end:
+        return start
+    return f"{start}–{end[11:]}" if start[:10] == end[:10] else f"{start} – {end}"
+
+
+def _credits(calls: list[dict]) -> int:
+    return sum(r.get("credit_count") or 0 for r in calls)
+
+
+def _statuses(calls: list[dict]) -> str:
+    counts = Counter(r.get("http_status") for r in calls)
+    return " · ".join(f"{esc(status)} ×{integer(n)}" for status, n in sorted(counts.items(), key=lambda i: str(i[0])))
+
+
+def _summary(t: Text, groups: list[tuple[str, list[dict]]], used: set) -> str:
+    rows = []
+    for endpoint, calls in groups:
+        cells = [
+            ("calls", integer(len(calls))),
+            ("credits", integer(_credits(calls))),
+            ("http", _statuses(calls)),
+            ("used", integer(sum(r.get("sha256") in used for r in calls))),
+            ("span", _span(calls[0], calls[-1])),
+        ]
+        tds = "".join(f'<td class="s-{k}" data-label="{t("receipts.col_" + k)}">{v}</td>' for k, v in cells)
+        head = f'<a href="#{_list_id(endpoint)}"><code>{esc(endpoint)}</code></a>'
+        rows.append(f'<tr><th scope="row">{head}</th>{tds}</tr>')
+    every = [r for _, calls in groups for r in calls]
+    heads = "".join(f'<th scope="col">{t("receipts.col_" + k)}</th>' for k in SUMMARY_COLUMNS)
+    total = t("receipts.summary_total", n=integer(len(every)), credits=integer(_credits(every)))
+    return f"""<p>{total}</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="r-calls"><table class="ledger endpoints">
+  <thead><tr><th scope="col">{t("receipts.col_endpoint")}</th>{heads}</tr></thead>
+  <tbody>{"".join(rows)}</tbody></table></div>"""
+
+
+def _list_id(endpoint: str) -> str:
+    return "e-" + "".join(c if c.isalnum() else "-" for c in endpoint).strip("-")
+
+
+def _calls(t: Text, endpoint: str, calls: list[dict], used: set, opened: bool) -> str:
+    rows = "".join(_receipt_row(t, r, r.get("sha256") in used) for r in calls)
+    label = t("receipts.list_label_one") if len(calls) == 1 else t("receipts.list_label", n=integer(len(calls)))
+    return f"""<details class="call-list" id="{_list_id(endpoint)}"{" open" if opened else ""}>
+  <summary><code>{esc(endpoint)}</code> <span class="muted">{label}</span></summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="{esc(endpoint)}"><table class="ledger calls">
+  <thead><tr><th scope="col">{t("receipts.col_time")}</th><th scope="col">{t("receipts.col_endpoint")}</th>
+  <th scope="col">{t("receipts.col_params")}</th><th scope="col">{t("receipts.col_http")}</th>
+  <th scope="col">{t("receipts.col_credits")}</th><th scope="col">{t("receipts.col_mode")}</th>
+  <th scope="col">{t("receipts.col_sha")}</th></tr></thead>
+  <tbody>{rows}</tbody></table></div>
+</details>"""
+
+
+def _receipt_row(t: Text, r: dict, used: bool) -> str:
+    params = "<br>".join(f"<code>{esc(k)}={esc(v)}</code>" for k, v in sorted((r.get("params") or {}).items()))
+    sha = r.get("sha256") or ""
+    mode = t("receipts.mode_keyless") if r.get("mode") == "keyless" else t("receipts.mode_keyed")
+    credits = "–" if r.get("credit_count") is None else integer(r["credit_count"])
+    mark = f' <span class="used">{t("receipts.used")}</span>' if used else ""
+    status = r.get("http_status")
+    state = "ok" if status == 200 else "refused"
+    cells = [
+        ("time", "time", esc(_time(r)[:19].replace("T", " "))),
+        ("endpoint", "endpoint", f"<code>{esc(r.get('endpoint', ''))}</code>"),
+        ("params", "params", params),
+        ("http", f"http {state}", f'<span class="dot" aria-hidden="true"></span>{esc(status)}'),
+        ("credits", "credits", credits),
+        ("mode", "mode", mode),
+        ("sha", "sha", f'<code title="{esc(sha)}">{esc(sha[:12])}</code>{mark}'),
+    ]
+    tds = "".join(
+        f'<td class="{cls}" data-label="{t("receipts.col_" + key)}"><span>{body}</span></td>'
+        for key, cls, body in cells
+    )
+    return f'<tr id="r-{esc(sha[:12])}">{tds}</tr>'

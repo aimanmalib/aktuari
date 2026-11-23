@@ -12,6 +12,7 @@ from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
 
 STATUSES = ("active", "inactive", "untracked")
+SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth", "no_page")
 
 
 def _status(ctx: Context, status: str | None) -> str:
@@ -55,9 +56,10 @@ def search(ctx: Context) -> str:
         "index": f"/{config.get(ctx.cfg, 'search.index_dir')}/{{key}}.json?v={ctx.index_version}",
         "asset": asset_href(ctx, "{id}"),
         "max": config.get(ctx.cfg, "search.max_results"),
+        "paged": sorted(ctx.assets.page_statuses),
         "chains": {k: _plain(v) for k, v in chains.items()},
         "status": {s: t.raw(f"asset.status_{s}") for s in STATUSES},
-        "text": {k: t.raw(f"search.{k}") for k in ("none", "found", "more", "loading", "failed", "born", "no_birth")},
+        "text": {k: t.raw(f"search.{k}") for k in SEARCH_TEXT},
     }
     data = json.dumps(setup, ensure_ascii=False).replace("</", "<\\/")
     return f"""

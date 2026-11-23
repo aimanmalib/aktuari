@@ -39,3 +39,5 @@ One line per day.
   chain with Wilson intervals (ADR 0013): 18.2 % of 9,639 tracked assets inactive.
   Site switched from lifetime curves to the inactive share (ADR 0014): home, group and asset pages, quarter timeline
   and tag/chain charts, `shares.csv`; the catalogue dates assets by `date_added`. First build from real data: 78,868 pages.
+  Asset pages only for active and inactive assets, untracked found by search only; receipts summed by endpoint with
+  folded call lists (ADR 0015): real build 19,450 pages, 302 MB, 80 s.

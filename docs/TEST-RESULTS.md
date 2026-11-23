@@ -42,6 +42,21 @@ Snapshot `2026-11-23T09:30:20Z`; 406 calls, 404 receipts read by `kira`.
 Groups frozen in `config/aktuari.json` by `tools/freeze_groups.py` from this snapshot (untracked assets do not rank).
 Most inactive assets carry no tag today and are native coins; that is what the catalogue holds, not a finding yet.
 
+## K1c: asset pages and receipts at real scale (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
+
+Commands: `python -m aktuari bina --out <folder>` from the real model and catalogue, then a focused browser check of
+`/resit/`, `/ms/resit/`, `/resit/#r-<an info receipt>`, a `PEPE` search and the first linked result, on WebKit iPhone 13,
+Chromium 320 px and Chromium 1440 px (ADR 0015).
+
+| Measure | Value |
+|---|---|
+| Pages built (asset pages for active and inactive only) | 19,450 (was 78,868) |
+| Build time / size | 80 s wall, 16 s CPU; 302 MB (was 6 to 16 min, 1.1 GB) |
+| Receipts page height (404 calls, 3 endpoints) | 2,579 px desktop, 5,250 px iPhone 13, 6,126 px at 320 px (was 109,140 and 387,132 px) |
+| Link to one `info` receipt | its folded list opens and the row is at the top of the screen, in all three browsers |
+| Search `PEPE` | 254 matches, first 40 shown, 16 with a page link; the first link opens a PEPE asset page, all three browsers |
+| Horizontal overflow / console errors | none / 0 on every checked page |
+
 ## K1b: the site shows the inactive share (2026-11-23, real snapshot 2026-11-23T09:30:20Z)
 
 Commands: `python -m aktuari kira`, `python -m aktuari bina --out <folder>`, then

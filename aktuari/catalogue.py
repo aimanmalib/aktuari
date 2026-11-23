@@ -81,7 +81,8 @@ def check(document: dict) -> list[str]:
 
 class Assets:
     """Catalogue rows by id, and each asset's most similar assets: the same birth quarter, primary tag and chain
-    group, the closest start dates first (PRD K10). Only assets the shares count can be similar to another."""
+    group, the closest start dates first (PRD K10). Only assets the shares count, and that have a page, can be similar
+    to another. Assets whose status is not in `assets.page_statuses` are found by search but get no page (ADR 0015)."""
 
     def __init__(self, document: dict, cfg: dict):
         self.cfg = cfg
@@ -89,13 +90,21 @@ class Assets:
         self.by_id = {row["id"]: row for row in self.rows}
         self.count = config.get(cfg, "assets.similar_count")
         excluded = set(config.get(cfg, "share.excluded_statuses"))
+        self.page_statuses = frozenset(config.get(cfg, "assets.page_statuses"))
         peers: dict[tuple, list[tuple[str, int]]] = defaultdict(list)
         for row in self.rows:
-            if row["birth"] and row["quarter"] and row["status"] not in excluded:
+            if row["birth"] and row["quarter"] and row["status"] not in excluded and self.has_page(row):
                 peers[self._group(row)].append((row["birth"], row["id"]))
         for members in peers.values():
             members.sort()
         self._peers = peers
+
+    def has_page(self, row: dict) -> bool:
+        return row["status"] in self.page_statuses
+
+    def paged(self) -> list[dict]:
+        """The rows that get an asset page, in catalogue order."""
+        return [row for row in self.rows if self.has_page(row)]
 
     @staticmethod
     def _group(row: dict) -> tuple:

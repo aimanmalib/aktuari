@@ -129,6 +129,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.proof_database": str,
     "paths.proof_raw_dir": str,
     "assets.similar_count": int,
+    "assets.page_statuses": list,
+    "receipts.open_up_to": int,
     "search.max_results": int,
     "search.index_dir": str,
 }

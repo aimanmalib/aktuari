@@ -92,7 +92,13 @@
     "used": "used",
     "mode_keyless": "keyless",
     "mode_keyed": "API key",
-    "empty": "No calls recorded yet."
+    "empty": "No calls recorded yet.",
+    "summary_total": "{n} calls, {credits} credits. One row per endpoint; open an endpoint below to see each call.",
+    "col_calls": "Calls",
+    "col_used": "Used",
+    "col_span": "First – last (UTC)",
+    "list_label": "{n} calls",
+    "list_label_one": "1 call"
   },
   "cohorts": {
     "title": "Inactive share by group",
@@ -169,7 +175,7 @@
   },
   "search": {
     "title": "Find an asset",
-    "lede": "Type the start of a symbol or name. The index covers all {n} assets in this snapshot, active, inactive and untracked.",
+    "lede": "Type the start of a symbol or name. The index covers all {n} assets in this snapshot, active, inactive and untracked; active and inactive assets have a page.",
     "label": "Symbol or name",
     "placeholder": "e.g. BTC",
     "submit": "Search",
@@ -181,7 +187,8 @@
     "loading": "Loading the index…",
     "failed": "The index could not be loaded. Try again.",
     "born": "added {date}",
-    "no_birth": "no date added"
+    "no_birth": "no date added",
+    "no_page": "no page: left out of every share"
   },
   "asset": {
     "cmc_id": "CoinMarketCap id {id}",

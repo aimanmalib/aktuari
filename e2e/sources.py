@@ -69,12 +69,13 @@ def links(src, section: str) -> list[str]:
 
 
 def asset_pages(src, symbol: str) -> list[str]:
-    """A search with results, one asset that shares the symbol, one active asset with similar assets, one untracked."""
+    """A search with results, one asset with a page that shares the symbol, one active asset with similar assets, one
+    other inactive asset. Untracked assets have no page (ADR 0015)."""
     rows = index_rows(src)
-    shared = next(r for r in rows if r[1] == symbol)
+    shared = next(r for r in rows if r[1] == symbol and src.read(f"/aset/{r[0]}/"))
     active = next(r for r in rows if r[3] == "active" and 'class="peers"' in (src.read(f"/aset/{r[0]}/") or ""))
-    untracked = next(r for r in rows if r[3] == "untracked")
-    return [f"/cari/?q={symbol}"] + [f"/aset/{r[0]}/" for r in (shared, active, untracked)]
+    inactive = next(r for r in rows if r[3] == "inactive" and r is not shared)
+    return [f"/cari/?q={symbol}"] + [f"/aset/{r[0]}/" for r in (shared, active, inactive)]
 
 
 HERE_MARK = re.compile(r'<g class="share-mark is-here">.*?</g>', re.S)

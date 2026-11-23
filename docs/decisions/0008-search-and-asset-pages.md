@@ -1,6 +1,6 @@
 # 0008 — Asset search and one static page per asset
 
-Status: accepted · 2026-11-22
+Status: accepted · 2026-11-22 · asset pages narrowed to the share's statuses by ADR 0015
 
 ## Context
 

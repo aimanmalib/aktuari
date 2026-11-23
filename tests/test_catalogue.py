@@ -96,6 +96,13 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(found.similar(21), [])
         self.assertEqual(found.similar(23), [])
 
+    def test_only_assets_with_a_page_are_listed_as_similar(self):
+        assets = [asset(1, "2021-01-01"), asset(2, "2021-01-02", "inactive"), asset(3, "2021-01-03")]
+        cfg = {**self.cfg, "assets": {**self.cfg["assets"], "page_statuses": ["active"]}}
+        found = catalogue.Assets(self.document(assets), cfg)
+        self.assertEqual([r["id"] for r in found.paged()], [1, 3])
+        self.assertEqual([r["id"] for r in found.similar(1)], [3])
+
     def test_search_entries_carry_only_what_the_result_list_shows(self):
         doc = self.document([asset(1, "2021-01-01", symbol="$AB"), asset(2, None, symbol="xy")])
         shards = catalogue.Assets(doc, self.cfg).shards()

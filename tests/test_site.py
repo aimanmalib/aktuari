@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from aktuari import catalogue, cli, config
-from aktuari.site import build, chart, downloads, fmt, pages, sharechart
+from aktuari.site import build, chart, downloads, fmt, pages, pages_receipts, sharechart
 
 
 class Collector(HTMLParser):
@@ -113,6 +113,41 @@ class SiteBuildTest(unittest.TestCase):
         self.assertEqual(len(rows), len(self.model["receipts"]))
         self.assertIn(f'id="{pages.DATA_ANCHOR}"', text)
         self.assertNotIn(config.get(self.cfg, "api.key_header"), text)
+
+    def test_receipts_page_sums_calls_by_endpoint_and_folds_long_lists(self):
+        text = self.page(self.default, "receipts")
+        endpoints = {r["endpoint"] for r in self.model["receipts"]}
+        summary = re.search(r'<table class="ledger endpoints">(.*?)</table>', text, re.S).group(1)
+        self.assertEqual(len(re.findall(r'<th scope="row">', summary)), len(endpoints))
+        total = sum(r.get("credit_count") or 0 for r in self.model["receipts"])
+        self.assertIn(f"{len(self.model['receipts'])} calls, {total} credits", text)
+        folds = re.findall(r'<details class="call-list" id="(e-[a-z0-9-]+)"( open)?>(.*?)</details>', text, re.S)
+        self.assertEqual(len(folds), len(endpoints))
+        limit = config.get(self.cfg, "receipts.open_up_to")
+        for fold_id, opened, body in folds:
+            self.assertIn(f'href="#{fold_id}"', summary)
+            self.assertEqual(bool(opened), len(re.findall(r'<tr id="r-', body)) <= limit)
+
+    def test_receipts_fold_an_endpoint_with_more_calls_than_the_limit(self):
+        cfg = {**self.cfg, "receipts": {"open_up_to": 1}}
+        with tempfile.TemporaryDirectory() as tmp:
+            build.build(cfg, small(self.model), Path(tmp) / "s")
+            text = (Path(tmp) / "s" / "resit" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<details class="call-list" id="e-v1-cryptocurrency-map">', text)
+
+    def test_receipt_spans_and_counts_read_naturally(self):
+        def call(at):
+            return {"fetched_at": at}
+
+        same_day = pages_receipts._span(call("2026-11-23T09:30:01Z"), call("2026-11-23T09:43:59Z"))
+        self.assertEqual(same_day, "2026-11-23 09:30–09:43")
+        self.assertEqual(pages_receipts._span(call("2026-11-23T09:30Z"), call("2026-11-23T09:30Z")), "2026-11-23 09:30")
+        two_days = pages_receipts._span(call("2026-11-22T23:59Z"), call("2026-11-23T00:01Z"))
+        self.assertEqual(two_days, "2026-11-22 23:59 – 2026-11-23 00:01")
+        text = self.page(self.default, "receipts")
+        counts = re.findall(r'<summary><code>[^<]*</code> <span class="muted">([^<]*)</span>', text)
+        self.assertTrue(counts)
+        self.assertNotIn("1 calls", counts)
 
     def test_share_tables_have_a_source_link(self):
         for code in self.codes:

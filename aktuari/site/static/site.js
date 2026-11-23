@@ -58,8 +58,10 @@
 
     function item(row) {
       var li = document.createElement("li");
-      var link = document.createElement("a");
-      link.href = data.asset.replace("{id}", row[0]);
+      var paged = data.paged.indexOf(row[3]) !== -1;
+      var link = document.createElement(paged ? "a" : "span");
+      link.className = "head";
+      if (paged) link.href = data.asset.replace("{id}", row[0]);
       var sym = document.createElement("span");
       sym.className = "sym";
       sym.textContent = row[1];
@@ -72,7 +74,9 @@
       var meta = document.createElement("span");
       meta.className = "meta";
       var born = row[4] ? data.text.born.replace("{date}", row[4]) : data.text.no_birth;
-      meta.textContent = [born, data.chains[row[5]] || row[5], "#" + row[0]].join(" · ");
+      var facts = [born, data.chains[row[5]] || row[5], "#" + row[0]];
+      if (!paged) facts.push(data.text.no_page);
+      meta.textContent = facts.join(" · ");
       var state = document.createElement("span");
       state.className = "status status-" + (data.status[row[3]] ? row[3] : "unknown");
       var dot = document.createElement("span");
@@ -172,9 +176,22 @@
     });
   }
 
+  // A link to one receipt (#r-<sha>) or one endpoint opens the folded list that holds it.
+  function openTarget() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    if (!target || !target.closest) return;
+    var fold = target.closest("details");
+    if (!fold || fold.open) return;
+    fold.open = true;
+    target.scrollIntoView();
+  }
+
   function init() {
     document.querySelectorAll("section.search").forEach(wireSearch);
     document.querySelectorAll("section.proof[data-proof]").forEach(wireProof);
+    openTarget();
+    window.addEventListener("hashchange", openTarget);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

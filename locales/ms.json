@@ -92,7 +92,13 @@
     "used": "dipakai",
     "mode_keyless": "tanpa kunci",
     "mode_keyed": "kunci API",
-    "empty": "Belum ada panggilan direkod."
+    "empty": "Belum ada panggilan direkod.",
+    "summary_total": "{n} panggilan, {credits} kredit. Satu baris setiap titik akhir; buka titik akhir di bawah untuk melihat setiap panggilan.",
+    "col_calls": "Panggilan",
+    "col_used": "Dipakai",
+    "col_span": "Pertama – terakhir (UTC)",
+    "list_label": "{n} panggilan",
+    "list_label_one": "1 panggilan"
   },
   "cohorts": {
     "title": "Bahagian tidak aktif ikut kumpulan",
@@ -169,7 +175,7 @@
   },
   "search": {
     "title": "Cari aset",
-    "lede": "Taip permulaan simbol atau nama. Indeks merangkumi kesemua {n} aset dalam snapshot ini: aktif, tidak aktif dan tidak dijejak.",
+    "lede": "Taip permulaan simbol atau nama. Indeks merangkumi kesemua {n} aset dalam snapshot ini: aktif, tidak aktif dan tidak dijejak; aset aktif dan tidak aktif mempunyai halaman.",
     "label": "Simbol atau nama",
     "placeholder": "cth. BTC",
     "submit": "Cari",
@@ -181,7 +187,8 @@
     "loading": "Memuatkan indeks…",
     "failed": "Indeks tidak dapat dimuatkan. Cuba lagi.",
     "born": "ditambah {date}",
-    "no_birth": "tiada tarikh ditambah"
+    "no_birth": "tiada tarikh ditambah",
+    "no_page": "tiada halaman: dikecualikan daripada setiap bahagian"
   },
   "asset": {
     "cmc_id": "id CoinMarketCap {id}",

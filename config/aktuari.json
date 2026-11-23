@@ -119,7 +119,14 @@
     }
   },
   "assets": {
-    "similar_count": 10
+    "similar_count": 10,
+    "page_statuses": [
+      "active",
+      "inactive"
+    ]
+  },
+  "receipts": {
+    "open_up_to": 12
   },
   "search": {
     "max_results": 40,

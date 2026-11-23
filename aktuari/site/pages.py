@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.catalogue import Assets
-from aktuari.site import pages_assets, pages_cohorts, pages_fate, pages_groups
+from aktuari.site import pages_assets, pages_cohorts, pages_fate, pages_groups, pages_receipts
 from aktuari.site.context import DATA_ANCHOR, PATHS, Context
-from aktuari.site.fmt import Text, esc, integer
+from aktuari.site.fmt import esc, integer
 
 __all__ = ["DATA_ANCHOR", "PATHS", "Assets", "Context", "PAGES", "instances", "title"]
 
@@ -103,68 +103,6 @@ def method(ctx: Context) -> str:
 """
 
 
-def receipts(ctx: Context) -> str:
-    t, model = ctx.t, ctx.model
-    used = set(model["source"]["data_receipts"])
-    if model["source"]["kind"] == "synthetic":
-        data_note = t("receipts.data_synthetic")
-    else:
-        data_note = t("receipts.data_store", n=integer(len(used)))
-    rows = "".join(_receipt_row(t, r, r.get("sha256") in used) for r in sorted(model["receipts"], key=_time))
-    table = (
-        f"""<div class="scroll" tabindex="0" role="region" aria-labelledby="r-calls"><table class="ledger calls">
-  <thead><tr><th scope="col">{t("receipts.col_time")}</th><th scope="col">{t("receipts.col_endpoint")}</th>
-  <th scope="col">{t("receipts.col_params")}</th><th scope="col">{t("receipts.col_http")}</th>
-  <th scope="col">{t("receipts.col_credits")}</th><th scope="col">{t("receipts.col_mode")}</th>
-  <th scope="col">{t("receipts.col_sha")}</th></tr></thead>
-  <tbody>{rows}</tbody></table></div>"""
-        if rows
-        else f"<p>{t('receipts.empty')}</p>"
-    )
-    return f"""
-<section class="opening" aria-labelledby="r-title">
-  <h1 id="r-title">{t("receipts.title")}</h1>
-  <p class="lede">{t("receipts.lede")}</p>
-</section>
-<section id="{DATA_ANCHOR}" aria-labelledby="r-data">
-  <h2 id="r-data">{t("receipts.data_title")}</h2>
-  <p>{data_note}</p>
-</section>
-<section aria-labelledby="r-calls">
-  <h2 id="r-calls">{t("receipts.calls_title")}</h2>
-  {table}
-</section>
-"""
-
-
-def _time(receipt: dict) -> str:
-    return receipt.get("fetched_at") or ""
-
-
-def _receipt_row(t: Text, r: dict, used: bool) -> str:
-    params = "<br>".join(f"<code>{esc(k)}={esc(v)}</code>" for k, v in sorted((r.get("params") or {}).items()))
-    sha = r.get("sha256") or ""
-    mode = t("receipts.mode_keyless") if r.get("mode") == "keyless" else t("receipts.mode_keyed")
-    credits = "–" if r.get("credit_count") is None else integer(r["credit_count"])
-    mark = f' <span class="used">{t("receipts.used")}</span>' if used else ""
-    status = r.get("http_status")
-    state = "ok" if status == 200 else "refused"
-    cells = [
-        ("time", "time", esc(_time(r)[:19].replace("T", " "))),
-        ("endpoint", "endpoint", f"<code>{esc(r.get('endpoint', ''))}</code>"),
-        ("params", "params", params),
-        ("http", f"http {state}", f'<span class="dot" aria-hidden="true"></span>{esc(status)}'),
-        ("credits", "credits", credits),
-        ("mode", "mode", mode),
-        ("sha", "sha", f'<code title="{esc(sha)}">{esc(sha[:12])}</code>{mark}'),
-    ]
-    tds = "".join(
-        f'<td class="{cls}" data-label="{t("receipts.col_" + key)}"><span>{body}</span></td>'
-        for key, cls, body in cells
-    )
-    return f'<tr id="r-{esc(sha[:12])}">{tds}</tr>'
-
-
 PAGES = {
     "home": home,
     "search": pages_assets.search,
@@ -175,7 +113,7 @@ PAGES = {
     "findings": pages_groups.findings,
     "finding": pages_groups.finding,
     "method": method,
-    "receipts": receipts,
+    "receipts": pages_receipts.receipts,
     "feedback": pages_fate.feedback,
 }
 TITLES = {
@@ -186,12 +124,12 @@ TITLES = {
 
 
 def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, str]]:
-    """Every (page, slug) the model calls for: one page per share group and per finding, one per asset in the catalogue
-    (when there is one), one of each other page."""
+    """Every (page, slug) the model calls for: one page per share group and per finding, one per catalogue asset whose
+    status gets a page (when there is a catalogue), one of each other page."""
     out = []
     for page, path in PATHS.items():
         if page == "asset":
-            out += [(page, str(row["id"])) for row in (assets.rows if assets else [])]
+            out += [(page, str(row["id"])) for row in (assets.paged() if assets else [])]
         elif page == "cohort":
             out += [(page, slug) for slug in pages_cohorts.instances(document)]
         elif page == "finding":

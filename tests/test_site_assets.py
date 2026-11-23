@@ -38,8 +38,13 @@ class AssetPagesTest(unittest.TestCase):
     def pick(self, test) -> dict:
         return next(row for row in self.assets.rows if test(row))
 
-    def test_every_asset_has_a_page_in_every_language(self):
+    def test_every_asset_with_a_paged_status_has_a_page_in_every_language(self):
+        paged = set(config.get(self.cfg, "assets.page_statuses"))
+        self.assertTrue(paged)
         for row in self.assets.rows:
+            if row["status"] not in paged:
+                self.assertFalse((self.out / "aset" / str(row["id"])).exists(), row)
+                continue
             for prefix in ("", "/ms"):
                 text = self.read(f"{prefix}/aset/{row['id']}/")
                 self.assertIn(f'<span class="sym">{row["symbol"]}</span>', text)
@@ -57,13 +62,13 @@ class AssetPagesTest(unittest.TestCase):
             self.assertTrue((self.out / "aset" / str(asset_id) / "index.html").exists())
 
     def test_status_words_follow_the_record(self):
-        expected = {"inactive": "Inactive on CoinMarketCap", "untracked": "left out of every share"}
+        expected = {"inactive": "Inactive on CoinMarketCap", "active": "Active on CoinMarketCap"}
         for status, words in expected.items():
             row = self.pick(lambda r, s=status: r["status"] == s)
             text = self.read(f"/aset/{row['id']}/")
             self.assertIn(f"status-{status}", text)
             self.assertIn(words, text)
-        no_birth = self.pick(lambda r: r["birth"] is None)
+        no_birth = self.pick(lambda r: r["birth"] is None and self.assets.has_page(r))
         self.assertIn("none: left out of the shares", self.read(f"/aset/{no_birth['id']}/"))
 
     def test_search_page_points_to_a_versioned_index_that_exists(self):
@@ -74,8 +79,19 @@ class AssetPagesTest(unittest.TestCase):
             self.assertEqual(data["index"], f"/indeks/{{key}}.json?v={search_index.version(files)}")
             self.assertEqual(data["asset"], f"{prefix}/aset/{{id}}/")
             self.assertTrue({row["chain"] for row in self.assets.rows} <= set(data["chains"]))
+            self.assertEqual(data["paged"], sorted(config.get(self.cfg, "assets.page_statuses")))
+            self.assertIn("no page" if not prefix else "tiada halaman", data["text"]["no_page"])
         for key, text in files.items():
             self.assertEqual((self.out / "indeks" / f"{key}.json").read_text(encoding="utf-8"), text)
+
+    def test_untracked_assets_are_searchable_but_have_no_page(self):
+        row = self.pick(lambda r: r["status"] == "untracked")
+        self.assertFalse(self.assets.has_page(row))
+        self.assertFalse((self.out / "aset" / str(row["id"])).exists())
+        files = search_index.render(self.assets)
+        listed = {entry[0] for text in files.values() for entry in json.loads(text)["rows"]}
+        self.assertIn(row["id"], listed)
+        self.assertNotIn(row["id"], {r["id"] for r in self.assets.paged()})
 
     def test_home_has_the_search_form(self):
         self.assertIn('<form class="finder" role="search" action="/cari/"', self.read("/"))
