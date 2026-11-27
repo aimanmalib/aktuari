@@ -21,3 +21,9 @@ All notable changes to this project are documented here. The format follows
 - `FEEDBACK.md`: notes on the CoinMarketCap API with a `curl` for each issue and the receipt of each response it
   cites; the site's API feedback page shows the same file.
 - README for judges, contributing guide, code of conduct, security policy, issue and pull request templates.
+
+### Changed
+
+- `deploy/cron.sh install|remove` edit the crontab through the host's locked tools `cron-buang-tag` and
+  `cron-tambah-baris` (folder `AKTUARI_CRON_TOOLS` in `deploy/hos.env`) instead of `crontab -l | grep -v | crontab -`:
+  a failed read no longer installs an empty crontab, and lines that are already right are not rewritten.
