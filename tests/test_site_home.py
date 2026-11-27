@@ -69,8 +69,8 @@ class HomePageTest(unittest.TestCase):
         for code in self.codes:
             strings = i18n.load(code)
             for key in ids:
-                self.assertTrue(strings[f"home.faq.{key}_q"].strip(), f"{code} {key}")
-                self.assertTrue(strings[f"home.faq.{key}_a"].strip(), f"{code} {key}")
+                self.assertTrue(strings[f"home.faq.q_{key}"].strip(), f"{code} {key}")
+                self.assertTrue(strings[f"home.faq.a_{key}"].strip(), f"{code} {key}")
             html = self.homes[code]
             self.assertEqual(html.count("<details><summary>"), len(ids), code)
             self.assertNotRegex(html, r"\{\w+\}", f"{code}: a placeholder was left unfilled")

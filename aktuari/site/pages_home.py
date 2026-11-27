@@ -175,7 +175,7 @@ def faq(ctx: Context) -> str:
         "time": esc(config.get(cfg, "refresh.daily_time_local")),
     }
     items = "".join(
-        f"<details><summary>{t(f'home.faq.{k}_q')}</summary><p>{t(f'home.faq.{k}_a', **values)}</p></details>"
+        f"<details><summary>{t(f'home.faq.q_{k}')}</summary><p>{t(f'home.faq.a_{k}', **values)}</p></details>"
         for k in config.get(cfg, "site.faq")
     )
     return f"""
