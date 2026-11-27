@@ -51,9 +51,8 @@ class Sandbox:
         )
 
     def run(self, script: str, *args: str, **env: str) -> subprocess.CompletedProcess:
-        environ = {
-            k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in ("STUB_CODE", "STUB_DOCKER_RC", "AKTUARI_CRON_TOOLS")
-        }
+        dropped = ("STUB_CODE", "STUB_DOCKER_RC", "AKTUARI_CRON_TOOLS")
+        environ = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in dropped}
         environ.update(PATH=f"{self.bin}:/usr/bin:/bin", **env)
         return subprocess.run(
             ["bash", str(self.dir / "deploy" / script), *args], capture_output=True, text=True, env=environ, check=False
