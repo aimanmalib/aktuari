@@ -1,5 +1,5 @@
 // Aktuari: remember the language choice; search assets by symbol or name;
-// ask the server for the live CoinMarketCap call. No dependencies.
+// ask the server for the live CoinMarketCap call; re-read the latest snapshot on the home page. No dependencies.
 (function () {
   "use strict";
   var KEY = "aktuari.lang";
@@ -211,7 +211,38 @@
     target.scrollIntoView();
   }
 
+  // Latest snapshot (home): re-read the newest build's summary in case this page is an older cached copy.
+  // data-status: muat (loading) | ada (read) | kosong (no summary) | ralat (failed); ?keadaan= forces one for checks.
+  function wireLive(slot) {
+    var forced = new URLSearchParams(location.search).get("keadaan");
+    slot.dataset.status = "muat";
+    if (forced === "muat") return;
+    fetch(slot.dataset.hidup, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok || forced === "ralat") throw new Error(String(r.status));
+        return r.json();
+      })
+      .then(function (data) {
+        if (forced === "kosong" || !data || !data.counts) {
+          slot.dataset.status = "kosong";
+          return;
+        }
+        slot.querySelectorAll("[data-medan]").forEach(function (el) {
+          var value = el.dataset.medan.split(".").reduce(function (o, k) {
+            return o == null ? o : o[k];
+          }, data);
+          if (typeof value === "number") el.textContent = value.toLocaleString("en-US");
+          else if (typeof value === "string") el.textContent = value;
+        });
+        slot.dataset.status = "ada";
+      })
+      .catch(function () {
+        slot.dataset.status = "ralat";
+      });
+  }
+
   function init() {
+    document.querySelectorAll("[data-hidup]").forEach(wireLive);
     document.querySelectorAll("section.search").forEach(wireSearch);
     document.querySelectorAll("section.proof[data-proof]").forEach(wireProof);
     openTarget();

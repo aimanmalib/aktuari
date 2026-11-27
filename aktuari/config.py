@@ -25,6 +25,18 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.home_findings": int,
     "site.share_year_step.wide": int,
     "site.share_year_step.narrow": int,
+    "site.video_url": str,
+    "site.demo_commands": list,
+    "site.faq": list,
+    "site.live_proof_asset": int,
+    "site.shots.dir": str,
+    "site.shots.max_kb": int,
+    "site.shots.phone.path": str,
+    "site.shots.phone.device": str,
+    "site.shots.phone.out_width": int,
+    "site.shots.browser.path": str,
+    "site.shots.browser.viewport": list,
+    "site.shots.browser.out_width": int,
     "event.name": str,
     "api.base_url": str,
     "api.keyless_base_url": str,
@@ -210,6 +222,9 @@ def validate(cfg: dict) -> list[str]:
         "site.days_per_month",
         "site.share_year_step.wide",
         "site.share_year_step.narrow",
+        "site.shots.max_kb",
+        "site.shots.phone.out_width",
+        "site.shots.browser.out_width",
     ):
         if get(cfg, dotted) <= 0:
             errors.append(f"{dotted} must be positive")
@@ -219,8 +234,30 @@ def validate(cfg: dict) -> list[str]:
                 ipaddress.ip_network(str(text))
             except ValueError:
                 errors.append(f"{dotted}: not a network: {text}")
+    errors += _site_errors(cfg)
     if len(get(cfg, "fixtures.keyless")) > get(cfg, "api.keyless_max_calls_per_run"):
         errors.append("fixtures.keyless lists more calls than api.keyless_max_calls_per_run allows")
+    return errors
+
+
+def _site_errors(cfg: dict) -> list[str]:
+    """The home page lists: FAQ ids, demo commands, frame paths and the browser viewport."""
+    errors = []
+    faq = get(cfg, "site.faq")
+    if not faq or not all(isinstance(k, str) and k.isidentifier() for k in faq) or len(set(faq)) != len(faq):
+        errors.append("site.faq must be a non-empty list of distinct ids (letters, digits, _)")
+    if not get(cfg, "site.demo_commands") or not all(isinstance(c, str) and c for c in get(cfg, "site.demo_commands")):
+        errors.append("site.demo_commands must be a non-empty list of commands")
+    video = get(cfg, "site.video_url")
+    if video and not video.startswith("https://"):
+        errors.append("site.video_url must be empty or an https:// URL")
+    for frame in ("phone", "browser"):
+        path = get(cfg, f"site.shots.{frame}.path")
+        if not (path.startswith("/") and path.endswith("/")):
+            errors.append(f"site.shots.{frame}.path must start and end with /")
+    viewport = get(cfg, "site.shots.browser.viewport")
+    if len(viewport) != 2 or not all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in viewport):
+        errors.append("site.shots.browser.viewport must be [width, height] in pixels")
     return errors
 
 

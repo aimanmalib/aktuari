@@ -54,7 +54,7 @@ Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 ## Check it in 60 seconds
 
-The [home page](https://aktuari.sasateguh.com) opens with a short "Check it in 60 seconds" list. The same path:
+The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 seconds" list. The same path:
 
 1. Read the headline. Each number links to the calls behind it.
 2. Open the [method page](https://aktuari.sasateguh.com/kaedah/): every definition is printed from

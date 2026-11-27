@@ -89,3 +89,40 @@ def proof_flow(page, base: str, path: str, require_live: bool) -> dict:
     told = result["http"] is not None and f"HTTP {result['http']}" in result.get("status_text", "")
     result["ok"] = bool(result.get("has_curl")) and not result.get("overflow") and (live or (told and not require_live))
     return result
+
+
+def home_flow(page, base: str, prefix: str) -> dict:
+    """The home page: two device frames with a loaded shot each, every question opened after scrolling without
+    horizontal overflow, and the latest-snapshot block in its read, empty and failed states (?keadaan=)."""
+    result = {"url": f"{prefix}/ home frames, questions, snapshot states", "states": {}}
+    try:
+        # Pin the language of this run, so the remembered choice does not redirect to the other home page.
+        page.goto(f"{base}{prefix}/", wait_until="networkidle")
+        page.evaluate(f"localStorage.setItem('aktuari.lang', {json.dumps(prefix.strip('/') or 'en')})")
+        page.goto(f"{base}{prefix}/", wait_until="networkidle")
+        result["lang"] = page.evaluate("document.documentElement.lang")
+        result["frames"] = page.locator(".stage figure").count()
+        result["shots_loaded"] = page.evaluate(
+            "[...document.querySelectorAll('.stage .shot')].filter(i => i.offsetParent && i.naturalWidth > 0).length"
+        )
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.evaluate("document.querySelectorAll('.faq details').forEach(d => d.open = true)")
+        result["questions"] = page.locator(".faq details[open]").count()
+        width = page.evaluate(OVERFLOW_JS)
+        result["overflow"] = width[0] > width[1]
+        result["states"]["ada"] = page.locator("[data-hidup]").get_attribute("data-status")
+        for state in ("kosong", "ralat"):
+            page.goto(f"{base}{prefix}/?keadaan={state}", wait_until="networkidle")
+            shown = page.locator(f'[data-keadaan="{state}"]').is_visible()
+            result["states"][state] = page.locator("[data-hidup]").get_attribute("data-status") if shown else None
+    except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
+        result["error"] = str(exc).splitlines()[0]
+    result["ok"] = (
+        result.get("lang") == (prefix.strip("/") or "en")
+        and result.get("frames") == 2
+        and result.get("shots_loaded") == 2
+        and result.get("questions", 0) >= 5
+        and result.get("overflow") is False
+        and result["states"] == {"ada": "ada", "kosong": "kosong", "ralat": "ralat"}
+    )
+    return result

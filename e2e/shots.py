@@ -5,7 +5,8 @@
 A folder is served on a free local port; a URL is checked as it is. For each page: no horizontal overflow
 (scrollWidth <= clientWidth), no console errors, no clipped text (chart labels inside their SVG, captions and notes
 inside their clipping box, snapshot dates on one line). Then the journeys in `flows.py`: search by a shared symbol in
-each language, the remembered language choice, and (live URL only) the "Show the live CoinMarketCap call" button.
+each language, the remembered language choice, the home page frames, questions and snapshot states, and (live URL
+only) the "Show the live CoinMarketCap call" button.
 Exit 1 on any failure.
 """
 
@@ -124,6 +125,7 @@ def run(where: str, shots: Path, require_live_proof: bool = False, symbol: str =
             if not dark:
                 journeys = [functools.partial(flows.search_flow, page, base, prefix, symbol) for prefix in ("", "/ms")]
                 journeys.append(functools.partial(flows.lang_flow, page, base, LANG_CHECK_PAGE))
+                journeys += [functools.partial(flows.home_flow, page, base, prefix) for prefix in ("", "/ms")]
                 if server is None:
                     journeys.append(functools.partial(flows.proof_flow, page, base, proof_page, require_live_proof))
                 for journey in journeys:

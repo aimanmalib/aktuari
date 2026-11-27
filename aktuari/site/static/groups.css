@@ -2,8 +2,7 @@
 
 .eyebrow {
   margin: 0 0 0.5rem;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--ink-2);
 }
 .eyebrow a {
@@ -22,8 +21,6 @@
 }
 .groups thead th,
 .fate thead th {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
   color: var(--ink-2);
   font-weight: 600;
   vertical-align: bottom;
@@ -98,27 +95,18 @@
   }
 }
 
-/* Findings: numbered cards with a hairline each. */
+/* Findings: one row with a hairline each. */
 .cards {
   list-style: none;
   margin: 0;
   padding: 0;
-  counter-reset: finding;
   border-top: 2px solid var(--ink);
 }
 .card {
-  counter-increment: finding;
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  column-gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--rule);
-}
-.card::before {
-  content: counter(finding, upper-roman) ".";
-  grid-row: span 2;
-  color: var(--ink-3);
-  font-variant-caps: all-small-caps;
 }
 .card > a {
   font-weight: 600;

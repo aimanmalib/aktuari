@@ -1,0 +1,235 @@
+"""The home page: the opening with the product in a phone and a browser frame, the field of squares, the quarter
+chart, the latest snapshot, findings, the 60-second check, questions and the demo. Every string is in locales/;
+every list and path (questions, demo commands, frame pages, video) is in config/aktuari.json `site`."""
+
+from __future__ import annotations
+
+import hashlib
+import struct
+from pathlib import Path
+
+from aktuari import config
+from aktuari.site import pages_assets, pages_cohorts, pages_groups
+from aktuari.site.context import Context
+from aktuari.site.fmt import esc, integer
+
+STATIC = Path(__file__).resolve().parent / "static"
+SUMMARY = "summary.json"
+THEMES = ("light", "dark")
+CENSUS_CELLS = 100
+# Steps the census uses to scatter the inactive squares: coprime with CENSUS_CELLS, so no square repeats.
+CENSUS_STRIDE, CENSUS_OFFSET = 37, 11
+# 60-second check (PRD M4): step key -> page it sends the reader to. Steps whose page is not built are left out.
+CHECK_STEPS = (
+    ("check_headline", "home"),
+    ("check_finding", "findings"),
+    ("check_method", "method"),
+    ("check_receipts", "receipts"),
+)
+
+
+def webp_size(path: Path) -> tuple[int, int]:
+    """Width and height from a WebP header (lossy, lossless or extended), so every frame image has fixed dimensions."""
+    head = path.read_bytes()[:30]
+    if head[:4] != b"RIFF" or head[8:12] != b"WEBP":
+        raise ValueError(f"{path.name} is not a WebP file")
+    kind = head[12:16]
+    if kind == b"VP8 ":
+        width, height = struct.unpack("<HH", head[26:30])
+        return width & 0x3FFF, height & 0x3FFF
+    if kind == b"VP8L":
+        bits = int.from_bytes(head[21:25], "little")
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if kind == b"VP8X":
+        return int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1
+    raise ValueError(f"{path.name}: unknown WebP chunk {kind!r}")
+
+
+def _shots(ctx: Context, frame: str) -> str:
+    """The light and dark screenshot of one frame; CSS shows the one that matches the theme. The dark one is lazy, so
+    a light page never fetches it."""
+    folder = config.get(ctx.cfg, "site.shots.dir")
+    alt = ctx.t(f"home.shot_{frame}_alt")
+    out = []
+    for theme in THEMES:
+        path = STATIC.parent / folder / f"{frame}-{theme}.webp"
+        width, height = webp_size(path)
+        version = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        lazy = ' loading="lazy"' if theme == "dark" else ""
+        out.append(
+            f'<img class="shot shot-{theme}" src="/{folder}/{path.name}?v={version}" width="{width}" '
+            f'height="{height}" alt="{alt}" decoding="async"{lazy}>'
+        )
+    return "".join(out)
+
+
+def stage(ctx: Context) -> str:
+    host = config.get(ctx.cfg, "site.url").split("://", 1)[-1].rstrip("/")
+    address = esc(host + config.get(ctx.cfg, "site.shots.browser.path"))
+    return f"""<div class="stage" role="group" aria-label="{ctx.t("home.stage_label")}">
+    <figure class="browser"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{address}</span></div>
+      {_shots(ctx, "browser")}</figure>
+    <figure class="phone">{_shots(ctx, "phone")}</figure>
+  </div>"""
+
+
+def census(ctx: Context) -> str:
+    """The active and inactive assets as CENSUS_CELLS squares, the inactive ones scattered and filled in once."""
+    overall, t = ctx.model["share"]["overall"], ctx.t
+    if overall["share"] is None:
+        return ""
+    inactive = round(overall["share"] * CENSUS_CELLS)
+    order = {(i * CENSUS_STRIDE + CENSUS_OFFSET) % CENSUS_CELLS: i for i in range(inactive)}
+    cells = "".join(
+        f'<i class="x" style="--i:{order[c]}"></i>' if c in order else "<i></i>" for c in range(CENSUS_CELLS)
+    )
+    return f"""<figure class="census" aria-label="{t("home.census_label")}">
+  <div class="census-field" aria-hidden="true">{cells}</div>
+  <figcaption><span class="key"><i></i>{t("home.census_active")}</span>
+  <span class="key"><i class="x"></i>{t("home.census_inactive")}</span>
+  <span>{t("home.census_unit", n=ctx.num(integer(overall["n"])))}</span></figcaption>
+</figure>"""
+
+
+def opening(ctx: Context) -> str:
+    t, share = ctx.t, ctx.model["share"]
+    overall = share["overall"]
+    lede = [t("home.lede", n=ctx.num(integer(overall["n"])), inactive=ctx.num(integer(overall["inactive"])))]
+    if overall["share"] is not None:
+        lede.append(t("home.lede_share", value=pages_cohorts.share_text(ctx, overall)))
+    excluded = sum(share["excluded"].values())
+    if excluded:
+        lede.append(t("home.lede_excluded", n=ctx.num(integer(excluded))))
+    finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
+    method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
+    return f"""
+<section class="hero" id="headline" aria-labelledby="h-title">
+  <div class="hero-text">
+    <h1 id="h-title">{t("home.title")}</h1>
+    <p class="tagline">{esc(config.get(ctx.cfg, "site.tagline")[ctx.code])}</p>
+    <p class="lede">{" ".join(lede)}</p>
+    {finder}
+    <p class="actions"><a class="button" href="{ctx.href("search")}">{t("home.action_search")}</a>
+    <a class="button second" href="{ctx.href("method")}">{t("home.action_method")}</a></p>
+    <p class="aside">{t("home.no_end_date", date=esc(ctx.model["snapshot_at"][:10]), link=method_link)}</p>
+  </div>
+  {stage(ctx)}
+</section>
+{census(ctx)}"""
+
+
+def live(ctx: Context) -> str:
+    """The snapshot counts as built, re-read from the latest build's summary.json (data-hidup) in case this page is
+    an older cached copy. States: muat / ada / kosong / ralat; ?keadaan= forces one."""
+    t, counts = ctx.t, ctx.model["counts"]["by_status"]
+    snapshot = esc(ctx.model["snapshot_at"][:16].replace("T", " ")) + " UTC"
+    rows = [("live_snapshot", "snapshot", f'<time data-medan="snapshot">{snapshot}</time>')]
+    for status in ("active", "inactive", "untracked"):
+        number = ctx.num(integer(counts.get(status, 0))).replace("<a ", f'<a data-medan="counts.{status}" ', 1)
+        rows.append((f"live_{status}", status, number))
+    tally = "".join(f'<div class="t-{c}"><dt>{t("home." + k)}</dt><dd>{v}</dd></div>' for k, c, v in rows)
+    proof_id = config.get(ctx.cfg, "site.live_proof_asset")
+    has_page = ctx.assets is not None and any(r["id"] == proof_id for r in ctx.assets.paged())
+    proof = f'<a href="{pages_assets.asset_href(ctx, proof_id)}#a-proof">{t("home.live_proof")}</a>' if has_page else ""
+    time = esc(config.get(ctx.cfg, "refresh.daily_time_local"))
+    return f"""
+<section class="band live" aria-labelledby="h-live" data-hidup="/data/{SUMMARY}">
+  <div class="split">
+    <div>
+      <h2 id="h-live">{t("home.live_title")}</h2>
+      <p class="intro">{t("home.live_intro", time=time)}</p>
+      <p class="live-state" role="status"><span data-keadaan="muat">{t("home.live_loading")}</span>
+      <span data-keadaan="ada">{t("home.live_ok")}</span><span data-keadaan="kosong">{t("home.live_empty")}</span>
+      <span data-keadaan="ralat">{t("home.live_error")}</span></p>
+      <p class="links"><a href="{ctx.href("receipts")}">{t("home.live_receipts")}</a>{proof}</p>
+    </div>
+    <dl class="tally">{tally}</dl>
+  </div>
+</section>"""
+
+
+def check(ctx: Context) -> str:
+    t = ctx.t
+    steps = "".join(
+        f'<li><a href="{ctx.href(page, anchor="headline" if page == "home" else "")}">{t("home." + key)}</a></li>'
+        for key, page in CHECK_STEPS
+        if page in ctx.built
+    )
+    return f"""
+<section class="band" aria-labelledby="h-check">
+  <div class="split">
+    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro")}</p></div>
+    <ol class="path">{steps}</ol>
+  </div>
+</section>"""
+
+
+def faq(ctx: Context) -> str:
+    t, cfg = ctx.t, ctx.cfg
+    values = {
+        "batch": integer(config.get(cfg, "api.info.batch_size")),
+        "min_n": integer(config.get(cfg, "findings.min_n_per_group")),
+        "points": config.get(cfg, "findings.min_diff_points"),
+        "level": f"{config.get(cfg, 'definitions.confidence_level') * 100:g}%",
+        "group_n": integer(config.get(cfg, "share.min_n_per_group")),
+        "time": esc(config.get(cfg, "refresh.daily_time_local")),
+    }
+    items = "".join(
+        f"<details><summary>{t(f'home.faq.{k}_q')}</summary><p>{t(f'home.faq.{k}_a', **values)}</p></details>"
+        for k in config.get(cfg, "site.faq")
+    )
+    return f"""
+<section class="band" aria-labelledby="h-faq">
+  <div class="split">
+    <h2 id="h-faq">{t("home.faq_title")}</h2>
+    <div class="faq">{items}</div>
+  </div>
+</section>"""
+
+
+def demo(ctx: Context) -> str:
+    t = ctx.t
+    commands = "\n".join(esc(c) for c in config.get(ctx.cfg, "site.demo_commands"))
+    url = config.get(ctx.cfg, "site.video_url")
+    video = (
+        f'<video class="video" controls preload="none" src="{esc(url)}" aria-label="{t("home.demo_video")}"></video>'
+        if url
+        else ""
+    )
+    return f"""
+<section class="band" aria-labelledby="h-demo">
+  <div class="split">
+    <div><h2 id="h-demo">{t("home.demo_title")}</h2><p class="intro">{t("home.demo_text")}</p></div>
+    <div><pre class="commands"><code>{commands}</code></pre>{video}</div>
+  </div>
+</section>"""
+
+
+def home(ctx: Context) -> str:
+    t, cfg = ctx.t, ctx.cfg
+    cohorts_link = f'<a href="{ctx.href("cohorts")}">{t("home.cohorts_link")}</a>'
+    return f"""{opening(ctx)}
+<section class="band" aria-labelledby="h-chart">
+  <h2 id="h-chart">{t("home.chart_title")}</h2>
+  {pages_cohorts.figure(ctx, "quarter", "overall")}
+  <p class="caption">{t("home.chart_caption", link=cohorts_link)}</p>
+</section>
+{live(ctx)}
+<section class="band" aria-labelledby="h-findings">
+  <div class="split">
+    <h2 id="h-findings">{t("home.findings_title")}</h2>
+    {pages_groups.finding_cards(ctx, config.get(cfg, "site.home_findings"))}
+  </div>
+</section>
+{check(ctx)}
+{faq(ctx)}
+{demo(ctx)}
+"""
+
+
+def summary(document: dict) -> dict:
+    """What the home page's latest-snapshot block re-reads: the snapshot time and the counts by status."""
+    return {
+        "snapshot": document["snapshot_at"][:16].replace("T", " ") + " UTC",
+        "counts": {s: document["counts"]["by_status"].get(s, 0) for s in ("active", "inactive", "untracked")},
+    }

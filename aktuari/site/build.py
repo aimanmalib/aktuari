@@ -12,7 +12,7 @@ from pathlib import Path
 from string import Template
 
 from aktuari import catalogue, config, i18n, model
-from aktuari.site import downloads, pages, search_index, social
+from aktuari.site import downloads, pages, pages_home, search_index, social
 from aktuari.site.context import DOWNLOADS, NAV, PARENT
 from aktuari.site.fmt import Text, esc
 
@@ -24,7 +24,17 @@ LANG_STORAGE_KEY = "aktuari.lang"
 THEME_STORAGE_KEY = "aktuari.tema"
 PRELOAD_FONT = "fonts/figtree-latin.woff2"
 # token.css (generated from the design tokens) first, so every later sheet reads its variables.
-STYLESHEETS = ("token.css", "kit.css", "base.css", "data.css", "groups.css", "share.css", "assets.css")
+STYLESHEETS = (
+    "token.css",
+    "kit.css",
+    "base.css",
+    "data.css",
+    "groups.css",
+    "share.css",
+    "assets.css",
+    "home.css",
+    "bands.css",
+)
 
 
 class BuildError(RuntimeError):
@@ -84,7 +94,7 @@ def _lang_redirect(ctx: pages.Context, codes: list[str]) -> str:
     key = json.dumps(LANG_STORAGE_KEY)
     return (
         f"try{{var l=localStorage.getItem({key}),a={targets};"
-        f'if(l&&l!=="{ctx.code}"&&a[l])location.replace(a[l]+location.hash)}}catch(e){{}}'
+        f'if(l&&l!=="{ctx.code}"&&a[l])location.replace(a[l]+location.search+location.hash)}}catch(e){{}}'
     )
 
 
@@ -198,6 +208,8 @@ def build(
         (staging / DOWNLOADS).mkdir(parents=True, exist_ok=True)
         for name, text in downloads.files(document).items():
             (staging / DOWNLOADS / name).write_text(text, encoding="utf-8")
+        summary = json.dumps(pages_home.summary(document), ensure_ascii=False)
+        (staging / DOWNLOADS / pages_home.SUMMARY).write_text(summary + "\n", encoding="utf-8")
         (staging / MARKER).write_text("built by aktuari bina\n", encoding="utf-8")
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)

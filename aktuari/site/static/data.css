@@ -32,8 +32,7 @@ caption,
 .ledger th[scope="col"],
 .life th[scope="col"],
 .defs dt {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--ink-2);
 }
 .plate figcaption {
@@ -250,8 +249,7 @@ thead th {
   .calls td::before,
   .endpoints td::before {
     content: attr(data-label);
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
+    font-weight: 600;
     color: var(--ink-2);
   }
   .endpoints th[scope="row"] {

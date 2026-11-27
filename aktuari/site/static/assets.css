@@ -8,8 +8,7 @@
 }
 .finder label {
   display: block;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--ink-2);
   margin-bottom: 0.2rem;
 }
@@ -51,8 +50,7 @@
 .finder button {
   flex: 0 0 auto;
   font: inherit;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--ink);
   background: transparent;
   border: 0;
@@ -149,8 +147,7 @@ h1 .sym {
 }
 .odds .dim {
   display: block;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--ink-3);
   font-size: 0.85em;
   line-height: 1.2;
@@ -181,8 +178,7 @@ h1 .sym {
   .odds td::before {
     content: attr(data-label);
     display: block;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
+    font-weight: 600;
     color: var(--ink-2);
     font-size: 0.85em;
   }

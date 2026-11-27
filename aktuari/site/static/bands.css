@@ -1,0 +1,196 @@
+/* Aktuari home page bands: the latest snapshot (tally + live state), the 60-second check path, questions and the
+   demo commands. Layout of the bands themselves: home.css. Tokens: token.css; data colours: base.css. */
+
+/* Latest snapshot: a tally ruled like a ledger, figures in the mono face. */
+.tally {
+  margin: 0;
+  border-top: 2px solid var(--teks);
+}
+.tally > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--jarak-unit) * 0.5) calc(var(--jarak-unit) * 2);
+  padding-block: calc(var(--jarak-unit) * 2);
+  border-bottom: 1px solid var(--sempadan);
+}
+.tally dt {
+  color: var(--teks-redup);
+}
+.tally dd {
+  margin: 0;
+  font-family: var(--fon-mono);
+  font-size: clamp(1.5rem, 1rem + 2.2vw, 2.5rem);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.tally .t-snapshot dd {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  letter-spacing: 0;
+}
+.tally .t-active .num {
+  color: var(--active);
+}
+.tally .t-inactive .num {
+  color: var(--inactive);
+}
+.live-state {
+  display: flex;
+  align-items: baseline;
+  gap: var(--jarak-unit);
+  margin: calc(var(--jarak-unit) * 3) 0 0;
+  font-size: 0.92rem;
+  color: var(--teks-redup);
+}
+.live-state::before {
+  content: "";
+  flex: none;
+  width: calc(var(--jarak-unit) * 1.1);
+  height: calc(var(--jarak-unit) * 1.1);
+  border-radius: 50%;
+  background: var(--sempadan);
+}
+.live[data-status="ada"] .live-state::before {
+  background: var(--active);
+}
+.live[data-status="ralat"] .live-state::before {
+  background: var(--inactive);
+}
+.live:not([data-status]) .live-state {
+  display: none;
+}
+[data-hidup] [data-keadaan] {
+  display: none;
+}
+[data-hidup][data-status="muat"] [data-keadaan="muat"],
+[data-hidup][data-status="ada"] [data-keadaan="ada"],
+[data-hidup][data-status="kosong"] [data-keadaan="kosong"],
+[data-hidup][data-status="ralat"] [data-keadaan="ralat"] {
+  display: inline;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--jarak-unit) * 3);
+  margin: calc(var(--jarak-unit) * 1.5) 0 0;
+}
+.links a,
+.path a {
+  min-height: calc(var(--jarak-unit) * 5.5);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration-color: var(--aksen);
+  text-decoration-thickness: 2px;
+}
+
+/* The 60-second check: a real sequence, so its steps carry their order. */
+.path {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--teks);
+}
+.path li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: calc(var(--jarak-unit) * 4) minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: calc(var(--jarak-unit) * 1);
+  border-bottom: 1px solid var(--sempadan);
+}
+.path li::before {
+  content: counter(step);
+  font-family: var(--fon-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--teks-redup);
+}
+.path a {
+  font-weight: 550;
+  text-decoration: none;
+  padding-block: calc(var(--jarak-unit) * 0.75);
+}
+.path a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--aksen);
+  text-decoration-thickness: 2px;
+}
+
+/* Questions: native disclosure, a drawn plus that turns into a cross. */
+.faq details {
+  border-top: 1px solid var(--sempadan);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--sempadan);
+}
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 2);
+  min-height: calc(var(--jarak-unit) * 5.5);
+  padding: calc(var(--jarak-unit) * 2) 0;
+  font-weight: 650;
+  font-size: 1.08rem;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: calc(var(--jarak-unit) * 1.75);
+  height: calc(var(--jarak-unit) * 1.75);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: rotate 0.25s var(--ease-out);
+}
+.faq details[open] summary::after {
+  rotate: 45deg;
+}
+.faq details p {
+  margin: 0;
+  padding-bottom: calc(var(--jarak-unit) * 2.5);
+  max-width: 62ch;
+  color: var(--teks-redup);
+}
+
+/* Demo: the commands as a dark slip, the video under it when one is set. */
+.commands {
+  margin: 0;
+  padding: calc(var(--jarak-unit) * 2.5);
+  border: 1px solid var(--sempadan);
+  border-radius: var(--jejari);
+  background: var(--bingkai);
+  color: var(--kertas);
+  overflow-x: auto;
+  font: 0.9rem / 1.8 var(--fon-mono);
+}
+.commands code {
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+.video {
+  display: block;
+  width: 100%;
+  margin-top: calc(var(--jarak-unit) * 2);
+  border-radius: var(--jejari);
+  background: var(--bingkai);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser,
+  .phone,
+  .census-field i.x,
+  .button,
+  .faq summary::after {
+    animation: none;
+    transition: none;
+  }
+}

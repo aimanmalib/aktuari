@@ -1,0 +1,276 @@
+/* Aktuari home page: the product in a browser and a phone frame, the field of squares, and the bands below it
+   (latest snapshot, findings, the 60-second check, questions, demo). Only generated tokens (token.css) and the two
+   data colours (base.css). One authored moment on load: the frames rise, then the inactive squares fill in. */
+
+body:has(.page-home) .masthead-inner,
+body:has(.page-home) .notice,
+body:has(.page-home) .colophon {
+  max-width: var(--kandungan-maks);
+}
+.page-home {
+  max-width: calc(var(--kandungan-maks) + 2 * var(--gutter));
+  padding-top: calc(var(--jarak-unit) * 3);
+}
+.page-home > section,
+.page-home > figure {
+  max-width: none;
+}
+.page-home > section + section {
+  margin-top: 0;
+}
+
+/* Opening: headline, lede, search and two actions on the left; the product on the right. */
+.hero {
+  display: grid;
+  gap: calc(var(--jarak-unit) * 6);
+  padding-bottom: calc(var(--jarak-unit) * 5);
+}
+.hero-text {
+  min-width: 0;
+}
+.hero h1 {
+  font-size: min(11vw, var(--saiz-telefon-h1));
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  max-width: 14ch;
+  margin: 0 0 0.4em;
+}
+.hero .lede {
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem);
+}
+.hero .aside {
+  margin-top: calc(var(--jarak-unit) * 2.5);
+  font-size: 0.95rem;
+  color: var(--teks-redup);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--jarak-unit) * 1.5);
+  margin: calc(var(--jarak-unit) * 3.5) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--jarak-unit) * 6);
+  padding: 0 calc(var(--jarak-unit) * 2.75);
+  border: 1.5px solid var(--aksen);
+  border-radius: var(--jejari);
+  background: var(--aksen);
+  color: var(--aksen-teks);
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease-out);
+}
+.button:hover {
+  transform: translateY(-1px);
+}
+.button.second {
+  background: transparent;
+  color: var(--teks);
+  border-color: currentColor;
+}
+
+/* The stage: a browser frame with a phone frame over its lower left corner, on a soft accent slab. */
+.stage {
+  position: relative;
+  min-width: 0;
+  padding: 0 0 18% 14%;
+  isolation: isolate;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 9% 0 -3% 6%;
+  z-index: -1;
+  border-radius: calc(var(--jejari) * 2);
+  background: var(--aksen-lembut);
+}
+.browser,
+.phone {
+  margin: 0;
+  animation: rise 0.9s var(--ease-out) backwards;
+}
+.browser {
+  border-radius: var(--jejari);
+  overflow: hidden;
+  background: var(--latar);
+  box-shadow:
+    0 calc(var(--jarak-unit) * 5) calc(var(--jarak-unit) * 10) calc(var(--jarak-unit) * -4) var(--bayang),
+    0 0 0 1px var(--sempadan);
+}
+.browser .bar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 0.75);
+  height: calc(var(--jarak-unit) * 4);
+  padding: 0 calc(var(--jarak-unit) * 1.5);
+  background: var(--sempadan);
+  color: var(--teks-redup);
+  font: var(--saiz-desktop-kecil) / 1 var(--fon-mono);
+}
+.browser .bar i {
+  flex: none;
+  width: calc(var(--jarak-unit) * 1.25);
+  height: calc(var(--jarak-unit) * 1.25);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--teks) 22%, var(--sempadan));
+}
+.browser .bar span {
+  margin-left: calc(var(--jarak-unit) * 1.5);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 34%;
+  min-width: calc(var(--jarak-unit) * 15);
+  max-width: calc(var(--jarak-unit) * 32);
+  padding: calc(var(--jarak-unit) * 0.9);
+  border-radius: calc(var(--jarak-unit) * 5);
+  background: var(--bingkai);
+  box-shadow:
+    0 calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 8) calc(var(--jarak-unit) * -2.5) var(--bayang),
+    0 0 0 1.5px var(--sempadan);
+  animation-delay: 0.18s;
+}
+.phone::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--jarak-unit) * 1.6);
+  left: 50%;
+  translate: -50% 0;
+  width: 28%;
+  height: calc(var(--jarak-unit) * 1.8);
+  border-radius: 100vmax;
+  background: var(--bingkai);
+}
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.phone .shot {
+  border-radius: calc(var(--jarak-unit) * 4.1);
+}
+.shot-dark {
+  display: none;
+}
+:root[data-tema="gelap"] .shot-light {
+  display: none;
+}
+:root[data-tema="gelap"] .shot-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) .shot-light {
+    display: none;
+  }
+  :root:not([data-tema="terang"]) .shot-dark {
+    display: block;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(calc(var(--jarak-unit) * 4));
+    opacity: 0.35;
+  }
+}
+
+/* The census: one square per percent of the active and inactive assets; the inactive ones fill in once. */
+.census {
+  margin: 0;
+  padding-block: calc(var(--jarak-unit) * 3) calc(var(--jarak-unit) * 5);
+}
+.census-field {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+}
+.census-field i,
+.census .key i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--active) 24%, var(--latar));
+}
+.census-field i.x,
+.census .key i.x {
+  background: var(--inactive);
+}
+.census-field i.x {
+  animation: fill 0.5s var(--ease-out) backwards;
+  animation-delay: calc(0.7s + var(--i) * 30ms);
+}
+@keyframes fill {
+  from {
+    background: color-mix(in oklab, var(--active) 24%, var(--latar));
+    transform: scale(0.6);
+  }
+}
+.census figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 0.75) calc(var(--jarak-unit) * 2.5);
+  margin-top: calc(var(--jarak-unit) * 2);
+  font-size: 0.92rem;
+  color: var(--teks-redup);
+}
+.census .key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-unit);
+  color: var(--teks);
+}
+.census .key i {
+  width: calc(var(--jarak-unit) * 1.5);
+}
+
+/* Bands: one hairline above each, a large heading, and a 5:7 split on wide screens. */
+.band {
+  padding-block: var(--jarak-bahagian);
+  border-top: 1px solid var(--sempadan);
+}
+.band h2 {
+  font-size: clamp(var(--saiz-telefon-h2), 1rem + 2.4vw, calc(var(--saiz-desktop-h2) * 1.3));
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  max-width: 20ch;
+  margin: 0 0 calc(var(--jarak-unit) * 2);
+}
+.split {
+  display: grid;
+  gap: calc(var(--jarak-unit) * 4);
+}
+.split > * {
+  min-width: 0;
+}
+.intro {
+  margin: 0;
+  color: var(--teks-redup);
+  max-width: 46ch !important;
+}
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: calc(var(--jarak-unit) * 7);
+    padding-block: calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 7);
+  }
+  .hero h1 {
+    font-size: clamp(var(--saiz-telefon-h1) * 0.8, 4.6vw, 4rem);
+  }
+  .census-field {
+    grid-template-columns: repeat(50, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(var(--jarak-unit) * 8);
+    align-items: start;
+  }
+}
