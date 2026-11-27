@@ -21,8 +21,10 @@ STATIC = HERE / "static"
 LAYOUT = HERE / "templates" / "layout.html"
 MARKER = ".aktuari-site"
 LANG_STORAGE_KEY = "aktuari.lang"
-PRELOAD_FONT = "fonts/source-serif-4-latin.woff2"
-STYLESHEETS = ("base.css", "data.css", "groups.css", "share.css", "assets.css")
+THEME_STORAGE_KEY = "aktuari.tema"
+PRELOAD_FONT = "fonts/figtree-latin.woff2"
+# token.css (generated from the design tokens) first, so every later sheet reads its variables.
+STYLESHEETS = ("token.css", "kit.css", "base.css", "data.css", "groups.css", "share.css", "assets.css")
 
 
 class BuildError(RuntimeError):
@@ -86,6 +88,15 @@ def _lang_redirect(ctx: pages.Context, codes: list[str]) -> str:
     )
 
 
+def _theme_init() -> str:
+    """Apply the reader's saved theme to <html> before first paint; no saved choice = follow the system."""
+    key = json.dumps(THEME_STORAGE_KEY)
+    return (
+        f"try{{var m=localStorage.getItem({key});"
+        'if(m==="gelap"||m==="terang")document.documentElement.dataset.tema=m}catch(e){}'
+    )
+
+
 def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> str:
     t, cfg, page = ctx.t, ctx.cfg, ctx.page
     other = next(c for c in codes if c != ctx.code) if len(codes) > 1 else ctx.code
@@ -104,17 +115,20 @@ def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> s
         "font_url": urls["font"],
         "stylesheets": urls["css"],
         "js_url": urls["js"],
+        "theme_init": _theme_init() + ";",
         "lang_redirect": _lang_redirect(ctx, codes).replace("</", "<\\/"),
         "skip": t("skip"),
         "home_url": ctx.href("home"),
         "site_name": esc(site_name),
-        "tagline": esc(config.get(cfg, "site.tagline")[ctx.code]),
         "nav_label": t("nav.label"),
         "nav": _nav(ctx, page),
         "other_url": ctx.here(other),
         "other_lang": other,
         "lang_label": t("lang.label"),
         "lang_switch": t("lang.switch"),
+        "theme_to_dark": t("theme.to_dark"),
+        "theme_to_light": t("theme.to_light"),
+        "theme_key": THEME_STORAGE_KEY,
         "notice": notice,
         "page": page,
         "body": pages.PAGES[page](ctx),

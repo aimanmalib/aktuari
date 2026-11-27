@@ -39,6 +39,7 @@ def home(ctx: Context) -> str:
     return f"""
 <section class="opening" id="headline" aria-labelledby="h-title">
   <h1 id="h-title">{t("home.title")}</h1>
+  <p class="tagline">{esc(config.get(ctx.cfg, "site.tagline")[ctx.code])}</p>
   <p class="lede">{" ".join(lede)}</p>
   <p class="aside">{t("home.no_end_date", date=esc(ctx.model["snapshot_at"][:10]), link=method_link)}</p>
   {finder}

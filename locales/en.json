@@ -14,6 +14,10 @@
     "label": "Language",
     "switch": "Bahasa Melayu"
   },
+  "theme": {
+    "to_dark": "Switch to dark theme",
+    "to_light": "Switch to light theme"
+  },
   "skip": "Skip to content",
   "meta": {
     "description": "The share of CoinMarketCap-listed assets now inactive, by quarter added, tag and chain, with 95% intervals and a receipt for every API call.",

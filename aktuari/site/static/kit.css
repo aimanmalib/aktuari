@@ -1,0 +1,181 @@
+/* Entry kit layer: self-hosted fonts and the masthead (logo, navigation, language, theme).
+   Colours, fonts and radii come only from token.css variables; pixel literals are hairlines or icon boxes.
+   The masthead is not sticky and has no glass: nothing here blurs or filters. */
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/figtree-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-mono-latin.woff2") format("woff2");
+}
+
+html {
+  scrollbar-color: var(--sempadan) var(--latar);
+}
+
+.masthead {
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--sempadan);
+}
+.masthead-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  min-height: calc(var(--jarak-unit) * 9);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 2) calc(var(--jarak-unit) * 3);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 1.25);
+  min-height: calc(var(--jarak-unit) * 5.5);
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  flex: none;
+}
+.logo {
+  display: block;
+  border-radius: calc(var(--jejari) * 0.75);
+}
+/* The mark's colours are the brand file's own (fill attributes in the layout), not theme colours. */
+.logo-letter {
+  font-family: var(--fon-paparan);
+  font-weight: 750;
+  letter-spacing: -10px;
+}
+:root[data-tema="gelap"] .logo {
+  box-shadow: 0 0 0 1px var(--sempadan);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) .logo {
+    box-shadow: 0 0 0 1px var(--sempadan);
+  }
+}
+
+.nav {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+}
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--jarak-unit) * 2.25);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--jarak-unit) * 5.5);
+  color: var(--teks-redup);
+  text-decoration: none;
+}
+.nav a:hover {
+  color: var(--teks);
+}
+.nav a[aria-current="page"] {
+  color: var(--teks);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--aksen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 1.5);
+  flex: none;
+}
+.lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--jarak-unit) * 5.5);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--teks-redup);
+}
+.lang:hover {
+  color: var(--teks);
+}
+.theme {
+  inline-size: calc(var(--jarak-unit) * 5.5);
+  block-size: calc(var(--jarak-unit) * 5.5);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--sempadan);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--teks);
+  cursor: pointer;
+}
+.theme:hover {
+  border-color: var(--teks);
+}
+.theme svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme .sun {
+  display: none;
+}
+:root[data-tema="gelap"] .theme .moon {
+  display: none;
+}
+:root[data-tema="gelap"] .theme .sun {
+  display: inline;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) .theme .moon {
+    display: none;
+  }
+  :root:not([data-tema="terang"]) .theme .sun {
+    display: inline;
+  }
+}
+
+/* Phones: mark and tools on one row, the navigation wraps on its own rows below. */
+@media (max-width: 760px) {
+  .masthead-inner {
+    flex-wrap: wrap;
+    padding: var(--jarak-unit) 0;
+  }
+  .tools {
+    margin-left: auto;
+  }
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 0.9rem;
+  }
+  .nav ul {
+    gap: 0 calc(var(--jarak-unit) * 1.75);
+  }
+}
+
+.tagline {
+  margin: -0.2em 0 1rem;
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
+  font-weight: 550;
+  color: var(--ink-2);
+}

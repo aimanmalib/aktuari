@@ -10,19 +10,21 @@ $social
 $alternates
 <link rel="preload" href="$font_url" as="font" type="font/woff2" crossorigin>
 $stylesheets
-<script>$lang_redirect</script>
+<script>$theme_init$lang_redirect</script>
 <script src="$js_url" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">$skip</a>
 <header class="masthead">
   <div class="masthead-inner">
-    <p class="mark"><a href="$home_url">$site_name</a></p>
-    <p class="tagline">$tagline</p>
+    <a class="mark" href="$home_url"><svg class="logo" viewBox="0 0 512 512" width="36" height="36" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="113" fill="#12261F"/><text class="logo-letter" fill="#F4F1EA" x="256" y="241" text-anchor="middle" dominant-baseline="central" font-size="280">A</text><rect x="174" y="379" width="164" height="18" rx="9" fill="#E8A23A"/></svg><span>$site_name</span></a>
     <nav class="nav" aria-label="$nav_label">
       <ul>$nav</ul>
-      <a class="lang" href="$other_url" hreflang="$other_lang" lang="$other_lang" data-lang="$other_lang" aria-label="$lang_label: $lang_switch">$lang_switch</a>
     </nav>
+    <div class="tools">
+      <a class="lang" href="$other_url" hreflang="$other_lang" lang="$other_lang" data-lang="$other_lang" aria-label="$lang_label: $lang_switch">$lang_switch</a>
+      <button class="theme" type="button" aria-label="$theme_to_dark" data-to-dark="$theme_to_dark" data-to-light="$theme_to_light" data-key="$theme_key"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+    </div>
   </div>
 </header>
 $notice

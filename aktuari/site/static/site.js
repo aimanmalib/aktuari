@@ -14,6 +14,30 @@
     }
   });
 
+  // Theme: follow the system until the reader picks one; the choice is set on <html> before first paint by the layout.
+  var root = document.documentElement;
+  var themeButton = document.querySelector(".theme");
+  function isDark() {
+    if (root.dataset.tema) return root.dataset.tema === "gelap";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function labelTheme() {
+    if (!themeButton) return;
+    themeButton.setAttribute("aria-label", isDark() ? themeButton.dataset.toLight : themeButton.dataset.toDark);
+  }
+  if (themeButton) {
+    themeButton.addEventListener("click", function () {
+      root.dataset.tema = isDark() ? "terang" : "gelap";
+      try {
+        localStorage.setItem(themeButton.dataset.key, root.dataset.tema);
+      } catch (e) {
+        /* storage blocked: the theme holds for this visit */
+      }
+      labelTheme();
+    });
+    labelTheme();
+  }
+
   // Search: one index file per first character, fetched the first time a query starts with it (PRD K10).
   function shardKey(q) {
     var first = q.charAt(0).toLowerCase();

@@ -14,6 +14,10 @@
     "label": "Bahasa",
     "switch": "English"
   },
+  "theme": {
+    "to_dark": "Tukar ke tema gelap",
+    "to_light": "Tukar ke tema terang"
+  },
   "skip": "Langkau ke kandungan",
   "meta": {
     "description": "Bahagian aset tersenarai CoinMarketCap yang kini tidak aktif, ikut suku tahun ditambah, tag dan rantai, dengan selang 95% dan resit bagi setiap panggilan API.",
