@@ -30,7 +30,8 @@ behind it.
 
 ## Where it stands today
 
-The live site runs on CoinMarketCap data, fetched with a key on the free Basic plan. The first real build went live
+The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
+Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live
 on 23 November 2026 (snapshot 13:48 UTC); a cron job refreshes it every night at 03:00 Malaysia time.
 
 - **Catalogue:** 39,350 assets: 7,890 active, 1,750 inactive and 29,710 untracked. Untracked assets are listed
@@ -40,11 +41,14 @@ on 23 November 2026 (snapshot 13:48 UTC); a cron job refreshes it every night at
 - **Groups:** 32 quarters added, 9 tags and 9 chains have at least 100 assets and get a share.
 - **Findings:** 2 pairs pass the rule; the target was 3 to 5. Native coins are inactive at 68.0% (1,458 of 2,145)
   against 0.1% for Solana tokens (1 of 1,488); assets with no tag at 67.2% (1,718 of 2,555) against 0.0% for the
-  `solana-ecosystem` tag (0 of 1,223). The two overlap: most native coins carry no tag.
+  `solana-ecosystem` tag (0 of 1,223). The two overlap: most native coins carry no tag. A third finding comes from
+  the fate table (below).
 - **One full fetch:** 395 credits and about 14 minutes, one call at a time.
-- **Top 100 fate, last 12 months:** the Basic plan answers `listings/historical` for 12 months only, so the table
-  has one row a month from 2025-12-01 (12 calls, 12 credits). All 100 assets of every one of those top 100s are
-  still active today; 83 of the 2025-12-01 top 100 are still in the top 100, and 95 of the 2026-11-01 one.
+- **Top 100 fate, from 2014:** `listings/historical` for 36 dates, 1 January and 1 July from 2014-01-01 and the
+  first of each of the last 12 months (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding: of
+  the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
+  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-11-26). No top 100 from 2019-01-01 on
+  holds an asset that is inactive today.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -87,7 +91,7 @@ python -m aktuari bina                      # build the static site into _site/
 python -m aktuari layan                     # serve _site/ and /api/bukti/<id>
 ```
 
-A full fetch costs about 395 credits on the Basic plan. `python -m aktuari ambil --dry-run` estimates the cost
+A full fetch costs about 395 credits. `python -m aktuari ambil --dry-run` estimates the cost
 without calling the API.
 
 ## CoinMarketCap endpoints used
@@ -163,9 +167,10 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Browser checks on the live site with CoinMarketCap data (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 107 checks, 0 failed: no horizontal overflow, no clipped chart text, no console error, `PEPE` search, remembered language, proof button |
 | Proof button | `/api/bukti/1`: HTTP 200, a live keyed call, `credit_count` 1 |
 | Keyless API | 9 calls: 5 answered, 4 refused with HTTP 429 `error_code` 1022 at 30 s spacing |
-| Recount from the raw responses (`tools/recompute.py`) | 416 of 416 stored bodies match their receipts; 429 published numbers recounted with separate code, 0 differences |
-| Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 124 of 124 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" |
-| Findings | 2 pass the rule; the target was 3 to 5, and no threshold was changed to reach it |
+| Full history on the Startup plan | 24 older `listings/historical` dates asked: 24 HTTP 200, 24 credits; 36 dates from 2014-01-01 |
+| Recount from the raw responses (`tools/recompute.py`) | 2,016 of 2,016 stored bodies match their receipts; 437 published numbers recounted with separate code, including the fate finding, 0 differences |
+| Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" |
+| Findings | 2 pass the share rule (the target was 3 to 5, and no threshold was changed to reach it), plus 1 fate finding |
 
 ## Limits
 
@@ -177,7 +182,8 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
   findings are close to one fact. No quarter pair passes the rule: the old quarters with high shares hold fewer than
   500 assets each.
 - **History depends on the plan.** `listings/historical` reaches back to 2013 on the Startup plan and 12 months on the
-  free Basic plan this entry runs on, so the fate table covers one year and shows no inactive asset yet.
+  free Basic plan. The older dates were fetched once on Startup and are kept; a Basic key would not get them again.
+  CoinMarketCap ranked 69 assets on 2014-01-01, so the fate finding starts at 2014-07-01, the oldest full top 100.
 - **Groups need size.** A share is shown only for a group with at least 100 assets, and a finding needs 500 in each
   group (`config/aktuari.json`).
 - **No raw data.** The site and the CSV downloads carry derived statistics only, never a copy of the catalogue.

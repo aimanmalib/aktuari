@@ -28,7 +28,7 @@ panggilan API di belakangnya.
 
 ## Keadaan hari ini
 
-Laman hidup memakai data CoinMarketCap (kunci pelan Basic percuma). Binaan sebenar pertama hidup pada 23 November 2026
+Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026
 (snapshot 13:48 UTC) dan disegarkan setiap malam pukul 03:00 waktu Malaysia.
 
 - Katalog: 39,350 aset: 7,890 aktif, 1,750 tidak aktif, 29,710 tidak dijejak (dikira berasingan, tidak masuk bahagian).
@@ -36,10 +36,12 @@ Laman hidup memakai data CoinMarketCap (kunci pelan Basic percuma). Binaan seben
   17.4–18.9%).
 - Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 68.0% berbanding token Solana 0.1%; aset
   tanpa tag 67.2% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
+  Dapatan ketiga datang daripada jadual nasib (di bawah).
 - Satu ambilan penuh: 395 kredit, kira-kira 14 minit.
-- Nasib 100 teratas, 12 bulan terakhir: pelan Basic hanya menjawab `listings/historical` bagi 12 bulan, jadi jadual
-  ada satu baris sebulan dari 2025-12-01 (12 panggilan, 12 kredit). Semua 100 aset setiap 100 teratas itu masih aktif
-  hari ini; 83 daripada 100 teratas 2025-12-01 masih dalam 100 teratas, dan 95 daripada 100 teratas 2026-11-01.
+- Nasib 100 teratas, dari 2014: kunci menjawab sebagai pelan Startup sejak 24 November 2026, jadi `listings/historical`
+  diambil bagi 36 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan, 24 kredit pada 27 November). Dapatan nasib:
+  daripada 100 teratas 2014-07-01, 100 teratas penuh yang tertua, 47 kini tidak aktif di CoinMarketCap, 23 tidak
+  dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas (katalog 2026-11-26).
 
 ## Cuba sendiri
 
@@ -64,7 +66,9 @@ semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan sem
   memakai data CoinMarketCap.
 - Bahagian, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif.
 - Tidak aktif bukan bermakna mati; aset yang kembali aktif dikira dan dilapor.
-- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan); jadual nasib meliputi setahun sahaja.
+- Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan). Tarikh lama diambil
+  sekali semasa Startup dan disimpan. CoinMarketCap menyenaraikan 69 aset pada 2014-01-01, jadi dapatan nasib bermula
+  pada 2014-07-01.
 
 ## Pendedahan AI
 

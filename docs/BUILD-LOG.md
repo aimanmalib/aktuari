@@ -53,3 +53,7 @@ One line per day.
   Link previews and a favicon on every page (preview image = a screenshot of the live site); `docs/AI_USAGE.md`;
   H1–H7 summary in TEST-RESULTS with a simulated Basic-mode day (12 calls, 10 credits). Error replies are no longer
   cached (a 404 for the favicon had stayed at the CDN after the file was deployed).
+- 2026-11-27 — The key answers as the Startup plan since 24 November, so the plan window is lifted (ADR 0018): 24 older
+  `listings/historical` dates fetched (24 credits), fate table from 2014-01-01. Fate finding: of the top 100 of
+  2014-07-01, 47 are inactive on CoinMarketCap today and 6 still in the top 100; listed after the share findings,
+  shaded on `/nasib/`, recounted by `tools/recompute.py` (437 numbers, 0 differences).

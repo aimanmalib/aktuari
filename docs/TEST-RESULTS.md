@@ -2,7 +2,7 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
-## Summary of the PRD measures H1–H7 (2026-11-23)
+## Summary of the PRD measures H1–H7 (2026-11-23; H6 and H7 measured again 2026-11-27)
 
 Each row points to the section below that holds the measurement. "Not met" rows are reported as measured.
 
@@ -13,8 +13,30 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H3 | `make check` offline from the fixture | green, < 60 s | green; 9 s on the remote runner (K1c), 127 s on the shared build host at load 30 | met on the runner, not on the busy host |
 | H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | 9 of 9 pages 200; p95 413 ms; 0 overflow in 107 browser checks (F1b) | met |
 | H5 | Credits per day after 2026-12-09T23:59Z (Basic mode), mean of 3 daily refreshes | ≤ 300 | simulated only: 10 credits for 12 planned calls (below); the measured mean is due after 2026-12-12 | simulated, not yet measured |
-| H6 | Numbers on finding pages that link to their receipts | 100 % | 124 of 124 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1d) | met |
-| H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 findings; 429 numbers recounted, 0 differences (F1d) | recount met; 2 findings, below the 3 asked for |
+| H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
+| H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
+
+## F1: full history on the Startup plan and the fate finding (2026-11-27, 00:30–00:45 UTC)
+
+The key's plan, from the stored `/v1/key/info` answers: `credit_limit_monthly` 15,000 (Basic) up to 2026-11-23 19:13 UTC,
+450,000 (Startup) from 2026-11-24 19:00 UTC (receipt `7faffc33bfa3`) on. ADR 0018 lifts the plan window.
+
+Commands: `aktuari ambil --history-only` with `plan_history_months` null, in the deployed image `52ef38a` on the live
+store; then `kira` and `bina` in the image `4b8d21b` (0 credits). Today's catalogue: snapshot 2026-11-26T19:00:25Z.
+
+| Measure | Result |
+|---|---|
+| `listings/historical` calls | 24 (1 January and 1 July, 2014-01-01 to 2025-07-01), 24 HTTP 200, 0 refused |
+| Credits | 24 (`/v1/key/info` credits used today 0 before, 24 after; receipt `c07a764b06c5`) |
+| Fate table | 36 dates from 2014-01-01; CoinMarketCap ranked 69 assets on 2014-01-01, 100 on every later date |
+| Fate finding (oldest date with at least 100 ranked assets) | 2014-07-01: 30 active, 47 inactive on CoinMarketCap, 21 untracked, 2 not in today's catalogue; 6 still in the top 100 |
+| Inactive today, by top 100 | 2014-01-01 26 of 69; 2015-01-01 45; 2016-01-01 25; 2017-01-01 15; 2018-01-01 4; 2018-07-01 1; 0 from 2019-01-01 |
+| Still in today's top 100 | 2014-07-01 6; 2016-01-01 9; 2018-01-01 17; 2020-01-01 28; 2022-01-01 43; 2024-01-01 54; 2026-11-01 96 |
+| Share findings | 2, unchanged (native vs Solana, no tag vs `solana-ecosystem`) |
+| Recount (`tools/recompute.py`, live store read-only) | 2,016 of 2,016 bodies match their receipts; 437 numbers compared, 3 findings; 0 differences |
+| Receipt links (`tools/receipt_links.py`, live build) | 4 finding pages; 144 numbers: 136 linked, 8 confidence levels, 0 unlinked; 4 of 4 charts link receipts |
+| Live pages (WebKit iPhone 13 and Chromium 320 px; `/dapatan/`, `/nasib/#fate-finding`, `/`, EN and MS) | no horizontal overflow, 0 console errors |
+| Link preview check on `/` | pass, og:image 82 KB |
 
 ## J3: Basic-mode dry run (H5, simulated) and link previews (2026-11-23, 18:23 UTC)
 
