@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from aktuari import config
 from aktuari.site import bars
-from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, Context
+from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, FATE_ANCHOR, Context
 from aktuari.site.fmt import integer, markdown, percent
 
 FEEDBACK_FILE = "FEEDBACK.md"
@@ -26,20 +27,27 @@ def fate(ctx: Context) -> str:
         f'<li><span class="swatch swatch-{name}" aria-hidden="true"></span>{t(f"fate.legend_{name}")}</li>'
         for name, _ in bars.SEGMENTS
     )
-    body = "".join(_row(ctx, row, top) for row in rows)
+    picked = ctx.model.get("fate_finding")
+    body = "".join(_row(ctx, row, top, picked) for row in rows)
     latest = rows[-1]
     link = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
-    oldest = rows[0]
+    headline = rows[0]
+    if picked:
+        headline = next(r for r in rows if r["date"] == picked["date"])
     summary = t(
         "fate.summary",
-        date=oldest["date"],
-        n=ctx.num(integer(oldest["n"])),
-        inactive=ctx.num(percent(oldest["inactive"] / (oldest["n"] or 1))),
-        still=ctx.num(percent(oldest["still_top"] / (oldest["n"] or 1))),
+        date=headline["date"],
+        n=ctx.num(integer(headline["n"])),
+        inactive=ctx.num(percent(headline["inactive"] / (headline["n"] or 1))),
+        still=ctx.num(percent(headline["still_top"] / (headline["n"] or 1))),
         top=top,
     )
     window = table.get("window_months")
-    note = f'<p class="caption">{t("fate.window", months=window, first=oldest["date"])}</p>' if window else ""
+    note = f'<p class="caption">{t("fate.window", months=window, first=rows[0]["date"])}</p>' if window else ""
+    if picked:
+        note += (
+            f'<p class="caption">{t("fate.finding_note", n=integer(config.get(ctx.cfg, "findings.fate_min_n")))}</p>'
+        )
     return f"""{opening}
 <p>{summary}</p>{note}
 <figure class="plate">
@@ -57,14 +65,15 @@ def fate(ctx: Context) -> str:
 """
 
 
-def _row(ctx: Context, row: dict, top: int) -> str:
+def _row(ctx: Context, row: dict, top: int, picked: dict | None = None) -> str:
     n = row["n"] or 1
     cells = [row["active"], row["inactive"], row["untracked"] + row["unknown"], row["still_top"]]
     tds = "".join(f"<td>{percent(c / n)}</td>" for c in cells)
     date = row["date"]
     if row.get("receipt"):
         date = f'<a href="{ctx.href("receipts", anchor="r-" + row["receipt"][:12])}">{date}</a>'
-    return f'<tr><th scope="row">{date}</th><td>{integer(row["n"])}</td>{tds}</tr>'
+    here = f' id="{FATE_ANCHOR}" class="is-here"' if picked and picked["date"] == row["date"] else ""
+    return f'<tr{here}><th scope="row">{date}</th><td>{integer(row["n"])}</td>{tds}</tr>'
 
 
 def feedback(ctx: Context) -> str:

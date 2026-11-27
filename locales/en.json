@@ -136,7 +136,10 @@
     "rule": "Findings are chosen after the full computation, by a fixed rule: at least {n} assets in each of the two groups compared, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share inactive on CoinMarketCap. Pairs are taken largest gap first, no group appears in more than {per} of them, and at most {max} are shown.",
     "list_title": "Comparisons that pass the rule",
     "none": "No comparison passes the rule yet. The rule: at least {n} assets in each group, 95% intervals that do not overlap, and a gap of at least {d} percentage points in the share inactive on CoinMarketCap.",
-    "card": "{sa} against {sb} inactive on CoinMarketCap: a gap of {d} points."
+    "card": "{sa} against {sb} inactive on CoinMarketCap: a gap of {d} points.",
+    "fate_title": "The top {top} of {date}, today",
+    "fate_card": "{inactive} of the {n} assets ranked in the top {top} on {date} are inactive on CoinMarketCap today, {other} untracked or not listed, and {still} still in the top {top}.",
+    "fate_rule": "One more finding comes from the fate table, by its own fixed rule: the oldest snapshot whose ranking holds at least {n} assets."
   },
   "finding": {
     "sources_term": "Computed from",
@@ -170,7 +173,8 @@
     "col_other": "Untracked or not listed",
     "col_still_top": "Still top {top}",
     "download": "Download this table: {link}.",
-    "window": "The API plan this site runs on answers historical rankings for the last {months} months only, so this table starts at {first}. Each date links to its API call."
+    "window": "The API plan this site runs on answers historical rankings for the last {months} months only, so this table starts at {first}. Each date links to its API call.",
+    "finding_note": "The shaded row is the fate finding: the oldest snapshot with at least {n} ranked assets."
   },
   "feedback": {
     "title": "Feedback on the CoinMarketCap API",

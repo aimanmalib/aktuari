@@ -28,6 +28,7 @@ PATHS = {
 NAV = ("home", "search", "cohorts", "fate", "findings", "method", "receipts", "feedback")
 PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search"}
 DATA_ANCHOR = "data"
+FATE_ANCHOR = "fate-finding"  # the fate finding's row on the fate page (aktuari.fate.finding)
 DOWNLOADS = "data/"
 
 

@@ -247,7 +247,9 @@ class DownloadsAndPagesTest(unittest.TestCase):
             self.assertEqual(len(here), 2 * len(sharechart.FONT), "both groups singled out in each chart shape")
         home = self.read("")
         limit = config.get(self.cfg, "site.home_findings")
-        self.assertEqual(len(re.findall(r'<li class="card">', home)), min(limit, len(self.model["findings"])))
+        fate_card = int(bool(self.model["fate_finding"]))  # the fate finding is listed after the share findings
+        expected = min(limit, len(self.model["findings"])) + fate_card
+        self.assertEqual(len(re.findall(r'<li class="card">', home)), expected)
 
     def test_fate_page_and_empty_states(self):
         text = self.read("nasib")

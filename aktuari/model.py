@@ -18,7 +18,7 @@ from aktuari import config, fate, findings, groups, share
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 4  # 4: findings compare inactive shares (ADR 0016)
+SCHEMA_VERSION = 5  # 4: findings compare inactive shares (ADR 0016); 5: fate_finding (ADR 0018)
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -127,6 +127,7 @@ def build(
         dimensions[name], _ = groups.dimension(name, data[name], cfg, grouper, summarise, skipped)
     shares = share.build(dated, cfg, grouper)
     chosen = findings.select(shares["groups"], cfg, skipped)
+    fate_table = fate.table(history or [], current or {}, cfg)
     return {
         "schema": SCHEMA_VERSION,
         "snapshot_at": snapshot_at,
@@ -144,7 +145,8 @@ def build(
         "groups": dimensions,
         "findings": chosen,
         "tests_skipped": skipped,
-        "fate": fate.table(history or [], current or {}, cfg),
+        "fate": fate_table,
+        "fate_finding": fate.finding(fate_table, cfg),
         "receipts": [_receipt_row(r) for r in receipts],
     }
 
@@ -161,7 +163,18 @@ def check(model: dict) -> list[str]:
     errors = []
     if model.get("schema") != SCHEMA_VERSION:
         errors.append(f"schema: expected {SCHEMA_VERSION}, got {model.get('schema')!r}")
-    for key in ("snapshot_at", "source", "counts", "share", "overall", "groups", "findings", "fate", "receipts"):
+    for key in (
+        "snapshot_at",
+        "source",
+        "counts",
+        "share",
+        "overall",
+        "groups",
+        "findings",
+        "fate",
+        "fate_finding",
+        "receipts",
+    ):
         if key not in model:
             errors.append(f"missing key: {key}")
     if errors:

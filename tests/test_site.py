@@ -91,6 +91,18 @@ class SiteBuildTest(unittest.TestCase):
                 found = re.search(r"\{[a-z_]+\}", visible)
                 self.assertIsNone(found, f"unfilled placeholder in {code}/{key}/{slug}")
 
+    def test_the_fate_finding_is_a_card_and_a_marked_row(self):
+        found = self.model["fate_finding"]
+        self.assertTrue(found, "the fixture must carry a fate finding")
+        for code in self.codes:
+            prefix = "" if code == self.default else f"/{code}"
+            listing = self.page(code, "findings")
+            self.assertIn(f'href="{prefix}/nasib/#fate-finding"', listing)
+            self.assertIn(found["date"], listing)
+            table = self.page(code, "fate")
+            self.assertEqual(table.count('id="fate-finding" class="is-here"'), 1)
+            self.assertIn('<tr id="fate-finding" class="is-here"><th scope="row">', table)
+
     def test_numbers_link_to_their_source(self):
         for code in self.codes:
             receipts = pages.Context(fmt.Text(code, {}), self.cfg, self.model, config.ROOT, ()).href(

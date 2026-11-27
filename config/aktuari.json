@@ -61,9 +61,9 @@
     },
     "listings_historical": {
       "path": "/v1/cryptocurrency/listings/historical",
-      "note": "Snapshot dates = month_days of every year first_year..last_year plus the first day of each of the last recent_months months, before today. Dates older than plan_history_months are not asked for (null = no limit): the Basic plan answers 12 months only (FEEDBACK.md). A stored date is never fetched again.",
+      "note": "Snapshot dates = month_days of every year first_year..last_year plus the first day of each of the last recent_months months, before today. Dates older than plan_history_months are not asked for (null = no limit; the Basic plan answers 12 months only, FEEDBACK.md). The key has full history since the Startup upgrade (ADR 0018). A stored date is never fetched again.",
       "recent_months": 12,
-      "plan_history_months": 12,
+      "plan_history_months": null,
       "limit": 100,
       "first_year": 2014,
       "last_year": 2026,
@@ -159,7 +159,9 @@
     "require_non_overlapping_ci": true,
     "min_count": 3,
     "max_count": 5,
-    "order": []
+    "order": [],
+    "fate_min_n": 100,
+    "fate_note": "The fate finding is the oldest fate-table row with at least fate_min_n assets (a full top list), and only when the table is not cut to a plan window (PRD K9, section 5)."
   },
   "refresh": {
     "daily_time_local": "03:00",

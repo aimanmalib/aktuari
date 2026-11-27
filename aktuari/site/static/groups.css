@@ -208,3 +208,7 @@
   font-size: 1.05rem;
   margin: 1.4rem 0 0.4rem;
 }
+.fate tr.is-here th,
+.fate tr.is-here td {
+  background: var(--paper-2);
+}

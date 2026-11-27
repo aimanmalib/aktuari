@@ -20,6 +20,7 @@ RECENT = ["2025-12-01"] + [f"2026-{m:02d}-01" for m in range(1, 12)]
 class DatesTest(unittest.TestCase):
     def setUp(self):
         self.cfg = config.load()
+        self.cfg["api"]["listings_historical"]["plan_history_months"] = 12  # the Basic plan's window
 
     def test_months_before_clamps_to_a_shorter_month(self):
         self.assertEqual(history.months_before(date(2026, 3, 31), 1), date(2026, 2, 28))

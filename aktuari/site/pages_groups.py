@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.site import pages_cohorts, pages_receipts
-from aktuari.site.context import DATA_ANCHOR, Context
+from aktuari.site.context import DATA_ANCHOR, FATE_ANCHOR, Context
 from aktuari.site.fmt import integer, p_value, percent, percent_range, points, statistic
 
 
@@ -47,7 +47,8 @@ def finding_cards(ctx: Context, limit: int | None = None) -> str:
     """Findings as a list of short cards, or the selection rule while there are none."""
     t = ctx.t
     found = ctx.model["findings"][:limit] if limit else ctx.model["findings"]
-    if not found:
+    fate_card = _fate_card(ctx)
+    if not found and not fate_card:
         return f"<p>{t('findings.none', **_rule_values(ctx))}</p>"
     cards = []
     for finding in found:
@@ -60,7 +61,27 @@ def finding_cards(ctx: Context, limit: int | None = None) -> str:
             d=ctx.num(points(finding["diff_points"])),
         )
         cards.append(f'<li class="card"><a href="{href}">{_heading(ctx, finding)}</a><p>{line}</p></li>')
-    return f'<ol class="cards">{"".join(cards)}</ol>'
+    return f'<ol class="cards">{"".join(cards)}{fate_card}</ol>'
+
+
+def _fate_card(ctx: Context) -> str:
+    """The fate finding (PRD K9; aktuari.fate.finding) as one more card, linking to its row on the fate page."""
+    row = ctx.model.get("fate_finding")
+    if not row:
+        return ""
+    t, n = ctx.t, row["n"]
+    href = ctx.href("fate", anchor=FATE_ANCHOR)
+    line = t(
+        "findings.fate_card",
+        inactive=ctx.num(integer(row["inactive"])),
+        n=ctx.num(integer(n)),
+        top=row["top"],
+        date=ctx.num(row["date"]),
+        other=ctx.num(integer(row["untracked"] + row["unknown"])),
+        still=ctx.num(integer(row["still_top"])),
+    )
+    title = t("findings.fate_title", top=row["top"], date=row["date"])
+    return f'<li class="card"><a href="{href}">{title}</a><p>{line}</p></li>'
 
 
 def findings(ctx: Context) -> str:
@@ -73,6 +94,7 @@ def findings(ctx: Context) -> str:
 <section aria-labelledby="f-list">
   <h2 id="f-list">{t("findings.list_title")}</h2>
   {finding_cards(ctx)}
+  <p class="caption">{t("findings.fate_rule", n=integer(config.get(ctx.cfg, "findings.fate_min_n")))}</p>
 </section>
 """
 

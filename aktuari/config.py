@@ -96,6 +96,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "findings.min_count": int,
     "findings.max_count": int,
     "findings.order": list,
+    "findings.fate_min_n": int,
     "refresh.daily_time_local": str,
     "refresh.timezone": str,
     "refresh.basic_from": str,

@@ -72,9 +72,9 @@ class Routes:
         if path == api["listings_historical"]["path"]:
             if query["date"] <= self.history_from:
                 raise self._error("Your plan allows 12 months of historical access.")
-            # Ranks 1..n reversed by date so each date's order differs; id 11 (inactive today) leads.
+            # Id 11 (inactive today) leads; `last_updated` makes each date's body (and receipt) its own.
             ids = [11] + [r["id"] for r in self.lists["active"]]
-            ranked = [{"id": i, "cmc_rank": n + 1} for n, i in enumerate(ids)]
+            ranked = [{"id": i, "cmc_rank": n + 1, "last_updated": query["date"]} for n, i in enumerate(ids)]
             return self._reply(list(reversed(ranked)), 1)
         if path == api["info"]["path"]:
             ids = [int(i) for i in query["id"].split(",")]
@@ -108,6 +108,8 @@ class FetchTestCase(unittest.TestCase):
         self.root = Path(tmp.name)
         self.cfg = config.load()
         self.cfg["api"]["map"]["page_size"] = 3
+        # The fake answers history like the Basic plan (12 months); the live config may lift the window.
+        self.cfg["api"]["listings_historical"]["plan_history_months"] = 12
         self.cfg["api"]["info"]["batch_size"] = 4
         self.cfg["api"]["credits"]["info_ids_per_credit"] = 4
         self.cfg["definitions"]["min_n_per_curve"] = 2

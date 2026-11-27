@@ -136,7 +136,10 @@
     "rule": "Dapatan dipilih selepas kiraan penuh, ikut peraturan tetap: sekurang-kurangnya {n} aset dalam setiap satu daripada dua kumpulan yang dibanding, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang tidak aktif di CoinMarketCap. Pasangan diambil ikut jurang terbesar dahulu, tiada kumpulan muncul dalam lebih daripada {per} daripadanya, dan paling banyak {max} dipapar.",
     "list_title": "Perbandingan yang lulus peraturan",
     "none": "Belum ada perbandingan yang lulus peraturan. Peraturannya: sekurang-kurangnya {n} aset dalam setiap kumpulan, selang 95% yang tidak bertindih, dan jurang sekurang-kurangnya {d} mata peratus dalam bahagian yang tidak aktif di CoinMarketCap.",
-    "card": "{sa} berbanding {sb} tidak aktif di CoinMarketCap: jurang {d} mata."
+    "card": "{sa} berbanding {sb} tidak aktif di CoinMarketCap: jurang {d} mata.",
+    "fate_title": "{top} teratas pada {date}, hari ini",
+    "fate_card": "{inactive} daripada {n} aset dalam {top} teratas pada {date} kini tidak aktif di CoinMarketCap, {other} tidak dijejak atau tidak tersenarai, dan {still} masih dalam {top} teratas.",
+    "fate_rule": "Satu dapatan lagi datang daripada jadual nasib, dengan peraturan tetapnya sendiri: snapshot tertua yang kedudukannya mengandungi sekurang-kurangnya {n} aset."
   },
   "finding": {
     "sources_term": "Dikira daripada",
@@ -170,7 +173,8 @@
     "col_other": "Tidak dijejak atau tidak tersenarai",
     "col_still_top": "Masih {top} teratas",
     "download": "Muat turun jadual ini: {link}.",
-    "window": "Pelan API yang laman ini gunakan hanya menjawab kedudukan sejarah bagi {months} bulan terakhir, jadi jadual ini bermula pada {first}. Setiap tarikh memaut ke panggilan API-nya."
+    "window": "Pelan API yang laman ini gunakan hanya menjawab kedudukan sejarah bagi {months} bulan terakhir, jadi jadual ini bermula pada {first}. Setiap tarikh memaut ke panggilan API-nya.",
+    "finding_note": "Baris berlorek ialah dapatan nasib: snapshot tertua dengan sekurang-kurangnya {n} aset berkedudukan."
   },
   "feedback": {
     "title": "Maklum balas tentang API CoinMarketCap",

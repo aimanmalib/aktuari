@@ -16,7 +16,10 @@ class RecomputeTest(FetchTestCase):
         super().setUp()
         # Small enough that every group has a share and some pairs become findings, so all of it is compared.
         self.cfg["share"]["min_n_per_group"] = 1
-        self.cfg["findings"].update(min_n_per_group=1, min_diff_points=0, require_non_overlapping_ci=False)
+        self.cfg["findings"].update(
+            min_n_per_group=1, min_diff_points=0, require_non_overlapping_ci=False, fate_min_n=1
+        )
+        self.cfg["api"]["listings_historical"]["plan_history_months"] = None
         self.run_fetch()
         self.model, _, _ = compute.compute(self.store, self.cfg)
         self.database, self.raw = self.root / "a.sqlite", self.root / "mentah"
@@ -39,6 +42,18 @@ class RecomputeTest(FetchTestCase):
         self.assertTrue(any(d.startswith("share.overall.inactive:") for d in differences), differences)
         statistic = f"findings.{model['findings'][0]['id']}.statistic:"
         self.assertTrue(any(d.startswith(statistic) for d in differences), differences)
+
+    def test_the_fate_finding_is_recounted_from_its_listing(self):
+        self.assertTrue(self.model["fate_finding"], "the fixture must yield a fate finding so it is compared too")
+        self.assertEqual(self.recount()["differences"], [])
+        model = copy.deepcopy(self.model)
+        model["fate_finding"]["inactive"] += 1
+        self.assertIn("fate_finding.inactive", "\n".join(self.recount(model)["differences"]))
+        later = self.model["fate"]["rows"][-1]
+        model = copy.deepcopy(self.model)
+        model["fate_finding"] = {**later, "id": f"fate-{later['date']}", "top": self.model["fate"]["top"]}
+        differences = self.recount(model)["differences"]
+        self.assertTrue(any(d.startswith("fate_finding.date is the oldest") for d in differences), differences)
 
     def test_a_group_moved_between_keys_is_named(self):
         model = copy.deepcopy(self.model)

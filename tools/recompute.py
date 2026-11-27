@@ -4,7 +4,8 @@
 reads the receipts the model says it was computed from (`source.data_receipts`) straight from the SQLite file, opens
 each raw gzip body, checks its SHA-256 against the receipt, and counts again with its own code: statuses, the share
 inactive on CoinMarketCap overall and per group (quarter of `share.birth_field`, primary tag, chain, using the frozen
-lists in config), the Wilson intervals, and each published finding's rule and test. Only `aktuari.config` is shared
+lists in config), the Wilson intervals, each published finding's rule and test, and the fate finding's row (the
+historical top list against today's statuses and ranks). Only `aktuari.config` is shared
 with the pipeline (to read the same settings).
 
     python tools/recompute.py [--config config/aktuari.json] [--model data/model.json]
@@ -182,6 +183,50 @@ class Comparison:
             self.differences.append(f"{where}: model {published!r}, recomputed {recomputed!r}")
 
 
+def fate_rows(bodies: list[dict], assets: dict[int, dict], cfg: dict) -> dict[str, dict]:
+    """date -> {sha, n, active, inactive, untracked, unknown, still_top}: each historical top list counted again
+    against today's map statuses and the latest `listings/latest` ranks (PRD K8)."""
+    api = cfg["api"]
+    top = api["listings_historical"]["limit"]
+    latest = [b for b in bodies if b["endpoint"] == api["listings_latest"]["path"]]
+    ranks = {}
+    if latest:
+        ranks = {r["id"]: r.get("cmc_rank") for r in max(latest, key=lambda b: b["at"])["body"].get("data") or []}
+    rows = {}
+    for item in sorted(bodies, key=lambda b: b["at"]):
+        if item["endpoint"] != api["listings_historical"]["path"]:
+            continue
+        listed = [r for r in item["body"].get("data") or [] if isinstance(r.get("id"), int)]
+        listed.sort(key=lambda r: (r["cmc_rank"] if isinstance(r.get("cmc_rank"), int) else math.inf, r["id"]))
+        row = {"sha": item["sha"], "n": 0, "active": 0, "inactive": 0, "untracked": 0, "unknown": 0, "still_top": 0}
+        for listing in listed[:top]:
+            status = assets.get(listing["id"], {}).get("status")
+            status = status if status in ("active", "inactive", "untracked") else "unknown"
+            row["n"] += 1
+            row[status] += 1
+            rank = ranks.get(listing["id"])
+            row["still_top"] += int(status == "active" and rank is not None and rank <= top)
+        rows[item["params"]["date"]] = row
+    return rows
+
+
+def compare_fate(model: dict, rows: dict[str, dict], cfg: dict, result: Comparison) -> None:
+    """The fate finding: its counts again, and that it is the oldest row with at least `findings.fate_min_n` assets."""
+    found = model.get("fate_finding")
+    if not found:
+        return
+    again = rows.get(found["date"])
+    if again is None:
+        result.same(f"fate_finding.{found['date']} listing", "present", "missing")
+        return
+    result.same("fate_finding.receipt", found.get("receipt"), again["sha"])
+    for name in ("n", "active", "inactive", "untracked", "unknown", "still_top"):
+        result.same(f"fate_finding.{name}", found[name], again[name])
+    least = cfg["findings"]["fate_min_n"]
+    oldest = min((day for day, row in rows.items() if row["n"] >= least), default=None)
+    result.same("fate_finding.date is the oldest full list", found["date"], oldest)
+
+
 def compare(model: dict, counts: dict, cfg: dict) -> Comparison:
     result = Comparison()
     for status, n in model["counts"]["by_status"].items():
@@ -231,14 +276,15 @@ def run(cfg: dict, model: dict, database: Path, raw_dir: Path) -> dict:
         raise InputError("groups are not frozen in config; the recount needs the frozen tag and chain lists")
     wanted = set(model["source"]["data_receipts"])
     bodies, problems = read_bodies(database, raw_dir, wanted)
-    counts = tally(assets_from(bodies, cfg), cfg)
-    result = compare(model, counts, cfg)
+    assets = assets_from(bodies, cfg)
+    result = compare(model, tally(assets, cfg), cfg)
+    compare_fate(model, fate_rows(bodies, assets, cfg), cfg, result)
     return {
         "snapshot_at": model["snapshot_at"],
         "receipts": len(wanted),
         "bodies_checked": len(bodies),
         "numbers_checked": result.checked,
-        "findings": len(model["findings"]),
+        "findings": len(model["findings"]) + int(bool(model.get("fate_finding"))),
         "differences": problems + result.differences,
     }
 
