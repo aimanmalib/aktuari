@@ -6,6 +6,8 @@ The preview image and favicon are committed files made by `tools/social_assets.p
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -22,7 +24,8 @@ def head(ctx, title: str, description: str) -> str:
     cfg, t = ctx.cfg, ctx.t
     base = config.get(cfg, "site.url").rstrip("/")
     width, height = config.get(cfg, "social.image_size")
-    image = f"{base}/{config.get(cfg, 'social.image')}"
+    name = config.get(cfg, "social.image")
+    image = f"{base}/{name}?v={image_version(name)}"
     tags = [
         f'<link rel="icon" href="/{FAVICON_TARGET}" sizes="any">',
         f'<link rel="icon" href="/{ICON_TARGET}" type="image/svg+xml">',
@@ -43,6 +46,12 @@ def head(ctx, title: str, description: str) -> str:
         f'<meta name="twitter:image:alt" content="{t("meta.image_alt")}">',
     ]
     return "\n".join(tags)
+
+
+@functools.lru_cache(maxsize=4)
+def image_version(name: str) -> str:
+    """A short hash of the preview image, so a new image gets a new URL past CDN and chat-app caches."""
+    return hashlib.sha256((Path(__file__).resolve().parent / name).read_bytes()).hexdigest()[:12]
 
 
 def copy_icons(cfg: dict, root: Path, staging: Path) -> None:

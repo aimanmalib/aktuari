@@ -18,6 +18,8 @@ screenshots were taken before 0020 and 0021 and showed the old look (capitalised
   the README screenshots (`social.readme_shots`: Chromium 1440×900 and WebKit iPhone 13, light theme, first screen)
   next to the preview image, so every committed picture of the site comes from one of two scripts. The preview image
   has a size cap, `social.image_max_kb`, checked by the tests.
+- The `og:image` and `twitter:image` URLs carry `?v=<hash of the image>`, like the stylesheets: the CDN keeps images
+  for hours and chat apps keep previews longer, so a new image needs a new URL.
 - Order: frames first, deploy, then the preview image and README shots from the deployed page, so the frames inside
   them are the new ones.
 

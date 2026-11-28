@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import struct
 import tempfile
 import unittest
@@ -57,7 +58,9 @@ class SocialTagsTest(unittest.TestCase):
 
     def test_every_page_has_a_preview_naming_itself(self):
         base = config.get(self.cfg, "site.url").rstrip("/")
-        image = f"{base}/{config.get(self.cfg, 'social.image')}"
+        name = config.get(self.cfg, "social.image")
+        digest = hashlib.sha256((config.ROOT / "aktuari" / "site" / name).read_bytes()).hexdigest()[:12]
+        image = f"{base}/{name}?v={digest}"
         for path in self.written:
             meta = self.meta(path)
             relative = "/" + str(path.parent.relative_to(self.out)).removeprefix(".") + "/"
