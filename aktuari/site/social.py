@@ -1,4 +1,4 @@
-"""Link previews and icons: Open Graph and Twitter card tags, the favicon and the SVG icon.
+"""Link previews and icons: Open Graph and Twitter card tags, robots.txt, the favicon and the SVG icon.
 
 The preview image and favicon are committed files made by `tools/social_assets.py` from the live site and
 `brand/logo.svg`; this module only points at them and copies the icons to where browsers look for them.
@@ -14,6 +14,7 @@ from aktuari.site.fmt import esc
 
 ICON_TARGET = "static/icon.svg"
 FAVICON_TARGET = "favicon.ico"
+ROBOTS_TARGET = "robots.txt"
 
 
 def head(ctx, title: str, description: str) -> str:
@@ -49,3 +50,15 @@ def copy_icons(cfg: dict, root: Path, staging: Path) -> None:
     static = Path(__file__).resolve().parent
     shutil.copyfile(static / config.get(cfg, "social.favicon"), staging / FAVICON_TARGET)
     shutil.copyfile(root / config.get(cfg, "social.icon"), staging / ICON_TARGET)
+
+
+def robots(cfg: dict) -> str:
+    """robots.txt: the link-preview bots get their own group, so a later `User-agent: *` block cannot hide the
+    preview card from them; everyone else may read the whole site."""
+    lines = [f"User-agent: {bot}" for bot in config.get(cfg, "site.preview_bots")]
+    lines += ["Allow: /", "", "User-agent: *", "Allow: /"]
+    return "\n".join(lines) + "\n"
+
+
+def write_robots(cfg: dict, staging: Path) -> None:
+    (staging / ROBOTS_TARGET).write_text(robots(cfg), encoding="utf-8")

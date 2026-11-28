@@ -29,6 +29,12 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.demo_commands": list,
     "site.faq": list,
     "site.live_proof_asset": int,
+    "site.preview_bots": list,
+    "social.image_max_kb": int,
+    "social.readme_shots.desktop.path": str,
+    "social.readme_shots.desktop.viewport": list,
+    "social.readme_shots.mobile.path": str,
+    "social.readme_shots.mobile.device": str,
     "site.shots.dir": str,
     "site.shots.max_kb": int,
     "site.shots.phone.path": str,
@@ -223,6 +229,7 @@ def validate(cfg: dict) -> list[str]:
         "site.share_year_step.wide",
         "site.share_year_step.narrow",
         "site.shots.max_kb",
+        "social.image_max_kb",
         "site.shots.phone.out_width",
         "site.shots.browser.out_width",
     ):
@@ -241,13 +248,16 @@ def validate(cfg: dict) -> list[str]:
 
 
 def _site_errors(cfg: dict) -> list[str]:
-    """The home page lists: FAQ ids, demo commands, frame paths and the browser viewport."""
+    """The home page lists: FAQ ids, demo commands, preview bots, frame paths and the browser viewport."""
     errors = []
     faq = get(cfg, "site.faq")
     if not faq or not all(isinstance(k, str) and k.isidentifier() for k in faq) or len(set(faq)) != len(faq):
         errors.append("site.faq must be a non-empty list of distinct ids (letters, digits, _)")
     if not get(cfg, "site.demo_commands") or not all(isinstance(c, str) and c for c in get(cfg, "site.demo_commands")):
         errors.append("site.demo_commands must be a non-empty list of commands")
+    bots = get(cfg, "site.preview_bots")
+    if not bots or not all(isinstance(b, str) and b and not any(c.isspace() or c in ":#" for c in b) for b in bots):
+        errors.append("site.preview_bots must be a non-empty list of user-agent tokens (no spaces, ':' or '#')")
     video = get(cfg, "site.video_url")
     if video and not video.startswith("https://"):
         errors.append("site.video_url must be empty or an https:// URL")

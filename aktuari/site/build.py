@@ -178,6 +178,7 @@ def build(
         search_index.write(index, staging / config.get(cfg, "search.index_dir"))
         shutil.copytree(STATIC, staging / "static")
         social.copy_icons(cfg, root, staging)
+        social.write_robots(cfg, staging)
         urls = {
             "css": "".join(
                 f'<link rel="stylesheet" href="/static/{name}?v={asset_version(STATIC / name)}">'

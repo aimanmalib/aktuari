@@ -17,6 +17,7 @@
     "demo_commands": ["git clone https://github.com/aimanmalib/aktuari && cd aktuari", "demo/run.sh"],
     "faq": ["inactive", "share", "source", "untracked", "finding", "fresh", "advice"],
     "live_proof_asset": 1,
+    "preview_bots": ["facebookexternalhit", "Facebot", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"],
     "shots": {
       "note": "Real screenshots of the live site in the home page device frames. Made by e2e/frames.py into static/shots (relative to aktuari/site), one per frame and theme, WebP no larger than max_kb.",
       "dir": "static/shots",
@@ -28,6 +29,11 @@
   "social": {
     "image": "static/social.png",
     "image_size": [1200, 630],
+    "image_max_kb": 300,
+    "readme_shots": {
+      "desktop": {"path": "docs/images/screenshot-desktop.png", "viewport": [1440, 900]},
+      "mobile": {"path": "docs/images/screenshot-mobile.png", "device": "iPhone 13"}
+    },
     "twitter_card": "summary_large_image",
     "favicon": "static/favicon.ico",
     "favicon_sizes": [16, 32, 48],

@@ -77,6 +77,22 @@ class SocialTagsTest(unittest.TestCase):
         preview = (self.out / config.get(self.cfg, "social.image")).read_bytes()
         self.assertEqual(list(social_assets.png_size(preview)), config.get(self.cfg, "social.image_size"))
 
+        self.assertLessEqual(len(preview), config.get(self.cfg, "social.image_max_kb") * 1024)
+
+    def test_robots_gives_each_preview_bot_its_own_group_before_everyone(self):
+        text = (self.out / social.ROBOTS_TARGET).read_text(encoding="utf-8")
+        groups = [block.splitlines() for block in text.strip().split("\n\n")]
+        bots = config.get(self.cfg, "site.preview_bots")
+        self.assertEqual(groups[0], [f"User-agent: {bot}" for bot in bots] + ["Allow: /"])
+        self.assertEqual(groups[-1], ["User-agent: *", "Allow: /"])
+        self.assertNotIn("Disallow", text)
+
+    def test_config_refuses_a_bot_that_would_break_robots(self):
+        for bad in ([], ["Two words"], ["Bot: x"], [""]):
+            cfg = config.load()
+            cfg["site"]["preview_bots"] = bad
+            self.assertTrue(any("preview_bots" in e for e in config.validate(cfg)), bad)
+
 
 if __name__ == "__main__":
     unittest.main()
