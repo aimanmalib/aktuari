@@ -91,6 +91,15 @@ def proof_flow(page, base: str, path: str, require_live: bool) -> dict:
     return result
 
 
+# The opening screen at any width: the navigation is one row (no wrapped second block) and the device frames
+# start inside the first viewport, so the product is seen without scrolling.
+FIRST_SCREEN_JS = """(() => {
+  const links = [...document.querySelectorAll('.nav li')].map(li => li.offsetTop);
+  const stage = document.querySelector('.stage').getBoundingClientRect();
+  return new Set(links).size === 1 && stage.top + 80 < window.innerHeight;
+})()"""
+
+
 def home_flow(page, base: str, prefix: str) -> dict:
     """The home page: two device frames with a loaded shot each, every question opened after scrolling without
     horizontal overflow, and the latest-snapshot block in its read, empty and failed states (?keadaan=)."""
@@ -105,6 +114,7 @@ def home_flow(page, base: str, prefix: str) -> dict:
         result["shots_loaded"] = page.evaluate(
             "[...document.querySelectorAll('.stage .shot')].filter(i => i.offsetParent && i.naturalWidth > 0).length"
         )
+        result["first_screen"] = page.evaluate(FIRST_SCREEN_JS)
         page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         page.evaluate("document.querySelectorAll('.faq details').forEach(d => d.open = true)")
         result["questions"] = page.locator(".faq details[open]").count()
@@ -121,6 +131,7 @@ def home_flow(page, base: str, prefix: str) -> dict:
         result.get("lang") == (prefix.strip("/") or "en")
         and result.get("frames") == 2
         and result.get("shots_loaded") == 2
+        and result.get("first_screen") is True
         and result.get("questions", 0) >= 5
         and result.get("overflow") is False
         and result["states"] == {"ada": "ada", "kosong": "kosong", "ralat": "ralat"}

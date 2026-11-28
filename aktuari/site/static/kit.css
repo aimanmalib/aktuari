@@ -154,7 +154,8 @@ html {
   }
 }
 
-/* Phones: mark and tools on one row, the navigation wraps on its own rows below. */
+/* Phones: mark and tools on one row, the navigation on one row below it that scrolls sideways (fading at the
+   right edge) instead of wrapping into a second block above the headline. */
 @media (max-width: 760px) {
   .masthead-inner {
     flex-wrap: wrap;
@@ -169,7 +170,19 @@ html {
     font-size: 0.9rem;
   }
   .nav ul {
+    flex-wrap: nowrap;
     gap: 0 calc(var(--jarak-unit) * 1.75);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-right: calc(var(--jarak-unit) * 3);
+    mask-image: linear-gradient(to right, var(--teks) calc(100% - var(--jarak-unit) * 4), transparent);
+  }
+  .nav ul::-webkit-scrollbar {
+    display: none;
+  }
+  .nav li {
+    flex: none;
   }
 }
 

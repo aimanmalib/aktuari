@@ -254,6 +254,24 @@ body:has(.page-home) .colophon {
   color: var(--teks-redup);
   max-width: 46ch !important;
 }
+/* Below the two-column width the product comes straight after the headline, so the frames share the first
+   screen with it; the lede, search and actions follow. */
+@media (max-width: 959.98px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .hero-text {
+    display: contents;
+  }
+  .hero-text > :nth-child(n + 3) {
+    order: 2;
+  }
+  .hero .stage {
+    order: 1;
+    margin: calc(var(--jarak-unit) * 1) 0 calc(var(--jarak-unit) * 4);
+  }
+}
 @media (min-width: 960px) {
   .hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
