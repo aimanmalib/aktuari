@@ -20,6 +20,16 @@ with an automatic restart policy.
 - `tests/test_deploy.py` checks both: the interval, retries, start period and start interval bounds, and that
   `compileall` runs before `USER`.
 
+## Result
+
+Measured on the live container after deploying `129a346`:
+
+- Docker reports `Interval` 120 s, `StartPeriod` 30 s, `StartInterval` 2 s, `Retries` 3.
+- Time from container start to the first passing check: 2.8 s.
+- Health-check CPU over a 300-second window: 0.015 cores before, 0.001 cores after (about 0.35 s to about 0.10 s
+  of CPU per check).
+- Every public page returned 200 after the deploy.
+
 ## Rollback
 
 Run `deploy/deploy.sh --rollback` to return to the previous image and settings. To undo in code, revert the commit
