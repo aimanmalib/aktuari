@@ -80,6 +80,18 @@ class ImageAndRouteTest(unittest.TestCase):
         self.assertEqual(re.findall(r"container_name: (\S+)", text), ["aktuari"])
         self.assertIn("read_only: true", text)
 
+    def test_health_check_is_sparse_but_fast_at_start_and_cheap(self):
+        block = (DEPLOY / "compose.yaml").read_text().split("    healthcheck:\n", 1)[1].split("    networks:", 1)[0]
+        values = dict(re.findall(r"^      (\w+): (\d+)s?$", block, re.M))
+        self.assertEqual(int(values["interval"]), 120)
+        self.assertLessEqual(int(values["retries"]), 3)
+        self.assertGreaterEqual(int(values["start_period"]), 30)
+        self.assertTrue(0 < int(values["start_interval"]) <= 3)
+        dockerfile = (ROOT / "Dockerfile").read_text()
+        compile_at = dockerfile.find("python -m compileall")
+        self.assertGreater(compile_at, 0)
+        self.assertLess(compile_at, dockerfile.index("\nUSER "))
+
     def test_route_has_one_host_per_router_and_compresses_https(self):
         text = (DEPLOY / "traefik.yaml.tmpl").read_text()
         self.assertEqual(text.count("rule: Host(`@DOMAIN@`)"), 2)

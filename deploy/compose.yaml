@@ -20,10 +20,12 @@ services:
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/', timeout=5)"]
-      interval: 30s
+      # Checked every 2 s while the container starts, so a deploy sees "healthy" in seconds, then every 120 s.
+      interval: 120s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 30s
+      start_interval: 2s
     networks: [proxy]
 
 networks:

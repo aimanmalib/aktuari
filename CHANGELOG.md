@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The web container's health check runs every 120 s instead of 30 s, every 2 s during start-up, and the image
+  carries precompiled standard-library bytecode so each check is cheaper (decision 0024).
 - `deploy/cron.sh install|remove` edit the crontab through the host's locked tools `cron-buang-tag` and
   `cron-tambah-baris` (folder `AKTUARI_CRON_TOOLS` in `deploy/hos.env`) instead of `crontab -l | grep -v | crontab -`:
   a failed read no longer installs an empty crontab, and lines that are already right are not rewritten.

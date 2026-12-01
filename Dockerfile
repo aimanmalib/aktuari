@@ -13,6 +13,10 @@ COPY . .
 # snapshot has been built into data/site by the daily refresh (deploy/refresh.sh).
 RUN python -m aktuari semak && python -m aktuari bina --fixture --out /app/_site
 
+# Precompile the standard library. The base image ships without its bytecode, and the container runs read-only
+# with PYTHONDONTWRITEBYTECODE, so every health check would otherwise compile urllib and its imports from source.
+RUN python -m compileall -q -j0 /usr/local/lib/python3.*
+
 USER 1000:1000
 EXPOSE 8080
 ENTRYPOINT ["sh", "deploy/entrypoint.sh"]
