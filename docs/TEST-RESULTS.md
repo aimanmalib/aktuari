@@ -10,8 +10,8 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 |---|---|---|---|---|
 | H1 | Active + inactive assets with a usable birth date (`date_added`) | ≥ 95 %, n per status | 9,640 of 9,640 (100 %); active 7,890, inactive 1,750, untracked 29,710 counted apart (F1b, snapshot 2026-11-23T13:48:23Z) | met |
 | H2 | Kaplan–Meier, Greenwood log-log band and log-rank against lifelines | difference ≤ 1e-6 | largest 2.1e-14 (H2) | met |
-| H3 | `make check` offline from the fixture | green, < 60 s | green; 9 s on the remote runner (K1c), 127 s on the shared build host at load 30 | met on the runner, not on the busy host |
-| H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | 9 of 9 pages 200; p95 413 ms; 0 overflow in 107 browser checks (F1b) | met |
+| H3 | `make check` offline from the fixture | green, < 60 s | green; 296 tests, 11 s on the remote runner at release (H3 and H4); 109 s in a clean copy on the shared build host (J3) | met on the runner, not on the busy host |
+| H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | at release: 9 of 9 pages 200; p95 827 ms then 413 ms in two runs of 20; 0 failed of 113 browser checks (H3 and H4) | pages and overflow met; p95 met on one of two runs |
 | H5 | Credits per day after 2026-12-09T23:59Z (Basic mode), mean of 3 daily refreshes | ≤ 300 | simulated only: 10 credits for 12 planned calls (below); the measured mean is due after 2026-12-12 | simulated, not yet measured |
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
@@ -36,6 +36,22 @@ The nightly refresh of 2 December 2026 (19:00 UTC cron, image `129a346`) on the 
 
 Against the first real build (F1b, 23 November): 58 more assets, 1 more inactive, 115 fewer active + inactive
 assets, the headline share up 0.2 points. The demo video was recorded on 23 November and shows the F1b numbers.
+
+## H3 and H4: offline check and live site at release (2026-12-03, 12:21–12:45 UTC)
+
+Release commit `45bc946` (tag `v1.0.0`). The live site served the snapshot of 2026-12-02T19:00:40Z (see J3 above).
+Load average on the shared build host was 26–37 during these runs.
+
+| Measure | Value |
+|---|---|
+| H3: `make check` on the remote runner (`.depot/workflows/gerbang.yml`, `scripts/gerbang-ujian.sh`) | 296 tests, OK, ruff clean, sample site built (9,364 pages); 11 s for the whole check |
+| H4: 9 main pages (`/`, `/ms/`, `/cari/`, `/kaedah/`, `/resit/`, `/maklum-balas/`, `/dapatan/`, `/kohort/`, `/nasib/`) with `curl` from the host | HTTP 200 on all 9; `/` `Cache-Control: no-cache, no-transform` |
+| H4: time to first byte on `/`, 20 requests, 12:21 UTC | p50 398 ms, p95 827 ms, max 890 ms (target p95 < 500 ms: not met) |
+| H4: the same, again at 12:32 UTC | p50 276 ms, p95 413 ms, max 485 ms (met) |
+| H4: browser checks on the live site (`e2e/shots.py https://aktuari.sasateguh.com --require-live-proof --symbol PEPE`) | 113 checks, 0 failed: Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px, English and Malay; no horizontal overflow, 0 console errors |
+
+The two time-to-first-byte runs differ by a factor of two with no change to the site; the host is shared with other
+services, so one run of 20 requests is not a stable p95.
 
 ## F1: full history on the Startup plan and the fate finding (2026-11-27, 00:30–00:45 UTC)
 

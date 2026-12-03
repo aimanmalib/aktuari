@@ -38,6 +38,12 @@ class ResultsSummaryTest(unittest.TestCase):
         self.assertEqual((used, total), tuple(map(_num, birth)))
         self.assertEqual(total, _num(mapped[0]) + _num(mapped[1]))
 
+    def test_every_measure_has_a_section_heading(self):
+        headings = "\n".join(line for line in self.text.splitlines() if line.startswith("#"))
+        for measure in ("H1", "H2", "H3", "H4", "H5", "H6", "H7"):
+            with self.subTest(measure=measure):
+                self.assertRegex(headings, rf"\b{measure}\b")
+
 
 if __name__ == "__main__":
     unittest.main()
