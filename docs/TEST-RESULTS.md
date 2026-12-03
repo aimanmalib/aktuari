@@ -32,6 +32,7 @@ The nightly refresh of 2 December 2026 (19:00 UTC cron, image `129a346`) on the 
 | Findings | native 67.8 % (1,458 of 2,149) vs Solana 0.1 % (1 of 1,449), χ² 1649.1; no tag 67.7 % (1,719 of 2,539) vs `solana-ecosystem` 0.0 % (0 of 1,195), χ² 1499.3 |
 | Fate table | 37 dates (one new: 2026-12-01); top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100 |
 | Pages built | 19,226 |
+| Unit suite in a clean copy of the release commit (`git archive`, 3 December) | 296 tests, OK, 109 s; the sample site builds in the same run |
 
 Against the first real build (F1b, 23 November): 58 more assets, 1 more inactive, 115 fewer active + inactive
 assets, the headline share up 0.2 points. The demo video was recorded on 23 November and shows the F1b numbers.

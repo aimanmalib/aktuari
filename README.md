@@ -157,11 +157,11 @@ live site are on the [receipts page](https://aktuari.sasateguh.com/resit/).
 
 ## Tests and measured results
 
-Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 to 23 November 2026.
+Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 November to 3 December 2026.
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 254 tests, OK, and the sample site builds in the same run; also run on CI from a clean checkout |
+| Unit tests (`make check`, offline) | 296 tests, OK, and the sample site builds in the same run (clean copy, 3 December); also run on CI from a clean checkout |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Full fetch and build on the server | 395 credits, 39,350 of 39,350 assets received, 19,456 pages; 14 min 24 s from fetch to the new site live |
