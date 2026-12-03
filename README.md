@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/aktuari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/aktuari" alt="Licence: MIT"></a></p>
 
 <p align="center"><b>Mortality tables for every coin CoinMarketCap has ever tracked.</b> · <i>Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap.</i><br>
-<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="#check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Aktuari home page on desktop: the headline share, a search box, and a cohort page and an asset page in a browser and a phone frame"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Aktuari home page on an iPhone"></p>
@@ -31,28 +31,30 @@ behind it.
 ## Where it stands today
 
 The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
-Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live
-on 23 November 2026 (snapshot 13:48 UTC); a cron job refreshes it every night at 03:00 Malaysia time.
+Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live on 23 November 2026; a
+cron job refreshes it every night at 03:00 Malaysia time, so the numbers below move a little each day. They are from
+the snapshot of 2 December 2026, 19:00 UTC. The demo video was recorded on 23 November, when the headline read 18.2%.
 
-- **Catalogue:** 39,350 assets: 7,890 active, 1,750 inactive and 29,710 untracked. Untracked assets are listed
+- **Catalogue:** 39,408 assets: 7,774 active, 1,751 inactive and 29,883 untracked. Untracked assets are listed
   without a market, so they are counted on their own and left out of every share.
-- **Headline:** 1,750 of the 9,640 active and inactive assets are inactive on CoinMarketCap: 18.2% (95% interval
-  17.4–18.9%).
+- **Headline:** 1,751 of the 9,525 active and inactive assets are inactive on CoinMarketCap: 18.4% (95% interval
+  17.6–19.2%).
 - **Groups:** 32 quarters added, 9 tags and 9 chains have at least 100 assets and get a share.
-- **Findings:** 2 pairs pass the rule; the target was 3 to 5. Native coins are inactive at 68.0% (1,458 of 2,145)
-  against 0.1% for Solana tokens (1 of 1,488); assets with no tag at 67.2% (1,718 of 2,555) against 0.0% for the
-  `solana-ecosystem` tag (0 of 1,223). The two overlap: most native coins carry no tag. A third finding comes from
+- **Findings:** 2 pairs pass the rule; the target was 3 to 5. Native coins are inactive at 67.8% (1,458 of 2,149)
+  against 0.1% for Solana tokens (1 of 1,449); assets with no tag at 67.7% (1,719 of 2,539) against 0.0% for the
+  `solana-ecosystem` tag (0 of 1,195). The two overlap: most native coins carry no tag. A third finding comes from
   the fate table (below).
-- **One full fetch:** 395 credits and about 14 minutes, one call at a time.
-- **Top 100 fate, from 2014:** `listings/historical` for 36 dates, 1 January and 1 July from 2014-01-01 and the
-  first of each of the last 12 months (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding: of
-  the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
-  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-11-26). No top 100 from 2019-01-01 on
+- **One full fetch:** 408 calls and 397 credits on 2 December, one call at a time; the whole nightly refresh, from
+  the first call to the new site, took 15 minutes.
+- **Top 100 fate, from 2014:** `listings/historical` for 37 dates, 1 January and 1 July from 2014-01-01 and the
+  first of each month since December 2025 (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding:
+  of the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
+  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-12-02). No top 100 from 2019-01-01 on
   holds an asset that is inactive today.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
-## Check it in 60 seconds
+## For judges: check it in 60 seconds
 
 The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 seconds" list. The same path:
 

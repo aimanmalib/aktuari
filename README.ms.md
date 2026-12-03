@@ -29,19 +29,21 @@ panggilan API di belakangnya.
 ## Keadaan hari ini
 
 Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026
-(snapshot 13:48 UTC) dan disegarkan setiap malam pukul 03:00 waktu Malaysia.
+dan disegarkan setiap malam pukul 03:00 waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari
+snapshot 2 Disember 2026, 19:00 UTC. Video demo dirakam pada 23 November, ketika tajuk berbunyi 18.2%.
 
-- Katalog: 39,350 aset: 7,890 aktif, 1,750 tidak aktif, 29,710 tidak dijejak (dikira berasingan, tidak masuk bahagian).
-- Tajuk: 1,750 daripada 9,640 aset aktif dan tidak aktif kini tidak aktif di CoinMarketCap: 18.2% (selang 95%
-  17.4–18.9%).
-- Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 68.0% berbanding token Solana 0.1%; aset
-  tanpa tag 67.2% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
+- Katalog: 39,408 aset: 7,774 aktif, 1,751 tidak aktif, 29,883 tidak dijejak (dikira berasingan, tidak masuk bahagian).
+- Tajuk: 1,751 daripada 9,525 aset aktif dan tidak aktif kini tidak aktif di CoinMarketCap: 18.4% (selang 95%
+  17.6–19.2%).
+- Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 67.8% berbanding token Solana 0.1%; aset
+  tanpa tag 67.7% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
   Dapatan ketiga datang daripada jadual nasib (di bawah).
-- Satu ambilan penuh: 395 kredit, kira-kira 14 minit.
+- Satu ambilan penuh: 408 panggilan, 397 kredit pada 2 Disember; segar semula malam itu, dari panggilan pertama
+  hingga laman baharu, mengambil 15 minit.
 - Nasib 100 teratas, dari 2014: kunci menjawab sebagai pelan Startup sejak 24 November 2026, jadi `listings/historical`
-  diambil bagi 36 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan, 24 kredit pada 27 November). Dapatan nasib:
+  diambil bagi 37 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan, 24 kredit pada 27 November). Dapatan nasib:
   daripada 100 teratas 2014-07-01, 100 teratas penuh yang tertua, 47 kini tidak aktif di CoinMarketCap, 23 tidak
-  dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas (katalog 2026-11-26).
+  dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas (katalog 2026-12-02).
 
 ## Cuba sendiri
 

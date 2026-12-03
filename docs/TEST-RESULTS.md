@@ -16,6 +16,26 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## J3: the numbers in the README at release (snapshot 2026-12-02T19:00:40Z)
+
+The nightly refresh of 2 December 2026 (19:00 UTC cron, image `129a346`) on the live server. Source: the built
+`model.json` (`counts`, `share.overall`, `share.groups`, `findings`, `fate`, `fate_finding`) and the refresh log.
+
+| Measure | Value |
+|---|---|
+| Refresh | first call 19:00:40 UTC, new site live 19:15:47 UTC: 15 min |
+| Calls and credits (`/v1/key/info` used today, before → after) | 408 calls; 0 → 397 credits |
+| `map` | active 7,774 · inactive 1,751 · untracked 29,883 = 39,408 ids; `info` 39,408 requested, 39,408 received |
+| `date_added` | 9,525 of 9,525 active + inactive assets (`no_birth` 0) |
+| Inactive share, all tracked assets | 1,751 of 9,525 = 18.4 % (95 % Wilson interval 17.6–19.2 %) |
+| Groups with a share (n ≥ 100) | 32 of 56 quarters, 9 of 12 tags, 9 of 10 chains |
+| Findings | native 67.8 % (1,458 of 2,149) vs Solana 0.1 % (1 of 1,449), χ² 1649.1; no tag 67.7 % (1,719 of 2,539) vs `solana-ecosystem` 0.0 % (0 of 1,195), χ² 1499.3 |
+| Fate table | 37 dates (one new: 2026-12-01); top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100 |
+| Pages built | 19,226 |
+
+Against the first real build (F1b, 23 November): 58 more assets, 1 more inactive, 115 fewer active + inactive
+assets, the headline share up 0.2 points. The demo video was recorded on 23 November and shows the F1b numbers.
+
 ## F1: full history on the Startup plan and the fate finding (2026-11-27, 00:30–00:45 UTC)
 
 The key's plan, from the stored `/v1/key/info` answers: `credit_limit_monthly` 15,000 (Basic) up to 2026-11-23 19:13 UTC,

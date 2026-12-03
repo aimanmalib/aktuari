@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
+First release, entered in Build with CMC: API Hackathon Round 2.
+
 ### Added
 
 - CoinMarketCap API client on the Python standard library: keyed or keyless, paced, retry with back-off on 429 and
@@ -29,3 +33,5 @@ All notable changes to this project are documented here. The format follows
 - `deploy/cron.sh install|remove` edit the crontab through the host's locked tools `cron-buang-tag` and
   `cron-tambah-baris` (folder `AKTUARI_CRON_TOOLS` in `deploy/hos.env`) instead of `crontab -l | grep -v | crontab -`:
   a failed read no longer installs an empty crontab, and lines that are already right are not rewritten.
+- README: "Where it stands today" carries the numbers of the 2 December 2026 snapshot with their date, and the
+  judges' 60-second check is titled for judges.
