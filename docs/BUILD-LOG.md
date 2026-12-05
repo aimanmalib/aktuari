@@ -67,3 +67,6 @@ One line per day.
   Asset pages count the untracked assets of the quarter (in the quarter row of the group table) and of the similar
   group (under the similar list); the method page and both finding pages state the era split; `FEEDBACK.md` reports
   that inactive or untracked depends on when an asset was added.
+  The home page headline is now that count ("7,760 of the 39,418 assets CoinMarketCap lists are active today", ADR
+  0026), the 60-second check ends on the live call, and the receipts page lists the newest 25 calls per endpoint with
+  every call in `/data/receipts.csv` (7.2 MB of HTML down to 75 KB).
