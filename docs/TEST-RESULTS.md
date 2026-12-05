@@ -53,6 +53,11 @@ live or cached, its age and why no call was made. `tests/test_proof.py`
 (`test_credit_floor_after_restart_answers_from_the_store`, `test_cmc_429_after_restart_answers_from_the_store`) fail
 when the store fallback is removed and pass with it.
 
+On the live site after deploy (image `16bc9d3`, site rebuilt from the 5 December snapshot): `/aset/1/` clicked in
+WebKit (iPhone 13 and 320 px wide, English and Malay). The first click read "Live answer: CoinMarketCap replied HTTP
+200; credits charged for this call: 1."; the next three read the cached answer with its reason (same id within 15
+minutes). No horizontal overflow, no script errors.
+
 ## Census: three listing statuses by year added (2026-12-05, snapshots 2026-12-04T19:00:40Z and 2026-12-05T19:00:50Z)
 
 What: `model["census"]` (ADR 0025) computed with the new code from a copy of the live store (`aktuari.compute` on
