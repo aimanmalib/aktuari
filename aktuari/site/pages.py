@@ -75,6 +75,7 @@ TITLES = {
     "cohort": pages_cohorts.cohort_title,
     "finding": pages_groups.finding_title,
     "asset": pages_assets.asset_title,
+    "home": lambda ctx: pages_home.headline(ctx, linked=False),
 }
 
 
@@ -95,8 +96,4 @@ def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, s
 
 
 def title(ctx: Context) -> str:
-    return (
-        TITLES[ctx.page](ctx)
-        if ctx.page in TITLES
-        else ctx.t("home.title" if ctx.page == "home" else f"{ctx.page}.title")
-    )
+    return TITLES[ctx.page](ctx) if ctx.page in TITLES else ctx.t(f"{ctx.page}.title")

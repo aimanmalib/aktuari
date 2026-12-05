@@ -1,12 +1,15 @@
-"""The receipts page (PRD K12): a summary of the calls by endpoint, then every call, folded by endpoint so a full
-fetch of several hundred calls does not make the page tens of thousands of pixels long (ADR 0015)."""
+"""The receipts page (PRD K12): a summary of the calls by endpoint, then the calls, folded by endpoint so a full
+fetch of several hundred calls does not make the page tens of thousands of pixels long (ADR 0015). Each endpoint
+shows its newest `receipts.rows_per_endpoint` calls plus any call another page links to; every call is in the
+receipts CSV (ADR 0026)."""
 
 from __future__ import annotations
 
 from collections import Counter
 
 from aktuari import config
-from aktuari.site.context import DATA_ANCHOR, Context
+from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, Context
+from aktuari.site.downloads import RECEIPTS_CSV
 from aktuari.site.fmt import Text, esc, integer
 
 SUMMARY_COLUMNS = ("calls", "credits", "http", "used", "span")
@@ -23,8 +26,15 @@ def receipts(ctx: Context) -> str:
     body = f"<p>{t('receipts.empty')}</p>"
     if groups:
         open_up_to = config.get(ctx.cfg, "receipts.open_up_to")
-        lists = "".join(_calls(t, endpoint, calls, used, len(calls) <= open_up_to) for endpoint, calls in groups)
-        body = _summary(t, groups, used) + lists
+        newest = config.get(ctx.cfg, "receipts.rows_per_endpoint")
+        pinned = linked_receipts(model)
+        lists = "".join(
+            _calls(t, endpoint, calls, shown, used, len(shown) <= open_up_to)
+            for endpoint, calls in groups
+            for shown in [shown_calls(calls, newest, pinned)]
+        )
+        csv_link = f'<a href="/{DOWNLOADS}{RECEIPTS_CSV}" download>{RECEIPTS_CSV}</a>'
+        body = _summary(t, groups, used) + f"<p>{t('receipts.csv_note', n=integer(newest), link=csv_link)}</p>" + lists
     return f"""
 <section class="opening" aria-labelledby="r-title">
   <h1 id="r-title">{t("receipts.title")}</h1>
@@ -47,6 +57,18 @@ def by_endpoint(receipts: list[dict]) -> list[tuple[str, list[dict]]]:
     for r in sorted(receipts, key=_time):
         groups.setdefault(r.get("endpoint") or "", []).append(r)
     return list(groups.items())
+
+
+def linked_receipts(model: dict) -> set[str]:
+    """The 12-character receipt ids other pages link to (`/resit/#r-<id>`): the snapshot behind each fate row."""
+    fate = model.get("fate") or {}
+    return {row["receipt"][:12] for row in fate.get("rows", []) if row.get("receipt")}
+
+
+def shown_calls(calls: list[dict], newest: int, pinned: set[str]) -> list[dict]:
+    """The calls of one endpoint the page lists, in time order: the newest `newest`, plus every pinned one."""
+    cut = len(calls) - newest
+    return [r for i, r in enumerate(calls) if i >= cut or (r.get("sha256") or "")[:12] in pinned]
 
 
 def used_by_endpoint(model: dict, endpoints: set[str] | None = None) -> list[tuple[str, list[dict]]]:
@@ -127,9 +149,14 @@ def list_id(endpoint: str) -> str:
     return "e-" + "".join(c if c.isalnum() else "-" for c in endpoint).strip("-")
 
 
-def _calls(t: Text, endpoint: str, calls: list[dict], used: set, opened: bool) -> str:
-    rows = "".join(_receipt_row(t, r, r.get("sha256") in used) for r in calls)
-    label = t("receipts.list_label_one") if len(calls) == 1 else t("receipts.list_label", n=integer(len(calls)))
+def _calls(t: Text, endpoint: str, calls: list[dict], shown: list[dict], used: set, opened: bool) -> str:
+    rows = "".join(_receipt_row(t, r, r.get("sha256") in used) for r in shown)
+    if len(shown) < len(calls):
+        label = t("receipts.list_label_some", shown=integer(len(shown)), n=integer(len(calls)))
+    elif len(calls) == 1:
+        label = t("receipts.list_label_one")
+    else:
+        label = t("receipts.list_label", n=integer(len(calls)))
     return f"""<details class="call-list" id="{list_id(endpoint)}"{" open" if opened else ""}>
   <summary><code>{esc(endpoint)}</code> <span class="muted">{label}</span></summary>
   <div class="scroll" tabindex="0" role="region" aria-label="{esc(endpoint)}"><table class="ledger calls">

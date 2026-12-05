@@ -9,6 +9,8 @@ import io
 
 SHARE_COLUMNS = ("dimension", "group", "n", "inactive", "share_inactive", "lower_95", "upper_95")
 FATE_COLUMNS = ("snapshot_date", "top_n", "active", "inactive", "untracked", "unknown", "still_in_top")
+RECEIPTS_CSV = "receipts.csv"
+RECEIPT_COLUMNS = ("fetched_at", "endpoint", "params", "http_status", "credit_count", "mode", "sha256", "used")
 
 
 def _write(columns: tuple[str, ...], rows: list[tuple]) -> str:
@@ -47,9 +49,29 @@ def fate(model: dict) -> str | None:
     return _write(FATE_COLUMNS, rows)
 
 
+def receipts(model: dict) -> str:
+    """Every stored call in time order: the same columns as the receipts page, which shows only the newest calls of
+    each endpoint. Call metadata only, never a response body (PRD K18) and never the key (it is not stored)."""
+    used = set(model["source"]["data_receipts"])
+    rows = [
+        (
+            r.get("fetched_at") or "",
+            r.get("endpoint") or "",
+            "&".join(f"{k}={v}" for k, v in sorted((r.get("params") or {}).items())),
+            r.get("http_status"),
+            "" if r.get("credit_count") is None else r["credit_count"],
+            r.get("mode") or "",
+            r.get("sha256") or "",
+            int(r.get("sha256") in used),
+        )
+        for r in sorted(model["receipts"], key=lambda r: r.get("fetched_at") or "")
+    ]
+    return _write(RECEIPT_COLUMNS, rows)
+
+
 def files(model: dict) -> dict[str, str]:
     """File name -> CSV text, for the files the model can fill."""
-    out = {"shares.csv": shares(model)}
+    out = {"shares.csv": shares(model), RECEIPTS_CSV: receipts(model)}
     fate_csv = fate(model)
     if fate_csv is not None:
         out["fate.csv"] = fate_csv

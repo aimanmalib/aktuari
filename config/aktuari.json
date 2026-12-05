@@ -155,7 +155,8 @@
     ]
   },
   "receipts": {
-    "open_up_to": 12
+    "open_up_to": 12,
+    "rows_per_endpoint": 25
   },
   "search": {
     "max_results": 40,

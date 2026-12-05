@@ -160,6 +160,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "assets.similar_count": int,
     "assets.page_statuses": list,
     "receipts.open_up_to": int,
+    "receipts.rows_per_endpoint": int,
     "search.max_results": int,
     "search.index_dir": str,
 }

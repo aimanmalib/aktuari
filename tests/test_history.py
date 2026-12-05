@@ -102,10 +102,15 @@ class FetchHistoryTest(FetchTestCase):
         first = table["rows"][0]
         self.assertIn(first["receipt"], used)
         self.assertEqual((first["n"], first["inactive"], first["active"]), (8, 1, 7))
+        # The receipts page lists one call per endpoint here, yet keeps every call the fate table links to.
+        cfg = {**self.cfg, "receipts": {**self.cfg["receipts"], "rows_per_endpoint": 1}}
         with tempfile.TemporaryDirectory() as tmp:
-            build.build(self.cfg, document, Path(tmp) / "s")
+            build.build(cfg, document, Path(tmp) / "s")
             page = (Path(tmp) / "s" / "nasib" / "index.html").read_text(encoding="utf-8")
             page_ms = (Path(tmp) / "s" / "ms" / "nasib" / "index.html").read_text(encoding="utf-8")
+            receipts = (Path(tmp) / "s" / "resit" / "index.html").read_text(encoding="utf-8")
+        for row in table["rows"]:
+            self.assertIn(f'<tr id="r-{row["receipt"][:12]}">', receipts, row["date"])
         self.assertIn(f'href="/resit/#r-{first["receipt"][:12]}">{first["date"]}</a>', page)
         self.assertIn(f'href="/ms/resit/#r-{first["receipt"][:12]}">{first["date"]}</a>', page_ms)
         self.assertIn("last 12 months only, so this table starts at 2025-12-01", page)

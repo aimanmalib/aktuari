@@ -33,8 +33,8 @@
     "snapshot": "Snapshot {time} UTC"
   },
   "home": {
-    "title": "Share of listed coins now inactive on CoinMarketCap",
-    "lede": "CoinMarketCap lists {total} assets: {active} active, {inactive} inactive and {untracked} untracked.",
+    "title": "{active} of the {total} assets CoinMarketCap lists are active today",
+    "lede": "The other {rest}: {inactive} inactive and {untracked} untracked.",
     "table_link": "receipts",
     "findings_title": "Findings",
     "check_title": "Check it in 60 seconds",
@@ -69,7 +69,7 @@
     "live_error": "The latest build could not be read. The numbers shown come from this page's build; reload the page to try again.",
     "live_receipts": "Open the receipts",
     "live_proof": "Watch a live CoinMarketCap call",
-    "check_intro": "Four steps from the headline to the raw responses.",
+    "check_intro": "From the headline to a live call, in {n} steps.",
     "faq_title": "Questions",
     "faq": {
       "q_inactive": "What does “inactive on CoinMarketCap” mean?",
@@ -94,7 +94,8 @@
     "census_untracked": "untracked",
     "census_chart_title": "By the year CoinMarketCap added them",
     "census_chart_caption": "Counts and the share active for every year: {link}.",
-    "census_chart_link": "the census table"
+    "census_chart_link": "the census table",
+    "check_live": "Watch a live call: the server asks the CoinMarketCap API about one coin now and shows the request, the reply status and the credits it cost."
   },
   "method": {
     "title": "Method",
@@ -153,7 +154,9 @@
     "col_used": "Used",
     "col_span": "First – last (UTC)",
     "list_label": "{n} calls",
-    "list_label_one": "1 call"
+    "list_label_one": "1 call",
+    "csv_note": "Each endpoint below lists its newest {n} calls, plus any call another page links to. Every call, with the same columns: {link}.",
+    "list_label_some": "{shown} of {n} calls"
   },
   "cohorts": {
     "title": "Inactive share by group",

@@ -33,8 +33,8 @@
     "snapshot": "Petikan {time} UTC"
   },
   "home": {
-    "title": "Bahagian syiling tersenarai yang kini tidak aktif di CoinMarketCap",
-    "lede": "CoinMarketCap menyenaraikan {total} aset: {active} aktif, {inactive} tidak aktif dan {untracked} tidak dijejak.",
+    "title": "{active} daripada {total} aset yang disenaraikan CoinMarketCap aktif hari ini",
+    "lede": "Baki {rest}: {inactive} tidak aktif dan {untracked} tidak dijejak.",
     "table_link": "resit",
     "findings_title": "Dapatan",
     "check_title": "Semak dalam 60 saat",
@@ -69,7 +69,7 @@
     "live_error": "Binaan terkini tidak dapat dibaca. Angka yang dipapar datang daripada binaan halaman ini; muat semula halaman untuk cuba lagi.",
     "live_receipts": "Buka resit",
     "live_proof": "Tonton panggilan CoinMarketCap secara langsung",
-    "check_intro": "Empat langkah dari tajuk ke jawapan mentah.",
+    "check_intro": "Dari tajuk ke panggilan langsung, dalam {n} langkah.",
     "faq_title": "Soalan",
     "faq": {
       "q_inactive": "Apakah maksud “tidak aktif di CoinMarketCap”?",
@@ -94,7 +94,8 @@
     "census_untracked": "tidak dijejak",
     "census_chart_title": "Ikut tahun CoinMarketCap menambahnya",
     "census_chart_caption": "Kiraan dan bahagian aktif bagi setiap tahun: {link}.",
-    "census_chart_link": "jadual banci"
+    "census_chart_link": "jadual banci",
+    "check_live": "Tonton panggilan langsung: pelayan bertanya API CoinMarketCap tentang satu syiling sekarang dan memaparkan permintaan, status jawapan dan kredit yang digunakan."
   },
   "method": {
     "title": "Kaedah",
@@ -153,7 +154,9 @@
     "col_used": "Dipakai",
     "col_span": "Pertama – terakhir (UTC)",
     "list_label": "{n} panggilan",
-    "list_label_one": "1 panggilan"
+    "list_label_one": "1 panggilan",
+    "csv_note": "Setiap titik akhir di bawah menyenaraikan {n} panggilan terbaharunya, serta mana-mana panggilan yang dipaut dari halaman lain. Semua panggilan, dengan lajur yang sama: {link}.",
+    "list_label_some": "{shown} daripada {n} panggilan"
   },
   "cohorts": {
     "title": "Bahagian tidak aktif ikut kumpulan",

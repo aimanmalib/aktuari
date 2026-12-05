@@ -23,6 +23,7 @@ CHECK_STEPS = (
     ("check_finding", "findings"),
     ("check_method", "method"),
     ("check_receipts", "receipts"),
+    ("check_live", "asset"),
 )
 
 
@@ -96,10 +97,31 @@ def census(ctx: Context) -> str:
 </figure>"""
 
 
+def headline(ctx: Context, linked: bool = True) -> str:
+    """The H1: how many of the listed assets are active today, from the census. Linked numbers in the page, plain
+    ones in the document title."""
+    whole = ctx.model["census"]["overall"]
+    num = ctx.num if linked else esc
+    return ctx.t(
+        "home.title",
+        active=num(integer(whole["by_status"].get("active", 0))),
+        total=num(integer(whole["n"])),
+    )
+
+
+def proof_href(ctx: Context) -> str:
+    """The live CoinMarketCap call on the proof asset's page, or '' when that page is not built."""
+    proof_id = config.get(ctx.cfg, "site.live_proof_asset")
+    if ctx.assets is None or not any(r["id"] == proof_id for r in ctx.assets.paged()):
+        return ""
+    return f"{pages_assets.asset_href(ctx, proof_id)}#a-proof"
+
+
 def opening(ctx: Context) -> str:
     t, share, whole = ctx.t, ctx.model["share"], ctx.model["census"]["overall"]
     counts = {s: ctx.num(integer(v)) for s, v in whole["by_status"].items()}
-    lede = [t("home.lede", total=ctx.num(integer(whole["n"])), **counts)]
+    rest = whole["n"] - whole["by_status"].get("active", 0)
+    lede = [t("home.lede", rest=ctx.num(integer(rest)), **counts)]
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
     overall = share["overall"]
@@ -117,7 +139,7 @@ def opening(ctx: Context) -> str:
     return f"""
 <section class="hero" id="headline" aria-labelledby="h-title">
   <div class="hero-text">
-    <h1 id="h-title">{t("home.title")}</h1>
+    <h1 id="h-title">{headline(ctx)}</h1>
     <p class="tagline">{esc(config.get(ctx.cfg, "site.tagline")[ctx.code])}</p>
     <p class="lede">{" ".join(lede)}</p>
     {finder}
@@ -140,9 +162,8 @@ def live(ctx: Context) -> str:
         number = ctx.num(integer(counts.get(status, 0))).replace("<a ", f'<a data-medan="counts.{status}" ', 1)
         rows.append((f"live_{status}", status, number))
     tally = "".join(f'<div class="t-{c}"><dt>{t("home." + k)}</dt><dd>{v}</dd></div>' for k, c, v in rows)
-    proof_id = config.get(ctx.cfg, "site.live_proof_asset")
-    has_page = ctx.assets is not None and any(r["id"] == proof_id for r in ctx.assets.paged())
-    proof = f'<a href="{pages_assets.asset_href(ctx, proof_id)}#a-proof">{t("home.live_proof")}</a>' if has_page else ""
+    href = proof_href(ctx)
+    proof = f'<a href="{href}">{t("home.live_proof")}</a>' if href else ""
     time = esc(config.get(ctx.cfg, "refresh.daily_time_local"))
     return f"""
 <section class="band live" aria-labelledby="h-live" data-hidup="/data/{SUMMARY}">
@@ -160,17 +181,22 @@ def live(ctx: Context) -> str:
 </section>"""
 
 
+def _step_href(ctx: Context, page: str) -> str:
+    if page == "asset":
+        return proof_href(ctx)
+    if page not in ctx.built:
+        return ""
+    return ctx.href(page, anchor="headline" if page == "home" else "")
+
+
 def check(ctx: Context) -> str:
     t = ctx.t
-    steps = "".join(
-        f'<li><a href="{ctx.href(page, anchor="headline" if page == "home" else "")}">{t("home." + key)}</a></li>'
-        for key, page in CHECK_STEPS
-        if page in ctx.built
-    )
+    links = [(key, href) for key, page in CHECK_STEPS if (href := _step_href(ctx, page))]
+    steps = "".join(f'<li><a href="{href}">{t("home." + key)}</a></li>' for key, href in links)
     return f"""
 <section class="band" aria-labelledby="h-check">
   <div class="split">
-    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro")}</p></div>
+    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro", n=len(links))}</p></div>
     <ol class="path">{steps}</ol>
   </div>
 </section>"""

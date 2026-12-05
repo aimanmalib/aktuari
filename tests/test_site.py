@@ -161,11 +161,33 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(bool(opened), len(re.findall(r'<tr id="r-', body)) <= limit)
 
     def test_receipts_fold_an_endpoint_with_more_calls_than_the_limit(self):
-        cfg = {**self.cfg, "receipts": {"open_up_to": 1}}
+        cfg = {**self.cfg, "receipts": {**self.cfg["receipts"], "open_up_to": 1}}
         with tempfile.TemporaryDirectory() as tmp:
             build.build(cfg, small(self.model), Path(tmp) / "s")
             text = (Path(tmp) / "s" / "resit" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<details class="call-list" id="e-v1-cryptocurrency-map">', text)
+
+    def test_receipts_page_lists_the_newest_calls_and_the_csv_holds_every_call(self):
+        newest = 2
+        cfg = {**self.cfg, "receipts": {**self.cfg["receipts"], "rows_per_endpoint": newest}}
+        model = small(self.model)
+        with tempfile.TemporaryDirectory() as tmp:
+            build.build(cfg, model, Path(tmp) / "s")
+            text = (Path(tmp) / "s" / "resit" / "index.html").read_text(encoding="utf-8")
+            table = (Path(tmp) / "s" / "data" / downloads.RECEIPTS_CSV).read_text(encoding="utf-8")
+        groups = pages_receipts.by_endpoint(model["receipts"])
+        self.assertTrue(any(len(calls) > newest for _, calls in groups), "the fixture needs a long endpoint")
+        folds = dict(re.findall(r'<details class="call-list" id="(e-[a-z0-9-]+)"[^>]*>(.*?)</details>', text, re.S))
+        for endpoint, calls in groups:
+            ids = re.findall(r'<tr id="r-([0-9a-f]{12})">', folds[pages_receipts.list_id(endpoint)])
+            self.assertEqual(ids, [r["sha256"][:12] for r in calls[-newest:]], endpoint)
+            if len(calls) > newest:
+                self.assertIn(f"{newest} of {len(calls)} calls", folds[pages_receipts.list_id(endpoint)])
+        self.assertIn(f'href="/data/{downloads.RECEIPTS_CSV}"', text)
+        rows = list(csv.DictReader(io.StringIO(table)))
+        self.assertEqual(tuple(rows[0]), downloads.RECEIPT_COLUMNS)
+        self.assertEqual(sorted(r["sha256"] for r in rows), sorted(r["sha256"] for r in model["receipts"]))
+        self.assertNotIn(config.get(self.cfg, "api.key_header"), table)
 
     def test_receipt_spans_and_counts_read_naturally(self):
         def call(at):

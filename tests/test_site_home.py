@@ -121,20 +121,54 @@ class HomePageTest(unittest.TestCase):
         cells = pages_home.census_cells({"active": 1, "inactive": 1, "untracked": 1}, order)
         self.assertEqual(len(cells), pages_home.CENSUS_CELLS)
 
-    def test_home_opens_with_the_three_status_census_then_the_scoped_inactive_share(self):
+    def test_home_opens_with_the_active_count_as_its_headline_then_the_rest(self):
         whole = self.model["census"]["overall"]
         share = self.model["share"]["overall"]
+        active, total = f"{whole['by_status']['active']:,}", f"{whole['n']:,}"
+        rest = f"{whole['n'] - whole['by_status']['active']:,}"
         for code, html in self.homes.items():
+            h1 = re.search(r'<h1 id="h-title">(.*?)</h1>', html, re.S).group(1)
+            self.assertEqual(re.findall(r'<a class="num" href="[^"]+">([^<]+)</a>', h1), [active, total], code)
+            title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+            self.assertIn(active, title, code)
+            self.assertIn(total, title, code)
+            self.assertNotIn("<a", title, code)
             lede = re.search(r'<p class="lede">(.*?)</p>', html, re.S).group(1)
             text = re.sub(r"<[^>]+>", "", lede)
-            numbers = [f"{whole['n']:,}"] + [f"{whole['by_status'][s]:,}" for s in ("active", "inactive", "untracked")]
+            numbers = [rest] + [f"{whole['by_status'][s]:,}" for s in ("inactive", "untracked")]
             positions = [text.find(n) for n in numbers]
             self.assertNotIn(-1, positions, code)
-            # The census comes first; the inactive share among active + inactive assets second.
+            # The rest of the census first; the inactive share among active + inactive assets after it.
             self.assertLess(max(positions), text.find(f"{share['n']:,}"), code)
             self.assertIn(f"{whole['share'] * 100:.1f}%", text, code)
             self.assertIn(f"{share['share'] * 100:.1f}%", text, code)
         self.assertIn("that are active or inactive", self.homes["en"])
+        self.assertIn(
+            f"{active} of the {total} assets CoinMarketCap lists are active today",
+            re.sub(r"<[^>]+>", "", self.homes["en"]),
+        )
+
+    def test_the_60_second_check_ends_with_the_live_call(self):
+        catalogue = small_catalogue(self.cfg)
+        statuses = config.get(self.cfg, "assets.page_statuses")
+        proof = next(row[0] for row in catalogue["rows"] if row[catalogue["fields"].index("status")] in statuses)
+        cfg = copy.deepcopy(self.cfg)
+        cfg["site"]["live_proof_asset"] = proof
+        with tempfile.TemporaryDirectory() as tmp:
+            _build(cfg, self.model, Path(tmp) / "s", catalogue)
+            homes = {
+                c: (Path(tmp) / "s" / ("" if c == "en" else c) / "index.html").read_text("utf-8") for c in self.codes
+            }
+        for code, html in homes.items():
+            path = re.search(r'<ol class="path">(.*?)</ol>', html, re.S).group(1)
+            links = re.findall(r'<li><a href="([^"]+)">', path)
+            self.assertEqual(len(links), len(pages_home.CHECK_STEPS), code)
+            self.assertTrue(links[-1].endswith(f"/{proof}/#a-proof"), links[-1])
+            intro = re.search(r'id="h-check".*?<p class="intro">(.*?)</p>', html, re.S).group(1)
+            self.assertIn(str(len(links)), intro, code)
+        # Without a page for the proof asset (the sample catalogue's first id), the step is left out and counted out.
+        path = re.search(r'<ol class="path">(.*?)</ol>', self.homes["en"], re.S).group(1)
+        self.assertNotIn("#a-proof", path)
 
     def test_home_draws_the_census_by_year_as_stacked_bars(self):
         html = self.homes["en"]
