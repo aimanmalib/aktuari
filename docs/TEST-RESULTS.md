@@ -238,34 +238,37 @@ Found while checking this on the live site: `/favicon.ico` stayed 404 through Cl
 1,242 s, `cf-cache-status: HIT`). Error replies now carry `server.error_cache_control` (`no-store`);
 `test_missing_files_are_not_cached` fails on the old server and passes on the new one.
 
-## Demo video (2026-11-23, live site captured 16:39 UTC, snapshot 2026-11-23T13:48:23Z)
+## Demo video (v2, 2026-12-05, live site captured 21:28 UTC, snapshot 2026-12-05T19:00:50Z)
 
 The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2), animated with
-Hyperframes, with narration and burned-in English captions. Every number shown or spoken, and where it comes from:
+Hyperframes, with narration and burned-in English captions. Version 2 replaces the 2026-11-23 cut: it opens on the
+three-status census and drops two lines of the first cut ("since 2022, under 2%" and "the top 100 from a year ago").
+Every number shown or spoken, and where it comes from:
 
 | On screen | Value | Source |
 |---|---|---|
-| Assets with the symbol exactly `PEPE` | 33: 16 active, 17 untracked, 0 inactive | `catalogue.json` of the snapshot, `symbol == "PEPE"`; 33 also in the keyless `info?symbol=PEPE` receipt `b8125d8eb248` (README) |
+| Assets with the symbol exactly `PEPE` | 33: 15 active, 18 untracked, 0 inactive | `catalogue.json` of the snapshot, `symbol == "PEPE"` |
 | Search `PEPE` (prefix) | 254 assets start with "PEPE", first 40 shown | the search page, as captured |
-| Headline | 1,750 of 9,640 inactive on CoinMarketCap, 18.2% (95% CI 17.4–18.9%) | F1b |
-| Quarter added | 2014 Q1–Q4: 87.5%, 89.7%, 94.0%, 94.0%; every quarter from 2022 Q1 with a share (n ≥ 100): at most 1.9% | `model.json` `share.groups.quarter` |
-| Finding | native coins 68.0% (1,458 of 2,145), Solana tokens 0.1% (1 of 1,488) | F1a, finding page `chain-native-vs-solana` |
-| Live proof call for id 24478 | HTTP 200, 1 credit, source `live`, fetched 2026-11-23T16:39:52Z | the asset page's proof button, as captured |
-| One full fetch | 395 credits, about 14 minutes, one call at a time | F1b |
-| Top 100 fate | all 100 of the 2025-12-01 top 100 still active; 83 still in the top 100 | F1c |
+| Three statuses | active, inactive, untracked, from `/v1/cryptocurrency/map` | `/kaedah/` |
+| Census | 39,419 listed, 7,761 active, 19.7% (95% CI 19.3–20.1%) | `model.json` `census.overall` |
+| By year added, 2014 to 2023 | share active 7.4% (2014) to 17.3% (2017); every year below 20% | `model.json` `census.years` |
+| Added in 2026 | 1,798 of 3,542 active, 50.8% | `model.json` `census.years` |
+| When the label is used | untracked added in API v1.15.0 on 10 July 2019; 1,620 of 1,751 inactive added before 2019; 28,475 of 29,907 untracked added in 2019 or later | changelog (ADR 0025); `model.json` `census.years` |
+| Top 100 on 2014-07-01 | 30 active, 47 inactive, 23 untracked or not listed (21 + 2), 6 still in the top 100 | `model.json` `fate_finding`, receipt `ead02ec8ec24` |
+| Live proof call for id 24478 | HTTP 200, 1 credit, source `live`, fetched 2026-12-05T21:28:27Z | the asset page's proof button, as captured |
+| Stored responses | 5,568 (5,568 calls, 5,559 credits) | `/resit/`, as captured |
 
-Measured on the final file (1920 × 1080, 30 fps):
+Measured on the final file (1920 × 1080, 30 fps, H.264 + AAC):
 
 | Measure | Value |
 |---|---|
-| Length | 99.0 s video, 99.0 s audio (V3 limit ± 0.5 s); own limit 150 s |
-| Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −3.0 dBTP (limit −1.5) |
-| Music under the voice | narration lines −16.8 to −17.8 LUFS, music bed −32.5 LUFS at its mix level: about 15 dB lower (target at least 10 dB) |
-| Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 10.8 s (target ≤ 12 s) |
-| Captions | 39 burned-in caption groups (the hook, claim and end card are on screen as text) and a matching `.srt` |
-| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except two names: "Aktuari" is heard as "Actuary" and "life table" as "live table" |
-| Render | 34 min 31 s wall on the build host at load average about 30 |
-
+| Length | 99.0 s video, 99.0 s audio (V3 limit ± 0.5 s); storyboard target 95–110 s |
+| Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −2.7 dBTP (limit −1.5) |
+| Music under the voice | narration lines −17.2 to −17.7 LUFS, music bed −32.5 LUFS at its mix level: about 15 dB lower (target at least 10 dB) |
+| Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 7.6 s (target ≤ 12 s) |
+| Captions | 32 burned-in caption groups (the opening and the end card are on screen as text) and a matching `.srt` of 34 entries |
+| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names: "Aktuari" is heard as "Actuary", "PEPE" as "PP" |
+| Render | 1 min 40 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
 
 ## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
 

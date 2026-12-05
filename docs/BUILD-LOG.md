@@ -74,3 +74,5 @@ One line per day.
   counted from the receipts (ceiling 10,175 of 15,000), the live-call floor raised to 7,000 credits, cached live
   answers read back from the receipt store after a restart and named on the asset page, and the uptime monitor kept to
   30 December (ADR 0027).
+  Demo video v2 (99 s): opens on the three-status census, the chart by year added, the 10 July 2019 change and the
+  top 100 of 1 July 2014, then the live call and the receipts; numbers in TEST-RESULTS "Demo video".
