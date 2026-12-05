@@ -1,6 +1,8 @@
 ## Apa yang diukur
 
-Bagi setiap aset yang CoinMarketCap senaraikan sebagai aktif atau tidak aktif, Aktuari membaca tarikh CoinMarketCap menambahnya dan status penyenaraiannya pada masa petikan. Bahagian ialah bilangan aset tidak aktif dibahagi bilangan aset dalam kumpulan. Ia dikira untuk seluruh katalog dan untuk setiap suku tahun ditambah, tag utama dan rantai.
+Aktuari mengira setiap aset yang CoinMarketCap senaraikan di bawah setiap satu daripada tiga status penyenaraiannya: aktif, tidak aktif dan tidak dijejak. CoinMarketCap menambah status tidak dijejak dalam API v1.15.0 pada 10 Julai 2019, sebagai keadaan antara aktif dan tidak aktif. Banci ini memberi bahagian aktif daripada semua aset tersenarai, untuk seluruh katalog dan untuk setiap tahun kalendar ditambah. Ia dipapar di halaman utama dan halaman kohort.
+
+Bahagian tidak aktif ialah pandangan kedua. Bagi setiap aset yang CoinMarketCap senaraikan sebagai aktif atau tidak aktif, Aktuari membaca tarikh CoinMarketCap menambahnya dan status penyenaraiannya pada masa petikan. Bahagian ialah bilangan aset tidak aktif dibahagi bilangan aset dalam kumpulan. Ia dikira untuk seluruh katalog dan untuk setiap suku tahun ditambah, tag utama dan rantai.
 
 Carta suku tahun dibaca sebagai profil umur katalog: aset yang ditambah pada 2014 sudah dua belas tahun berpeluang menjadi tidak aktif, aset yang ditambah tahun ini baru beberapa bulan. Ia bukan ramalan untuk mana-mana aset.
 
@@ -14,4 +16,4 @@ Setiap bahagian membawa selang skor Wilson 95%. Tidak seperti selang normal bias
 
 ## Maksud "tidak aktif"
 
-Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran untuk aset itu. Sesuatu projek boleh terus berjalan, berpindah ke rantai lain atau menukar nama. Aset tidak dijejak, yang CoinMarketCap senaraikan tanpa menjejaknya, dikira berasingan dan dikecualikan daripada setiap bahagian. Aktuari menerangkan katalog; ia tidak menilai syiling atau mencadangkan membeli atau menjual mana-mana daripadanya.
+Tidak aktif di CoinMarketCap bermaksud CoinMarketCap tidak lagi menjejak pasaran untuk aset itu. Sesuatu projek boleh terus berjalan, berpindah ke rantai lain atau menukar nama. Aset tidak dijejak, yang CoinMarketCap senaraikan tanpa menjejaknya, dikira berasingan dan dikecualikan daripada setiap bahagian tidak aktif. Kedua-dua status itu terbahagi mengikut tarikh ditambah: kebanyakan aset tidak aktif ditambah sebelum 2019 dan kebanyakan aset tidak dijejak pada 2019 atau selepasnya (kiraannya dalam takrif di atas). Oleh itu bahagian tidak aktif bagi kumpulan baharu kecil sebahagiannya kerana asetnya yang tidak aktif hari ini kebanyakannya tidak dijejak. Aktuari menerangkan katalog; ia tidak menilai syiling atau mencadangkan membeli atau menjual mana-mana daripadanya.

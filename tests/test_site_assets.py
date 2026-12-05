@@ -122,3 +122,23 @@ class AssetPagesTest(unittest.TestCase):
         self.assertIn("too few for a share", quarter_row)
         tag = shares[("tag", row["tag"])]
         self.assertIn(percent(tag["share"]) if tag["share"] is not None else "too few for a share", tag_row)
+
+    def test_the_quarter_row_counts_the_untracked_assets_of_that_quarter(self):
+        row = self.pick(lambda r: r["status"] == "active" and self.assets.left_out_in_quarter(r["quarter"]))
+        n = self.assets.left_out_in_quarter(row["quarter"])
+        for prefix, words in (("", "untracked, not counted"), ("/ms", "tidak dijejak, tidak dikira")):
+            odds = re.search(
+                r'<table class="groups odds">(.*?)</table>', self.read(f"{prefix}/aset/{row['id']}/"), re.S
+            )
+            quarter_row = re.findall(r'<tr><th scope="row">.*?</tr>', odds.group(1).split("<tbody>")[1], re.S)[0]
+            self.assertIn(f'href="{prefix}/kohort/quarter-{row["quarter"]}/"', quarter_row)
+            self.assertRegex(quarter_row, rf'class="left-out">[^<]*<a class="num"[^>]*>{n:,}</a> {words}')
+
+    def test_the_similar_list_says_how_many_untracked_assets_share_its_groups(self):
+        row = self.pick(lambda r: r["status"] in ("active", "inactive") and self.assets.left_out_like(r["id"]))
+        n = self.assets.left_out_like(row["id"])
+        text = self.read(f"/aset/{row['id']}/")
+        similar = text.split('id="a-similar"')[1].split("</section>")[0]
+        self.assertRegex(similar, rf'<p class="caption"><a class="num"[^>]*>{n:,}</a> untracked assets also share')
+        lone = self.pick(lambda r: r["status"] in ("active", "inactive") and not self.assets.left_out_like(r["id"]))
+        self.assertIn("No untracked asset shares all three groups", self.read(f"/aset/{lone['id']}/"))

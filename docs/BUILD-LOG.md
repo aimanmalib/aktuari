@@ -64,3 +64,6 @@ One line per day.
   the 18.4 % inactive share follows, scoped to assets that are active or inactive. `/kohort/` gains the census table
   with an untracked column, the era counts (1,620 of 1,751 inactive added before 2019; 28,475 of 29,907 untracked
   added 2019 or later) and the 2020-01-01 top 100 (0 inactive, 25 untracked or no longer listed).
+  Asset pages count the untracked assets of the quarter (in the quarter row of the group table) and of the similar
+  group (under the similar list); the method page and both finding pages state the era split; `FEEDBACK.md` reports
+  that inactive or untracked depends on when an asset was added.

@@ -133,15 +133,16 @@ def census_figure(ctx: Context, chart_id: str, caption: str = "") -> str:
 </figure>"""
 
 
-def era(ctx: Context) -> dict[str, str]:
+def era(ctx: Context, linked_year: bool = False) -> dict[str, str]:
     """The era facts the census caption states: inactive assets added before census.era_year and untracked ones
-    added in or after it, each out of its status total, as formatted numbers."""
+    added in or after it, each out of its status total, as formatted numbers. `linked_year` links the year too, for
+    pages where every number must link to the receipts (findings, PRD H6)."""
     section, year = ctx.model["census"], config.get(ctx.cfg, "census.era_year")
     before = sum(r["by_status"]["inactive"] for r in section["years"] if r["year"] < year)
     since = sum(r["by_status"]["untracked"] for r in section["years"] if r["year"] >= year)
     total = section["overall"]["by_status"]
     return {
-        "year": str(year),
+        "year": ctx.num(str(year)) if linked_year else str(year),
         "inactive_before": ctx.num(integer(before)),
         "inactive": ctx.num(integer(total["inactive"])),
         "untracked_since": ctx.num(integer(since)),

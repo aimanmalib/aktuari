@@ -103,6 +103,22 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([r["id"] for r in found.paged()], [1, 3])
         self.assertEqual([r["id"] for r in found.similar(1)], [3])
 
+    def test_untracked_assets_are_counted_per_quarter_and_per_similarity_group(self):
+        assets = [asset(1, "2021-01-01"), asset(2, "2021-02-01", "inactive")]
+        assets += [asset(10, "2021-01-03", "untracked"), asset(11, "2021-03-01", "untracked")]
+        assets.append(asset(12, "2021-02-02", "untracked", chain="c1"))  # same quarter, other chain group
+        assets.append(asset(13, "2021-05-01", "untracked"))  # another quarter
+        assets.append(asset(14, None, "untracked"))  # no date: in no quarter
+        found = catalogue.Assets(self.document(assets), self.cfg)
+        quarter = found.by_id[1]["quarter"]
+        self.assertEqual(found.left_out_in_quarter(quarter), 3)
+        self.assertEqual(found.left_out_in_quarter(found.by_id[13]["quarter"]), 1)
+        self.assertEqual(found.left_out_in_quarter(None), 0)
+        self.assertEqual(found.left_out_like(1), 2)
+        self.assertEqual(found.left_out_like(2), 2)
+        self.assertEqual(found.left_out_like(12), 1)
+        self.assertEqual(found.left_out_like(14), 0)
+
     def test_search_entries_carry_only_what_the_result_list_shows(self):
         doc = self.document([asset(1, "2021-01-01", symbol="$AB"), asset(2, None, symbol="xy")])
         shards = catalogue.Assets(doc, self.cfg).shards()

@@ -121,7 +121,11 @@
     "count_events": "Of which inactive",
     "snapshot": "Snapshot time",
     "no_end_term": "No end date",
-    "no_end_text": "CoinMarketCap gives no date for when an asset became inactive. The share is therefore measured at one date, not over a lifetime."
+    "no_end_text": "CoinMarketCap gives no date for when an asset became inactive. The share is therefore measured at one date, not over a lifetime.",
+    "census_term": "Census",
+    "census_text": "Every listed asset under its listing status, active, inactive or untracked, by calendar year added ({field}). The share there is active out of all listed assets. Untracked is the status CoinMarketCap added in API v1.15.0 on 10 July 2019, as a state between active and inactive.",
+    "era_term": "By year added",
+    "era_text": "{inactive_before} of the {inactive} inactive assets were added before {year}; {untracked_since} of the {untracked} untracked assets were added in {year} or later."
   },
   "receipts": {
     "source": "{endpoint}: {n} responses, {span} UTC",
@@ -204,7 +208,9 @@
     "test": "Two-proportion z-test with a pooled share: χ² {stat}, {df} degree of freedom, p {p}. The test compares two shares at one date; it says nothing about why they differ.",
     "groups_term": "Groups",
     "rule_term": "Selection",
-    "rule_link": "Chosen by the fixed findings rule"
+    "rule_link": "Chosen by the fixed findings rule",
+    "era_term": "Left out",
+    "era_text": "Untracked assets are in neither share. By year added: {inactive_before} of the {inactive} inactive assets were added before {year}; {untracked_since} of the {untracked} untracked assets were added in {year} or later."
   },
   "fate": {
     "title": "What became of the top 100",
@@ -269,7 +275,7 @@
     "odds_caption": "Share of each of this asset's groups inactive on CoinMarketCap at this snapshot, with the 95% confidence interval. Group shares, not a forecast for this asset. Source: {link}.",
     "odds_none": "This asset has no date added, so it belongs to no group.",
     "similar_title": "The {n} most similar assets",
-    "similar_text": "Same quarter added, primary tag and chain, with the closest dates added. Untracked assets are not listed.",
+    "similar_text": "Same quarter added, primary tag and chain, with the closest dates added.",
     "similar_none": "No other asset shares all three groups with this one.",
     "born_short": "added {date}",
     "last_short": "last data {date}",
@@ -277,7 +283,10 @@
     "proof_text": "The server asks the CoinMarketCap API about this id with its own key and shows the request (key hidden), the reply status, the credits it cost and the fields this page uses. Answers are cached for {minutes} minutes.",
     "proof_button": "Show the live CoinMarketCap call",
     "proof_loading": "Asking CoinMarketCap…",
-    "proof_failed": "The live call is not available right now."
+    "proof_failed": "The live call is not available right now.",
+    "quarter_untracked": "plus {n} untracked, not counted",
+    "similar_untracked": "{n} untracked assets also share all three groups with this one. Untracked is a listing status of its own: those assets are in no share and are not listed here.",
+    "similar_untracked_none": "No untracked asset shares all three groups with this one."
   },
   "share": {
     "value": "{share} (95% CI {ci})",

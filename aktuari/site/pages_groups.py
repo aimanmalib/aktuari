@@ -131,6 +131,7 @@ def finding(ctx: Context) -> str:
         for side, name in ((a, name_a), (b, name_b))
     )
     receipts = f' · <a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("finding.chart_receipts")}</a>'
+    era = t("finding.era_text", **pages_cohorts.era(ctx, linked_year=True))
     chart = pages_cohorts.figure(ctx, dimension, "d-chart", highlight=(a["key"], b["key"]), source=receipts)
     return f"""
 <section class="opening" aria-labelledby="d-title">
@@ -144,6 +145,7 @@ def finding(ctx: Context) -> str:
   <dl class="defs">
     <div><dt>{t("finding.question_term")}</dt><dd>{question}</dd></div>
     <div><dt>{t("finding.test_term")}</dt><dd>{test_text}</dd></div>
+    <div><dt>{t("finding.era_term")}</dt><dd>{era}</dd></div>
     <div><dt>{t("finding.sources_term")}</dt><dd>{pages_receipts.sources(ctx)}</dd></div>
     <div><dt>{t("finding.groups_term")}</dt><dd>{links}</dd></div>
     <div><dt>{t("finding.rule_term")}</dt><dd><a href="{ctx.href("findings")}">{t("finding.rule_link")}</a></dd></div>

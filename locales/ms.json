@@ -121,7 +121,11 @@
     "count_events": "Daripadanya tidak aktif",
     "snapshot": "Masa petikan",
     "no_end_term": "Tiada tarikh tamat",
-    "no_end_text": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif. Oleh itu bahagian diukur pada satu tarikh, bukan sepanjang jangka hayat."
+    "no_end_text": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif. Oleh itu bahagian diukur pada satu tarikh, bukan sepanjang jangka hayat.",
+    "census_term": "Banci",
+    "census_text": "Setiap aset tersenarai mengikut status penyenaraiannya, aktif, tidak aktif atau tidak dijejak, mengikut tahun kalendar ditambah ({field}). Bahagian di situ ialah yang aktif daripada semua aset tersenarai. Tidak dijejak ialah status yang CoinMarketCap tambah dalam API v1.15.0 pada 10 Julai 2019, sebagai keadaan antara aktif dan tidak aktif.",
+    "era_term": "Ikut tahun ditambah",
+    "era_text": "{inactive_before} daripada {inactive} aset tidak aktif ditambah sebelum {year}; {untracked_since} daripada {untracked} aset tidak dijejak ditambah pada {year} atau selepasnya."
   },
   "receipts": {
     "source": "{endpoint}: {n} jawapan, {span} UTC",
@@ -204,7 +208,9 @@
     "test": "Ujian z dua bahagian dengan bahagian terkumpul: χ² {stat}, {df} darjah kebebasan, p {p}. Ujian ini membandingkan dua bahagian pada satu tarikh; ia tidak menerangkan sebab perbezaannya.",
     "groups_term": "Kumpulan",
     "rule_term": "Pemilihan",
-    "rule_link": "Dipilih oleh peraturan dapatan yang tetap"
+    "rule_link": "Dipilih oleh peraturan dapatan yang tetap",
+    "era_term": "Dikecualikan",
+    "era_text": "Aset tidak dijejak tiada dalam kedua-dua bahagian. Ikut tahun ditambah: {inactive_before} daripada {inactive} aset tidak aktif ditambah sebelum {year}; {untracked_since} daripada {untracked} aset tidak dijejak ditambah pada {year} atau selepasnya."
   },
   "fate": {
     "title": "Nasib 100 teratas",
@@ -269,7 +275,7 @@
     "odds_caption": "Bahagian setiap kumpulan aset ini yang tidak aktif di CoinMarketCap pada snapshot ini, dengan selang keyakinan 95%. Bahagian kumpulan, bukan ramalan untuk aset ini. Sumber: {link}.",
     "odds_none": "Aset ini tiada tarikh ditambah, jadi ia tidak tergolong dalam mana-mana kumpulan.",
     "similar_title": "{n} aset paling serupa",
-    "similar_text": "Suku tahun ditambah, tag utama dan rantai yang sama, dengan tarikh ditambah yang paling hampir. Aset tidak dijejak tidak disenaraikan.",
+    "similar_text": "Suku tahun ditambah, tag utama dan rantai yang sama, dengan tarikh ditambah yang paling hampir.",
     "similar_none": "Tiada aset lain yang berkongsi ketiga-tiga kumpulan dengan aset ini.",
     "born_short": "ditambah {date}",
     "last_short": "data terakhir {date}",
@@ -277,7 +283,10 @@
     "proof_text": "Pelayan bertanya API CoinMarketCap tentang id ini dengan kuncinya sendiri dan memaparkan permintaan (kunci disembunyikan), status jawapan, kredit yang digunakan dan medan yang halaman ini pakai. Jawapan dicache selama {minutes} minit.",
     "proof_button": "Tunjukkan panggilan CoinMarketCap secara langsung",
     "proof_loading": "Bertanya CoinMarketCap…",
-    "proof_failed": "Panggilan langsung tidak tersedia buat masa ini."
+    "proof_failed": "Panggilan langsung tidak tersedia buat masa ini.",
+    "quarter_untracked": "serta {n} tidak dijejak, tidak dikira",
+    "similar_untracked": "{n} aset tidak dijejak juga berkongsi ketiga-tiga kumpulan dengan aset ini. Tidak dijejak ialah status penyenaraian tersendiri: aset itu tiada dalam mana-mana bahagian dan tidak disenaraikan di sini.",
+    "similar_untracked_none": "Tiada aset tidak dijejak yang berkongsi ketiga-tiga kumpulan dengan aset ini."
   },
   "share": {
     "value": "{share} (SK 95% {ci})",

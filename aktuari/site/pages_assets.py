@@ -115,6 +115,10 @@ def _odds_row(ctx: Context, dimension: str, key: str | None) -> str:
     t = ctx.t
     label = ctx.group_label(dimension, entry)
     link = f'<a href="{ctx.href("cohort", slug=f"{dimension}-{key}")}">{label}</a>'
+    if dimension == "quarter":
+        left_out = ctx.assets.left_out_in_quarter(key)
+        if left_out:
+            link += f' <span class="left-out">{t("asset.quarter_untracked", n=ctx.num(integer(left_out)))}</span>'
     if entry["share"] is None:
         share = f'<span class="muted">{t("share.too_few")}</span>'
     else:
@@ -145,8 +149,11 @@ def _odds(ctx: Context, row: dict) -> str:
 def _similar(ctx: Context, row: dict) -> str:
     t = ctx.t
     peers = ctx.assets.similar(row["id"])
+    left_out = ctx.assets.left_out_like(row["id"])
+    note = t("asset.similar_untracked", n=ctx.num(integer(left_out))) if left_out else t("asset.similar_untracked_none")
+    caption = f'<p class="caption">{note}</p>'
     if not peers:
-        return f"<p>{t('asset.similar_none')}</p>"
+        return f"<p>{t('asset.similar_none')}</p>{caption}"
     items = []
     for peer in peers:
         last = f" · {t('asset.last_short', date=esc(peer['last']))}" if peer["last"] else ""
@@ -156,7 +163,7 @@ def _similar(ctx: Context, row: dict) -> str:
             f'<span class="meta">{t("asset.born_short", date=esc(peer["birth"]))}{last}</span>'
             f"{_status(ctx, peer['status'])}</li>"
         )
-    return f'<ol class="peers">{"".join(items)}</ol>'
+    return f'<ol class="peers">{"".join(items)}</ol>{caption}'
 
 
 def asset(ctx: Context) -> str:

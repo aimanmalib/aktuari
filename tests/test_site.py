@@ -103,6 +103,26 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(table.count('id="fate-finding" class="is-here"'), 1)
             self.assertIn('<tr id="fate-finding" class="is-here"><th scope="row">', table)
 
+    def test_method_and_finding_pages_state_the_era_split(self):
+        census, year = self.model["census"], config.get(self.cfg, "census.era_year")
+        before = sum(r["by_status"]["inactive"] for r in census["years"] if r["year"] < year)
+        since = sum(r["by_status"]["untracked"] for r in census["years"] if r["year"] >= year)
+        total = census["overall"]["by_status"]
+        era = (
+            rf"{before:,}</a> of the [^>]*>{total['inactive']:,}</a> inactive assets were added before [^.]*{year}"
+            rf"[^;]*; [^>]*>{since:,}</a> of the [^>]*>{total['untracked']:,}</a> untracked assets"
+        )
+        method = self.page(self.default, "method")
+        self.assertIn("API v1.15.0 on 10 July 2019", method)
+        self.assertRegex(method, era)
+        self.assertTrue(self.model["findings"])
+        for found in self.model["findings"]:
+            text = self.page(self.default, "finding", found["id"])
+            self.assertRegex(text, r"<dt>Left out</dt><dd>Untracked assets are in neither share\.")
+            self.assertRegex(text, era)
+            self.assertIn(f'<a class="num" href="/resit/#data">{year}</a>', text)
+            self.assertIn("<dt>Dikecualikan</dt>", self.page("ms", "finding", found["id"]))
+
     def test_numbers_link_to_their_source(self):
         for code in self.codes:
             receipts = pages.Context(fmt.Text(code, {}), self.cfg, self.model, config.ROOT, ()).href(

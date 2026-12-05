@@ -60,6 +60,16 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?list
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=inactive&limit=20&aux=first_historical_data,last_historical_data"
 ```
 
+### Inactive or untracked depends on when the asset was added
+
+The changelog introduces untracked on 10 July 2019 (v1.15.0) as a third listing state between active and inactive. The catalogue shows what that means in practice. Of the 1,751 inactive assets, 1,620 were added before 2019. Of the 29,907 untracked assets, 28,475 were added in 2019 or later. The historical rankings show the same split: of the top 100 on 1 January 2020, none is inactive today and 25 are untracked or no longer listed.
+
+A client that reads only `listing_status=inactive` therefore counts almost nothing added after 2018. Suggestion: say on the `map` endpoint page that most assets that leave active stay untracked, and return the date of the change.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=untracked&limit=5000&aux=status,is_active"
+```
+
 ### `info` does not say whether an asset is active
 
 None of the 33 assets returned by `/v2/cryptocurrency/info?symbol=PEPE` carried `is_active` or `status` (receipt `b8125d8eb248`). To tell a visitor which of the 33 are still listed, the answer has to be joined with three `map` calls, one for each listing status.

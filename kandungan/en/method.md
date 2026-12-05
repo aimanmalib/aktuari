@@ -1,6 +1,8 @@
 ## What is measured
 
-For every asset CoinMarketCap lists as active or inactive, Aktuari reads the date CoinMarketCap added it and its listing status at the snapshot. The share is the number of inactive assets divided by the number of assets in the group. It is computed for the whole catalogue and for each quarter added, primary tag and chain.
+Aktuari counts every asset CoinMarketCap lists under each of its three listing statuses: active, inactive and untracked. CoinMarketCap added untracked in API v1.15.0 on 10 July 2019, as a state between active and inactive. This census gives the share active out of all listed assets, for the whole catalogue and for each calendar year added. It is on the home page and the cohorts page.
+
+The inactive share is the second view. For every asset CoinMarketCap lists as active or inactive, Aktuari reads the date CoinMarketCap added it and its listing status at the snapshot. The share is the number of inactive assets divided by the number of assets in the group. It is computed for the whole catalogue and for each quarter added, primary tag and chain.
 
 The quarter chart reads as the catalogue's age profile: assets added in 2014 have had twelve years to become inactive, assets added this year a few months. It is not a forecast for any asset.
 
@@ -14,4 +16,4 @@ Each share carries a 95% Wilson score interval. Unlike the plain normal interval
 
 ## What "inactive" means
 
-Inactive on CoinMarketCap means CoinMarketCap no longer tracks a market for the asset. A project can keep running, move to another chain or rename itself. Untracked assets, which CoinMarketCap lists without tracking them, are counted on their own and left out of every share. Aktuari describes the catalogue; it does not rate coins or suggest buying or selling any of them.
+Inactive on CoinMarketCap means CoinMarketCap no longer tracks a market for the asset. A project can keep running, move to another chain or rename itself. Untracked assets, which CoinMarketCap lists without tracking them, are counted on their own and left out of every inactive share. The two statuses split by date added: most inactive assets were added before 2019 and most untracked assets in 2019 or later (the counts are in the definitions above). An inactive share for a recent group is therefore small partly because its assets that are not active are mostly untracked. Aktuari describes the catalogue; it does not rate coins or suggest buying or selling any of them.

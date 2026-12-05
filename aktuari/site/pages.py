@@ -23,6 +23,8 @@ def method(ctx: Context) -> str:
         ("cohort", {}),
         ("min_n", {"n": integer(share["min_n"])}),
         ("ci", {"level": level}),
+        ("census", {"field": code(ctx.model["census"]["year_field"])}),
+        ("era", pages_cohorts.era(ctx)),
     ]
     defs = "".join(
         f"<div><dt>{t(f'method.{k}_term')}</dt><dd>{t(f'method.{k}_text', **v)}</dd></div>" for k, v in terms

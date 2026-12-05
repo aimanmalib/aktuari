@@ -8,7 +8,7 @@ a download. A row keeps the asset's group keys so the site can link each asset t
 from __future__ import annotations
 
 import bisect
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from datetime import date
 
@@ -92,8 +92,12 @@ class Assets:
         excluded = set(config.get(cfg, "share.excluded_statuses"))
         self.page_statuses = frozenset(config.get(cfg, "assets.page_statuses"))
         peers: dict[tuple, list[tuple[str, int]]] = defaultdict(list)
+        self._left_out: Counter = Counter()
         for row in self.rows:
-            if row["birth"] and row["quarter"] and row["status"] not in excluded and self.has_page(row):
+            if row["birth"] and row["quarter"] and row["status"] in excluded:
+                self._left_out[("quarter", row["quarter"])] += 1
+                self._left_out[("group", *self._group(row))] += 1
+            elif row["birth"] and row["quarter"] and self.has_page(row):
                 peers[self._group(row)].append((row["birth"], row["id"]))
         for members in peers.values():
             members.sort()
@@ -105,6 +109,17 @@ class Assets:
     def paged(self) -> list[dict]:
         """The rows that get an asset page, in catalogue order."""
         return [row for row in self.rows if self.has_page(row)]
+
+    def left_out_in_quarter(self, quarter: str | None) -> int:
+        """How many assets added in `quarter` have a status in `share.excluded_statuses` (untracked): counted on their
+        own, in no share (PRD K6)."""
+        return self._left_out[("quarter", quarter)] if quarter else 0
+
+    def left_out_like(self, asset_id: int) -> int:
+        """How many assets of the asset's similarity group (same quarter, primary tag and chain group) are left out of
+        the shares, so cannot be among its similar assets."""
+        row = self.by_id[asset_id]
+        return self._left_out[("group", *self._group(row))] if row["birth"] and row["quarter"] else 0
 
     @staticmethod
     def _group(row: dict) -> tuple:
