@@ -6,7 +6,8 @@ uses. Answers are cached per id for `proof.cache_seconds`. A cache miss costs a 
 `proof.per_ip_per_minute` per visitor, `proof.global_per_minute` overall, and none while the month's remaining credits
 (from `proof.key_info_endpoint`, checked every `proof.key_info_seconds`) are below
 `proof.shutdown_below_monthly_credits`. When a limit or an error stops a call, the last answer for that id is returned
-labelled "cached" with the reason; with no earlier answer the reply is an error document with the same reason.
+labelled "cached" with the reason. The last answer is the one in memory or, after a restart, the newest successful
+receipt for that id in the proof store; with neither, the reply is an error document with the same reason.
 With no key, ids in an offline recording (`aktuari layan --recorded`, see `aktuari.recorded`) answer from it instead.
 """
 
@@ -20,6 +21,7 @@ import urllib.parse
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from aktuari import cmc, recorded
 from aktuari import config as cfgmod
@@ -33,6 +35,7 @@ FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR = (
     "no_key",
     "cmc_error",
 )
+REASONS = (FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR)
 WINDOW_SECONDS = 60.0
 # HTTP status for an error document when nothing is cached for the id.
 STATUS_FOR = {RATE_IP: 429, RATE_GLOBAL: 429, CREDIT_FLOOR: 503, NO_KEY: 503, CMC_ERROR: 502}
@@ -71,6 +74,7 @@ class Proof:
         *,
         store_factory: Callable[[], object] | None = None,
         clock: Callable[[], float] = time.monotonic,
+        wall: Callable[[], float] = time.time,
         client_kwargs: dict | None = None,
         recordings: dict[str, dict] | None = None,
     ):
@@ -93,6 +97,7 @@ class Proof:
         self._key_env = cfgmod.get(cfg, "api.key_env")
         self._store_factory = store_factory or (lambda: None)
         self._clock = clock
+        self._wall = wall  # epoch seconds, to age answers read back from stored receipts
         self._client_kwargs = dict(client_kwargs or {})
         self._cache: dict[str, Entry] = {}
         self._recordings = dict(recordings or {})  # offline demo only (aktuari.recorded)
@@ -157,6 +162,8 @@ class Proof:
     def _refused(
         self, asset_id: str, entry: Entry | None, now: float, reason: str, receipt=None, retry_after: int | None = None
     ) -> tuple[int, dict]:
+        if entry is None and reason != NO_KEY:
+            entry = self._stored(asset_id)
         if entry is not None:
             return 200, self._cached(entry, now, reason)
         if reason == NO_KEY and asset_id in self._recordings:
@@ -169,7 +176,30 @@ class Proof:
         return STATUS_FOR[reason], document
 
     def _cached(self, entry: Entry, now: float, reason: str) -> dict:
-        return {**entry.document, "source": CACHED, "reason": reason, "age_seconds": int(now - entry.at)}
+        return {**entry.document, "source": CACHED, "reason": reason, "age_seconds": max(0, int(now - entry.at))}
+
+    def _stored(self, asset_id: str) -> Entry | None:
+        """The last answer for this id from the receipt store: after a restart a refusal is still a labelled answer."""
+        store = self._store_factory()
+        if store is None:
+            return None
+        try:
+            receipt = store.latest_answer(self._endpoint, {"id": asset_id})
+            if receipt is None:
+                return None
+            response = cmc.Response(receipt, store.read_raw(receipt))
+            fetched = datetime.fromisoformat(receipt.fetched_at.replace("Z", "+00:00")).timestamp()
+        except (OSError, ValueError):
+            return None  # a missing or altered body is not shown as a CoinMarketCap answer
+        finally:
+            store.close()
+        entry = Entry(self._clock() - max(0.0, self._wall() - fetched), self._document(asset_id, response))
+        if entry.document["excerpt"] is None:
+            return None
+        with self._lock:
+            if asset_id not in self._cache:
+                self._remember(asset_id, entry)
+        return entry
 
     def _remember(self, asset_id: str, entry: Entry) -> None:
         self._cache[asset_id] = entry

@@ -50,6 +50,24 @@ class AssetPagesTest(unittest.TestCase):
                 self.assertIn(f'<span class="sym">{row["symbol"]}</span>', text)
                 self.assertIn(f'data-proof="/api/bukti/{row["id"]}"', text)
 
+    def test_the_live_call_names_every_reason_it_can_be_refused_in_each_language(self):
+        from aktuari import proof, recorded
+
+        paged = set(config.get(self.cfg, "assets.page_statuses"))
+        row = self.pick(lambda r: r["status"] in paged)
+        seen = []
+        for prefix in ("", "/ms"):
+            page = self.read(f"{prefix}/aset/{row['id']}/")
+            found = re.search(r'<script type="application/json" class="proof-words">(.*?)</script>', page, re.S)
+            words = json.loads(found.group(1))
+            self.assertEqual(set(words["reasons"]), {*proof.REASONS, recorded.RECORDED})
+            self.assertTrue(all(words["reasons"].values()))
+            self.assertIn("{status}", words["live"])
+            self.assertIn("{age}", words["cached"])
+            self.assertNotIn("{minutes}", json.dumps(words))
+            seen.append(words["cached"])
+        self.assertNotEqual(*seen)
+
     def test_group_and_similar_links_lead_to_built_pages(self):
         row = self.pick(lambda r: r["birth"] and len(self.assets.similar(r["id"])) >= 2)
         text = self.read(f"/aset/{row['id']}/")

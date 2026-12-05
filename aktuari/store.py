@@ -102,12 +102,17 @@ class Store:
             query += " WHERE endpoint = ?"
             args = (endpoint,)
         rows = self._conn.execute(query + " ORDER BY id", args).fetchall()
-        result = []
-        for values in rows:
-            record = dict(zip(COLUMNS, values, strict=True))
-            record["params"] = json.loads(record["params"])
-            result.append(Receipt(**record))
-        return result
+        return [_receipt(values) for values in rows]
+
+    def latest_answer(self, endpoint: str, params: dict) -> Receipt | None:
+        """The newest successful receipt (HTTP 200, no error code) for one endpoint called with exactly these params."""
+        row = self._conn.execute(
+            f"SELECT {', '.join(COLUMNS)} FROM receipts"  # noqa: S608 (fixed column names)
+            " WHERE endpoint = ? AND params = ? AND http_status = 200 AND COALESCE(error_code, 0) = 0"
+            " ORDER BY id DESC LIMIT 1",
+            (endpoint, json.dumps(params, sort_keys=True)),
+        ).fetchone()
+        return None if row is None else _receipt(row)
 
     def read_raw(self, receipt: Receipt) -> bytes:
         """The exact stored body for a receipt; raises ValueError when it no longer matches the receipt's SHA-256."""
@@ -115,3 +120,9 @@ class Store:
         if hashlib.sha256(body).hexdigest() != receipt.sha256:
             raise ValueError(f"raw body does not match receipt sha256: {receipt.raw_path}")
         return body
+
+
+def _receipt(values: tuple) -> Receipt:
+    record = dict(zip(COLUMNS, values, strict=True))
+    record["params"] = json.loads(record["params"])
+    return Receipt(**record)

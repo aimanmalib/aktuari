@@ -12,9 +12,46 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H2 | Kaplan–Meier, Greenwood log-log band and log-rank against lifelines | difference ≤ 1e-6 | largest 2.1e-14 (H2) | met |
 | H3 | `make check` offline from the fixture | green, < 60 s | green; 296 tests, 11 s on the remote runner at release (H3 and H4); 109 s in a clean copy on the shared build host (J3) | met on the runner, not on the busy host |
 | H4 | Live site: main pages 200, TTFB p95 from the host, no horizontal overflow on WebKit iPhone 13 | all pass, p95 < 500 ms | at release: 9 of 9 pages 200; p95 827 ms then 413 ms in two runs of 20; 0 failed of 113 browser checks (H3 and H4) | pages and overflow met; p95 met on one of two runs |
-| H5 | Credits per day after 2026-12-09T23:59Z (Basic mode), mean of 3 daily refreshes | ≤ 300 | simulated only: 10 credits for 12 planned calls (below); the measured mean is due after 2026-12-12 | simulated, not yet measured |
+| H5 | Credits per day after 2026-12-09T23:59Z (Basic mode), mean of 3 daily refreshes | ≤ 300 | simulated only: 10 credits for 12 planned calls on the 2026-12-05 snapshot; December ceiling 10,175 of 15,000 (Basic plan after close, below); the measured mean is due after 2026-12-12 | simulated, not yet measured |
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
+
+## Basic plan after close: dry run, December credits, cached live call (2026-12-05, 21:30 UTC)
+
+Event access ends when submissions close (2026-12-09T23:59Z) and the key falls back to the free Basic plan, 15,000
+credits a month, while judging runs to 25 December and results come on 30 December.
+
+Dry run: `python -m aktuari ambil --mode basic --dry-run` in the deployed image `15a405e`, live data folder mounted
+read-only, no network. Snapshot 2026-12-05T19:00:50Z.
+
+| Measure | Value |
+|---|---|
+| Planned calls | 12: `key/info` before and after, `map` 9 pages (active 7,761 · inactive 1,751 · untracked 29,907), `listings/latest` 1 |
+| Estimated credits | 10 (simulated; `map` priced at 1 a page, measured 0) |
+| `info` ids wanted · historical dates wanted | 0 · 0 (the snapshot compared with itself) |
+
+December credits, summed from `credit_count` in the stored receipts (daily refresh and live-call stores):
+
+| Period | Calls behind it | Credits |
+|---|---|---|
+| 1–5 Dec, measured | daily refreshes 396, 397, 396, 396, 396; live calls 6 | 1,987 (`/v1/key/info` at 19:14 UTC reported 1,985 used, before 2 more live calls) |
+| 6–9 Dec, projected | 4 full refreshes at the highest December day, 397 | 1,588 |
+| Used at close | | 3,575 |
+| 10–31 Dec, ceiling | 22 Basic refreshes at `refresh.basic_daily_credit_budget` 300 | 6,600 |
+| December ceiling | assuming the event's use counts against the Basic month | 10,175 of 15,000 (4,825 left) |
+
+The budget of 300 a day fits, so it stays. The live call was the open risk: with its floor at 2,000 remaining
+credits, visitors could spend the month down to 2,000 and starve the remaining refreshes. `proof.shutdown_below_monthly_credits`
+is now 7,000, above the 6,600 the Basic refreshes can need (ADR 0027). `refresh.uptime_monitor_until` is now
+2026-12-30T23:59:00Z, the day of the results.
+
+Cached live call: when the floor, a per-minute limit or a CoinMarketCap error (such as HTTP 429) stops a call, the
+reply is the last answer for that id, labelled `source: cached` with the reason. That answer was held in memory only,
+so after the daily restart every refused call was an error page. It now falls back to the newest successful receipt
+for that id in the live-call store, checked against its SHA-256. The asset page says in words whether the reply is
+live or cached, its age and why no call was made. `tests/test_proof.py`
+(`test_credit_floor_after_restart_answers_from_the_store`, `test_cmc_429_after_restart_answers_from_the_store`) fail
+when the store fallback is removed and pass with it.
 
 ## Census: three listing statuses by year added (2026-12-05, snapshots 2026-12-04T19:00:40Z and 2026-12-05T19:00:50Z)
 

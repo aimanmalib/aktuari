@@ -6,7 +6,8 @@ from __future__ import annotations
 import html
 import json
 
-from aktuari import config
+from aktuari import config, recorded
+from aktuari import proof as proofmod
 from aktuari.cohorts import DIMENSIONS
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
@@ -166,6 +167,31 @@ def _similar(ctx: Context, row: dict) -> str:
     return f'<ol class="peers">{"".join(items)}</ol>{caption}'
 
 
+# Why a live call was not made, as the proof endpoint names it.
+PROOF_REASONS = (*proofmod.REASONS, recorded.RECORDED)
+
+
+def _proof(ctx: Context, row: dict) -> str:
+    """The live-call button; site.js states in words whether the reply is live or cached, and why."""
+    t = ctx.t
+    minutes = config.get(ctx.cfg, "proof.cache_seconds") // 60
+    raw = t.raw  # plain text in a JSON script block; site.js fills {status}, {age}, …
+    words = {name: raw(f"asset.proof_{name}") for name in ("loading", "failed", "live", "cached")}
+    words["minutes"], words["hours"] = raw("asset.proof_age_minutes"), raw("asset.proof_age_hours")
+    words["reasons"] = {
+        name: raw(f"asset.proof_reason_{name}").replace("{minutes}", str(minutes)) for name in PROOF_REASONS
+    }
+    data = json.dumps(words, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<section class="proof" aria-labelledby="a-proof" data-proof="/api/bukti/{esc(row["id"])}">
+  <h2 id="a-proof">{t("asset.proof_title")}</h2>
+  <p>{t("asset.proof_text", minutes=minutes)}</p>
+  <button type="button" class="proof-run">{t("asset.proof_button")}</button>
+  <p class="proof-status" role="status" aria-live="polite"></p>
+  <pre class="proof-out" hidden></pre>
+  <script type="application/json" class="proof-words">{data}</script>
+</section>"""
+
+
 def asset(ctx: Context) -> str:
     t, row = ctx.t, _asset(ctx)
     lede_key = f"asset.lede_{row['status']}" if row["status"] in STATUSES else "asset.lede_unknown"
@@ -188,12 +214,5 @@ def asset(ctx: Context) -> str:
   <p>{t("asset.similar_text")}</p>
   {_similar(ctx, row)}
 </section>
-<section class="proof" aria-labelledby="a-proof" data-proof="/api/bukti/{esc(row["id"])}">
-  <h2 id="a-proof">{t("asset.proof_title")}</h2>
-  <p>{t("asset.proof_text", minutes=config.get(ctx.cfg, "proof.cache_seconds") // 60)}</p>
-  <button type="button" class="proof-run">{t("asset.proof_button")}</button>
-  <p class="proof-status" role="status" aria-live="polite" data-loading="{t("asset.proof_loading")}"
-    data-failed="{t("asset.proof_failed")}"></p>
-  <pre class="proof-out" hidden></pre>
-</section>
+{_proof(ctx, row)}
 """

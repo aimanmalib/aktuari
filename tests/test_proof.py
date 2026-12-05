@@ -1,7 +1,9 @@
 """Live proof (PRD K11): cache, per-visitor and global limits, credit floor, cached fallback, key never exposed."""
 
+import gzip
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -57,6 +59,7 @@ class ProofTest(unittest.TestCase):
             key,
             store_factory=lambda: Store(root / "proof.sqlite", root / "raw"),
             clock=self.clock,
+            wall=lambda: time.time() + 600,
             client_kwargs={"sleep": lambda s: None},
         )
 
@@ -163,6 +166,40 @@ class ProofTest(unittest.TestCase):
                 self.clock.now += 1
                 proof.lookup(str(n + 1), f"v{n}")
             self.assertEqual(sorted(proof._cache), ["2", "3"])
+
+    # After a restart the memory cache is empty: a refused call answers from the newest stored receipt for the id.
+
+    def restarted(self, replies: list) -> tuple[int, dict]:
+        with FakeCMC([key_info(400000), info_reply()]) as fake:
+            self.assertEqual(self.make(fake).lookup("1", "v")[1]["source"], "live")
+        with FakeCMC(replies) as fake:
+            return self.make(fake).lookup("1", "v")
+
+    def test_credit_floor_after_restart_answers_from_the_store(self):
+        status, doc = self.restarted([key_info(1999)])
+        self.assertEqual((status, doc["source"], doc["reason"]), (200, "cached", "credit_floor"))
+        self.assertEqual(doc["excerpt"]["symbol"], "S1")
+        self.assertEqual((doc["receipt"]["http_status"], doc["receipt"]["credit_count"]), (200, 1))
+        self.assertGreaterEqual(doc["age_seconds"], 590)
+
+    def test_cmc_429_after_restart_answers_from_the_store(self):
+        limited = (429, envelope(None, error_code=1008, error_message="You've exceeded your API Key's rate limit."), {})
+        status, doc = self.restarted([key_info(400000), limited])
+        self.assertEqual((status, doc["source"], doc["reason"]), (200, "cached", "cmc_error"))
+        self.assertEqual(doc["excerpt"]["name"], "Sample One")
+
+    def test_other_ids_and_altered_bodies_are_not_answered(self):
+        with FakeCMC([key_info(400000), info_reply()]) as fake:
+            self.make(fake).lookup("1", "v")
+        with FakeCMC([key_info(1999)]) as fake:
+            self.assertEqual(self.make(fake).lookup("2", "v")[0], 503)
+        receipts, _ = self.stored()
+        raw = (
+            Path(self.tmp.name) / "raw" / next(r for r in receipts if r.endpoint == "/v2/cryptocurrency/info").raw_path
+        )
+        raw.write_bytes(gzip.compress(b'{"data": {"1": {"symbol": "EDITED"}}}'))
+        with FakeCMC([key_info(1999)]) as fake:
+            self.assertEqual(self.make(fake).lookup("1", "v")[0], 503)
 
 
 if __name__ == "__main__":

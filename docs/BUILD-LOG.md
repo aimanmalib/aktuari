@@ -70,3 +70,7 @@ One line per day.
   The home page headline is now that count ("7,760 of the 39,418 assets CoinMarketCap lists are active today", ADR
   0026), the 60-second check ends on the live call, and the receipts page lists the newest 25 calls per endpoint with
   every call in `/data/receipts.csv` (7.2 MB of HTML down to 75 KB).
+  For the Basic plan after close: a dry run on the 5 December snapshot (12 calls, 10 credits), December credits
+  counted from the receipts (ceiling 10,175 of 15,000), the live-call floor raised to 7,000 credits, cached live
+  answers read back from the receipt store after a restart and named on the asset page, and the uptime monitor kept to
+  30 December (ADR 0027).

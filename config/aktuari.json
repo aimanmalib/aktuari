@@ -194,14 +194,14 @@
     "timezone": "Asia/Kuala_Lumpur",
     "basic_from": "2026-12-09T23:59:00Z",
     "basic_daily_credit_budget": 300,
-    "uptime_monitor_until": "2026-12-25T23:59:00Z"
+    "uptime_monitor_until": "2026-12-30T23:59:00Z"
   },
   "proof": {
     "endpoint": "/v2/cryptocurrency/info",
     "cache_seconds": 900,
     "global_per_minute": 6,
     "per_ip_per_minute": 2,
-    "shutdown_below_monthly_credits": 2000,
+    "shutdown_below_monthly_credits": 7000,
     "excerpt_fields": ["name", "symbol", "date_added", "tags", "platform"],
     "max_attempts": 1,
     "key_info_endpoint": "/v1/key/info",

@@ -172,27 +172,60 @@
     }
   }
 
+  // Fill {name} in a locale template.
+  function fill(template, values) {
+    return template.replace(/\{(\w+)\}/g, function (m, name) {
+      return name in values ? String(values[name]) : m;
+    });
+  }
+
+  // One sentence on what the reply is: a live call, or a cached answer and why no call was made.
+  function proofSentence(words, doc, httpStatus) {
+    var reason = (words.reasons && words.reasons[doc.reason]) || "";
+    if (doc.source === "live" && doc.receipt) {
+      return fill(words.live, { status: doc.receipt.http_status, credits: doc.receipt.credit_count });
+    }
+    if (doc.source === "cached") {
+      var minutes = Math.round((doc.age_seconds || 0) / 60);
+      var age = minutes < 120 ? fill(words.minutes, { n: minutes }) : fill(words.hours, { n: Math.round(minutes / 60) });
+      return fill(words.cached, { age: age, reason: reason });
+    }
+    return words.failed + " (HTTP " + httpStatus + ")" + (reason ? " " + reason.charAt(0).toUpperCase() + reason.slice(1) : "");
+  }
+
   function wireProof(section) {
     var button = section.querySelector(".proof-run");
     var status = section.querySelector(".proof-status");
     var out = section.querySelector(".proof-out");
-    if (!button || !status || !out) return;
+    var words;
+    try {
+      words = JSON.parse(section.querySelector(".proof-words").textContent);
+    } catch (e) {
+      return;
+    }
+    if (!button || !status || !out || !words) return;
     button.addEventListener("click", function () {
       button.disabled = true;
-      status.textContent = status.getAttribute("data-loading");
+      status.textContent = words.loading;
       fetch(section.getAttribute("data-proof"), { headers: { Accept: "application/json" } })
         .then(function (r) {
-          if (!r.ok) throw new Error(String(r.status));
-          return r.json();
+          return r.json().then(
+            function (doc) {
+              return { code: r.status, doc: doc };
+            },
+            function () {
+              throw new Error(String(r.status));
+            }
+          );
         })
-        .then(function (doc) {
-          out.textContent = JSON.stringify(doc, null, 2);
+        .then(function (reply) {
+          status.textContent = proofSentence(words, reply.doc, reply.code);
+          out.textContent = JSON.stringify(reply.doc, null, 2);
           out.hidden = false;
-          status.textContent = "";
         })
         .catch(function (e) {
           var code = /^[0-9]+$/.test(e.message) ? " (HTTP " + e.message + ")" : "";
-          status.textContent = status.getAttribute("data-failed") + code;
+          status.textContent = words.failed + code;
         })
         .then(function () {
           button.disabled = false;
