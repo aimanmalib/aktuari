@@ -181,7 +181,8 @@ body:has(.page-home) .colophon {
   }
 }
 
-/* The census: one square per percent of the active and inactive assets; the inactive ones fill in once. */
+/* The census: one square per percent of every listed asset, in status order; untracked squares stay pale, the
+   active and inactive ones fill in once. */
 .census {
   margin: 0;
   padding-block: calc(var(--jarak-unit) * 3) calc(var(--jarak-unit) * 5);
@@ -195,19 +196,24 @@ body:has(.page-home) .colophon {
 .census .key i {
   aspect-ratio: 1;
   border-radius: 2px;
-  background: color-mix(in oklab, var(--active) 24%, var(--latar));
+  background: var(--untracked);
+}
+.census-field i.a,
+.census .key i.a {
+  background: var(--active);
 }
 .census-field i.x,
 .census .key i.x {
   background: var(--inactive);
 }
+.census-field i.a,
 .census-field i.x {
   animation: fill 0.5s var(--ease-out) backwards;
   animation-delay: calc(0.7s + var(--i) * 30ms);
 }
 @keyframes fill {
   from {
-    background: color-mix(in oklab, var(--active) 24%, var(--latar));
+    background: var(--untracked);
     transform: scale(0.6);
   }
 }

@@ -165,7 +165,8 @@ class SiteBuildTest(unittest.TestCase):
         for code in self.codes:
             text = self.page(code, "cohorts")
             notes = re.findall(r'<p class="caption" id="c-[a-z]+-note">[^<]*<a href="[^"]*#data">', text)
-            self.assertEqual(len(notes), len(self.model["share"]["groups"]))
+            # One per share dimension plus the census table (by year added).
+            self.assertEqual(len(notes), len(self.model["share"]["groups"]) + 1)
 
     def test_language_switch_points_to_the_same_page(self):
         for key, slug in self.instances:

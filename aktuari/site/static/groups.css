@@ -90,6 +90,10 @@
   .groups td .muted {
     white-space: normal;
   }
+  /* The census table scrolls sideways instead: a wrapped note in its last column would make every row tall. */
+  .census-table td .muted {
+    white-space: nowrap;
+  }
   .groups thead th {
     white-space: normal;
   }
@@ -146,6 +150,11 @@
   background: var(--inactive);
   fill: var(--inactive);
 }
+.swatch-untracked,
+.bars-untracked {
+  background: var(--untracked);
+  fill: var(--untracked);
+}
 .swatch-other,
 .bars-other {
   background: var(--rule);
@@ -178,6 +187,10 @@
 }
 .bars-label {
   fill: var(--ink-2);
+}
+.bars-note {
+  fill: var(--ink-3);
+  font-size: 0.85em;
 }
 .bars rect {
   stroke: var(--paper);

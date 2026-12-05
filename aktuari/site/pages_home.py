@@ -17,8 +17,6 @@ STATIC = Path(__file__).resolve().parent / "static"
 SUMMARY = "summary.json"
 THEMES = ("light", "dark")
 CENSUS_CELLS = 100
-# Steps the census uses to scatter the inactive squares: coprime with CENSUS_CELLS, so no square repeats.
-CENSUS_STRIDE, CENSUS_OFFSET = 37, 11
 # 60-second check (PRD M4): step key -> page it sends the reader to. Steps whose page is not built are left out.
 CHECK_STEPS = (
     ("check_headline", "home"),
@@ -73,33 +71,47 @@ def stage(ctx: Context) -> str:
   </div>"""
 
 
+def census_cells(by_status: dict[str, int], order: tuple[str, ...]) -> list[str]:
+    """CENSUS_CELLS squares split between the statuses by largest remainder, so they always add up to CENSUS_CELLS."""
+    total = sum(by_status[s] for s in order) or 1
+    exact = {s: by_status[s] * CENSUS_CELLS / total for s in order}
+    cells = {s: int(exact[s]) for s in order}
+    for s in sorted(order, key=lambda s: exact[s] - cells[s], reverse=True)[: CENSUS_CELLS - sum(cells.values())]:
+        cells[s] += 1
+    return [s for s in order for _ in range(cells[s])]
+
+
 def census(ctx: Context) -> str:
-    """The active and inactive assets as CENSUS_CELLS squares, the inactive ones scattered and filled in once."""
-    overall, t = ctx.model["share"]["overall"], ctx.t
-    if overall["share"] is None:
-        return ""
-    inactive = round(overall["share"] * CENSUS_CELLS)
-    order = {(i * CENSUS_STRIDE + CENSUS_OFFSET) % CENSUS_CELLS: i for i in range(inactive)}
-    cells = "".join(
-        f'<i class="x" style="--i:{order[c]}"></i>' if c in order else "<i></i>" for c in range(CENSUS_CELLS)
-    )
+    """Every listed asset as CENSUS_CELLS squares in status order (active, inactive, untracked); the active and
+    inactive squares fill in once, the untracked ones stay pale."""
+    t, overall = ctx.t, ctx.model["census"]["overall"]
+    marks = {"active": ' class="a"', "inactive": ' class="x"', "untracked": ""}
+    cells = census_cells(overall["by_status"], tuple(marks))
+    field = "".join(f'<i{marks[s]} style="--i:{i}"></i>' if marks[s] else "<i></i>" for i, s in enumerate(cells))
+    keys = "".join(f'<span class="key"><i{marks[s]}></i>{t("home.census_" + s)}</span>' for s in marks)
     return f"""<figure class="census" aria-label="{t("home.census_label")}">
-  <div class="census-field" aria-hidden="true">{cells}</div>
-  <figcaption><span class="key"><i></i>{t("home.census_active")}</span>
-  <span class="key"><i class="x"></i>{t("home.census_inactive")}</span>
+  <div class="census-field" aria-hidden="true">{field}</div>
+  <figcaption>{keys}
   <span>{t("home.census_unit", n=ctx.num(integer(overall["n"])))}</span></figcaption>
 </figure>"""
 
 
 def opening(ctx: Context) -> str:
-    t, share = ctx.t, ctx.model["share"]
+    t, share, whole = ctx.t, ctx.model["share"], ctx.model["census"]["overall"]
+    counts = {s: ctx.num(integer(v)) for s, v in whole["by_status"].items()}
+    lede = [t("home.lede", total=ctx.num(integer(whole["n"])), **counts)]
+    if whole["share"] is not None:
+        lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
     overall = share["overall"]
-    lede = [t("home.lede", n=ctx.num(integer(overall["n"])), inactive=ctx.num(integer(overall["inactive"])))]
     if overall["share"] is not None:
-        lede.append(t("home.lede_share", value=pages_cohorts.share_text(ctx, overall)))
-    excluded = sum(share["excluded"].values())
-    if excluded:
-        lede.append(t("home.lede_excluded", n=ctx.num(integer(excluded))))
+        lede.append(
+            t(
+                "home.lede_share",
+                n=ctx.num(integer(overall["n"])),
+                inactive=ctx.num(integer(overall["inactive"])),
+                value=pages_cohorts.share_text(ctx, overall),
+            )
+        )
     finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
     return f"""
@@ -208,7 +220,13 @@ def demo(ctx: Context) -> str:
 def home(ctx: Context) -> str:
     t, cfg = ctx.t, ctx.cfg
     cohorts_link = f'<a href="{ctx.href("cohorts")}">{t("home.cohorts_link")}</a>'
+    census_link = f'<a href="{ctx.href("cohorts", anchor="c-census")}">{t("home.census_chart_link")}</a>'
     return f"""{opening(ctx)}
+<section class="band" aria-labelledby="h-census">
+  <h2 id="h-census">{t("home.census_chart_title")}</h2>
+  {pages_cohorts.census_figure(ctx, "census")}
+  <p class="caption">{t("census.era", **pages_cohorts.era(ctx))} {t("home.census_chart_caption", link=census_link)}</p>
+</section>
 <section class="band" aria-labelledby="h-chart">
   <h2 id="h-chart">{t("home.chart_title")}</h2>
   {pages_cohorts.figure(ctx, "quarter", "overall")}

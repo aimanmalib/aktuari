@@ -102,12 +102,82 @@ class HomePageTest(unittest.TestCase):
         for code, html in self.homes.items():
             self.assertIn("location.replace(a[l]+location.search+location.hash)", html, code)
 
-    def test_census_squares_match_the_headline_share(self):
-        share = self.model["share"]["overall"]["share"]
+    def test_census_squares_count_every_listed_asset_by_status(self):
+        # One square per percent of ALL listed assets (active, inactive, untracked), not of active + inactive only.
+        by_status = self.model["census"]["overall"]["by_status"]
+        total = sum(by_status.values())
         html = self.homes["en"]
-        self.assertEqual(html.count('<i class="x" style="--i:'), round(share * pages_home.CENSUS_CELLS))
         field = re.search(r'<div class="census-field"[^>]*>(.*?)</div>', html).group(1)
         self.assertEqual(field.count("<i"), pages_home.CENSUS_CELLS)
+        for mark, status in (('class="a"', "active"), ('class="x"', "inactive")):
+            expected = by_status[status] * pages_home.CENSUS_CELLS / total
+            self.assertLessEqual(abs(field.count(mark) - expected), 1, status)
+        self.assertGreater(field.count("<i></i>"), 0)
+
+    def test_census_cells_add_up_by_largest_remainder(self):
+        order = ("active", "inactive", "untracked")
+        cells = pages_home.census_cells({"active": 7760, "inactive": 1751, "untracked": 29907}, order)
+        self.assertEqual([cells.count(s) for s in order], [20, 4, 76])
+        cells = pages_home.census_cells({"active": 1, "inactive": 1, "untracked": 1}, order)
+        self.assertEqual(len(cells), pages_home.CENSUS_CELLS)
+
+    def test_home_opens_with_the_three_status_census_then_the_scoped_inactive_share(self):
+        whole = self.model["census"]["overall"]
+        share = self.model["share"]["overall"]
+        for code, html in self.homes.items():
+            lede = re.search(r'<p class="lede">(.*?)</p>', html, re.S).group(1)
+            text = re.sub(r"<[^>]+>", "", lede)
+            numbers = [f"{whole['n']:,}"] + [f"{whole['by_status'][s]:,}" for s in ("active", "inactive", "untracked")]
+            positions = [text.find(n) for n in numbers]
+            self.assertNotIn(-1, positions, code)
+            # The census comes first; the inactive share among active + inactive assets second.
+            self.assertLess(max(positions), text.find(f"{share['n']:,}"), code)
+            self.assertIn(f"{whole['share'] * 100:.1f}%", text, code)
+            self.assertIn(f"{share['share'] * 100:.1f}%", text, code)
+        self.assertIn("that are active or inactive", self.homes["en"])
+
+    def test_home_draws_the_census_by_year_as_stacked_bars(self):
+        html = self.homes["en"]
+        drawn = [r for r in self.model["census"]["years"] if r["share"] is not None]
+        for kind in ("wide", "narrow"):
+            svg = re.search(rf'<svg class="bars bars-{kind}".*?</svg>', html, re.S).group(0)
+            self.assertEqual(svg.count("<g><title>"), len(drawn), kind)
+            self.assertIn('class="bars-untracked"', svg, kind)
+        for status in ("active", "inactive", "untracked"):
+            self.assertIn(f"swatch-{status}", html)
+
+    def test_cohorts_page_lists_untracked_and_the_active_share_per_year(self):
+        section = self.model["census"]
+        page = (self.out / "kohort" / "index.html").read_text("utf-8")
+        table = re.search(r'<table class="groups census-table".*?</table>', page, re.S).group(0)
+        self.assertIn("Untracked", table)
+        # A column hidden on phones is hidden in the head and in every row alike.
+        head, body = table.split("</thead>")
+        self.assertEqual(head.count('class="opt"'), 1)
+        self.assertEqual(body.count('class="opt"'), len(section["years"]))
+        rows = re.findall(r"<tr><th scope=\"row\">(\d+)</th>(.*?)</tr>", table)
+        self.assertEqual([int(y) for y, _ in rows], [r["year"] for r in section["years"]])
+        for (_, cells), row in zip(rows, section["years"], strict=True):
+            values = re.findall(r"<td[^>]*>([\d,]+)", cells)
+            expected = [row["n"]] + [row["by_status"][s] for s in ("active", "inactive", "untracked")]
+            self.assertEqual(values[:4], [f"{v:,}" for v in expected])
+        # The era caption is computed from the model, not typed in.
+        year = config.get(self.cfg, "census.era_year")
+        before = sum(r["by_status"]["inactive"] for r in section["years"] if r["year"] < year)
+        since = sum(r["by_status"]["untracked"] for r in section["years"] if r["year"] >= year)
+        text = re.sub(r"<[^>]+>", "", page)
+        self.assertIn(f"{before:,} of the {section['overall']['by_status']['inactive']:,} inactive", text)
+        self.assertIn(f"{since:,} of the {section['overall']['by_status']['untracked']:,} untracked", text)
+
+    def test_cohorts_page_bridges_to_the_fate_table(self):
+        date = config.get(self.cfg, "census.fate_bridge_date")
+        row = next(r for r in self.model["fate"]["rows"] if r["date"] == date)
+        text = re.sub(r"<[^>]+>", "", (self.out / "kohort" / "index.html").read_text("utf-8"))
+        self.assertIn(
+            f"Of the top {row['n']} on {date}, {row['inactive']} are inactive today and "
+            f"{row['untracked'] + row['unknown']} are untracked or no longer listed",
+            text,
+        )
 
     def test_design_bans_hold_in_every_stylesheet(self):
         for name in build.STYLESHEETS:

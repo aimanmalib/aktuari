@@ -11,6 +11,8 @@
   --rule: var(--sempadan);
   --active: #087559;
   --inactive: #b23f28;
+  /* Untracked is a status, not a data colour: a neutral grey from the text token, darker than a hairline. */
+  --untracked: color-mix(in oklab, var(--teks) 30%, var(--latar));
   --select: color-mix(in srgb, var(--aksen) 34%, transparent);
   --sans: var(--fon-paparan);
   --mono: var(--fon-mono);

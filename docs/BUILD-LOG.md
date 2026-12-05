@@ -60,3 +60,7 @@ One line per day.
 - 2026-12-05 — Three-status census in the model (ADR 0025, schema 6): counts active, inactive and untracked and the
   share active of all listed assets, overall and per year added; untracked stays its own status. On the 4 December
   snapshot: 7,760 of 39,418 active (19.7 %); recounted by `tools/recompute.py` (535 numbers, 0 differences).
+  The home page now opens with that census (a field of 100 squares in status order and stacked bars by year added);
+  the 18.4 % inactive share follows, scoped to assets that are active or inactive. `/kohort/` gains the census table
+  with an untracked column, the era counts (1,620 of 1,751 inactive added before 2019; 28,475 of 29,907 untracked
+  added 2019 or later) and the 2020-01-01 top 100 (0 inactive, 25 untracked or no longer listed).

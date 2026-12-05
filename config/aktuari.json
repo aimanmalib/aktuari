@@ -173,7 +173,9 @@
     "year_field": "date_added",
     "active_status": "active",
     "confidence_level": 0.95,
-    "min_n_per_year": 100
+    "min_n_per_year": 100,
+    "era_year": 2019,
+    "fate_bridge_date": "2020-01-01"
   },
   "findings": {
     "min_n_per_group": 500,

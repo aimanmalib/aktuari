@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import sharechart
+from aktuari.site import bars, sharechart
 from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, Context
 from aktuari.site.fmt import integer, percent, percent_range
 
@@ -94,6 +94,118 @@ def table(ctx: Context, dimension: str, highlight: str | None = None) -> str:
   <p class="caption" id="c-{dimension}-note">{t("cohorts.table_caption", link=source)}</p>"""
 
 
+def _census_years(ctx: Context, drawn_only: bool) -> list[dict]:
+    """Census rows per year added with `label`, the counts by status, `n` and a hover `title`. `drawn_only` keeps the
+    years large enough for a share (census.min_n_per_year), the ones the chart draws."""
+    out = []
+    for row in ctx.model["census"]["years"]:
+        if drawn_only and row["share"] is None:
+            continue
+        counts = {s: integer(v) for s, v in row["by_status"].items()}
+        title = ctx.t("census.bar_title", year=row["year"], n=integer(row["n"]), **counts)
+        label = str(row["year"])
+        out.append(
+            {**row["by_status"], "label": label, "n": row["n"], "count": integer(row["n"]), "title": title, "row": row}
+        )
+    return out
+
+
+def census_figure(ctx: Context, chart_id: str, caption: str = "") -> str:
+    """Every listed asset by year added as stacked bars (active, inactive, untracked), with a legend."""
+    t, section = ctx.t, ctx.model.get("census")
+    data = _census_years(ctx, drawn_only=True) if section else []
+    if not data:
+        return ""
+    title, desc = t("census.chart_title"), t("census.chart_desc", min=integer(section["min_n"]))
+    svgs = "".join(
+        bars.render(data, kind, title, desc, f"{chart_id}-{kind}", bars.CENSUS_SEGMENTS, note="count")
+        for kind in bars.SHAPES
+    )
+    legend = "".join(
+        f'<li><span class="swatch swatch-{name}" aria-hidden="true"></span>{t(f"census.legend_{name}")}</li>'
+        for name, _ in bars.CENSUS_SEGMENTS
+    )
+    return f"""
+<figure class="plate census-plate">
+  <figcaption>{caption or title}</figcaption>
+  <ul class="legend">{legend}</ul>
+  <div class="plate-art">{svgs}</div>
+</figure>"""
+
+
+def era(ctx: Context) -> dict[str, str]:
+    """The era facts the census caption states: inactive assets added before census.era_year and untracked ones
+    added in or after it, each out of its status total, as formatted numbers."""
+    section, year = ctx.model["census"], config.get(ctx.cfg, "census.era_year")
+    before = sum(r["by_status"]["inactive"] for r in section["years"] if r["year"] < year)
+    since = sum(r["by_status"]["untracked"] for r in section["years"] if r["year"] >= year)
+    total = section["overall"]["by_status"]
+    return {
+        "year": str(year),
+        "inactive_before": ctx.num(integer(before)),
+        "inactive": ctx.num(integer(total["inactive"])),
+        "untracked_since": ctx.num(integer(since)),
+        "untracked": ctx.num(integer(total["untracked"])),
+    }
+
+
+def _fate_bridge(ctx: Context) -> str:
+    """One sentence on the top 100 of census.fate_bridge_date, linked to the fate table; empty when that date is not
+    in the model."""
+    date = config.get(ctx.cfg, "census.fate_bridge_date")
+    table = ctx.model.get("fate") or {}
+    row = next((r for r in table.get("rows", []) if r["date"] == date), None)
+    if row is None or "fate" not in ctx.built:
+        return ""
+    link = f'<a href="{ctx.href("fate")}">{ctx.t("census.fate_link")}</a>'
+    other = integer(row["untracked"] + row["unknown"])
+    return ctx.t(
+        "census.fate_bridge", date=date, n=integer(row["n"]), inactive=integer(row["inactive"]), other=other, link=link
+    )
+
+
+def census_table(ctx: Context) -> str:
+    t = ctx.t
+    body = []
+    for row in _census_years(ctx, drawn_only=False):
+        raw = row["row"]
+        if raw["share"] is None:
+            share = f'<span class="muted">{t("share.too_few")}</span>'
+        else:
+            share = f"{percent(raw['share'])} <small>{percent_range(raw['lower'], raw['upper'])}</small>"
+        cells = "".join(f"<td>{integer(raw['by_status'][s])}</td>" for s in ("active", "inactive", "untracked"))
+        total = f'<td class="opt">{integer(raw["n"])}</td>'
+        body.append(f'<tr><th scope="row">{raw["year"]}</th>{total}{cells}<td>{share}</td></tr>')
+    source = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
+    # Phones drop the total (the three counts add up to it) and keep the status counts and the share.
+    optional = {"n": ' class="opt"'}
+    head = "".join(
+        f'<th scope="col"{optional.get(k, "")}>{t("census.col_" + k)}</th>'
+        for k in ("year", "n", "active", "inactive", "untracked", "share")
+    )
+    return f"""<div class="scroll" tabindex="0" role="region" aria-labelledby="c-census">
+  <table class="groups census-table" aria-describedby="c-census-note">
+  <thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>
+  <p class="caption" id="c-census-note">{t("census.table_caption", link=source)}</p>"""
+
+
+def census_section(ctx: Context) -> str:
+    """The /kohort/ opening section: every listed asset by year added under all three statuses."""
+    section = ctx.model.get("census")
+    if not section:
+        return ""
+    t, overall = ctx.t, section["overall"]
+    counts = {s: ctx.num(integer(v)) for s, v in overall["by_status"].items()}
+    return f"""
+<section aria-labelledby="c-census">
+  <h2 id="c-census">{t("census.title")}</h2>
+  <p>{t("census.text", n=ctx.num(integer(overall["n"])), **counts, share=share_text(ctx, overall))}</p>
+  {census_figure(ctx, "c-census-chart")}
+  <p class="caption">{t("census.era", **era(ctx))} {_fate_bridge(ctx)}</p>
+  {census_table(ctx)}
+</section>"""
+
+
 def cohorts(ctx: Context) -> str:
     t = ctx.t
     sections = []
@@ -112,6 +224,7 @@ def cohorts(ctx: Context) -> str:
   <h1 id="c-title">{t("cohorts.title")}</h1>
   <p class="lede">{t("cohorts.lede", n=min_n)}</p>
 </section>
+{census_section(ctx)}
 {"".join(sections)}
 <p class="downloads">{t("cohorts.download", link=download)}</p>
 """

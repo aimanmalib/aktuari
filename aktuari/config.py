@@ -111,6 +111,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "census.active_status": str,
     "census.confidence_level": float,
     "census.min_n_per_year": int,
+    "census.era_year": int,
+    "census.fate_bridge_date": str,
     "findings.min_n_per_group": int,
     "findings.min_diff_points": (int, float),
     "findings.max_per_group": int,
