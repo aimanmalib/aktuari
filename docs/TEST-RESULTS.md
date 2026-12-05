@@ -93,9 +93,14 @@ every call in `/data/receipts.csv` (ADR 0026). Measured on a build of the real s
 | Compressed (gzip) | 1,679,231 bytes | 12,989 bytes |
 | Elements | 122,730 | 1,820 |
 | Call rows on the page | 5,173 | 72 (25 info, 37 listings/historical: 25 newest plus the 36 the fate table links to, 9 map, 1 listings/latest) |
-| WebKit, iPhone 13 profile, load event (3 loads) | 16.4 s, 28.5 s, 32.8 s (shared host, load average about 15) | measured on the live site after deploy |
+| WebKit, iPhone 13 profile, load event (3 loads) | 16.4 s, 28.5 s, 32.8 s (shared host, load average about 15) | 0.37 s, 0.43 s, 0.42 s (live, 20:50 UTC, load average about 26) |
 
-`/data/receipts.csv`: 5,173 rows, 3,730,743 bytes, the page's columns plus `used`; call metadata only, no response
+Live after deploy (image `15a405e-202612052037`, site rebuilt from the 2026-12-05T19:00:50Z snapshot with no new
+calls): `/resit/` 74,968 bytes, 13,478 compressed, 1,820 elements, 72 call rows of 5,568; all 37 receipt links on
+`/nasib/` land on a row; `tools/receipt_links.py` 176 numbers, 0 unlinked; headline "7,761 of the 39,419 assets
+CoinMarketCap lists are active today" (BM "7,761 daripada 39,419 aset …"); fifth step links to `/aset/1/#a-proof`.
+
+`/data/receipts.csv` on the real build: 5,173 rows, 3,730,743 bytes (live: 5,568 rows, 4,017,393 bytes), the page's columns plus `used`; call metadata only, no response
 body and no key. Headline on the real build: "7,760 of the 39,418 assets CoinMarketCap lists are active today", both
 numbers linked to the receipts; the document title carries the same sentence without links.
 
@@ -105,7 +110,8 @@ Tests that fail on the code before the change (1 error, 2 failures):
 `test_the_60_second_check_ends_with_the_live_call` (`tests/test_site_home.py`); `tests/test_history.py` now also
 checks that a fate row's receipt stays on the page with one call per endpoint. Offline gate: `make check` 316 tests
 OK. Full `e2e/shots.py` on the real build (Chromium 1440 light and dark, WebKit iPhone 13, WebKit at 320 px, EN and
-MS): 110 checks, 0 failed, 0 horizontal overflow; the headline wraps to five lines on the phone and at 320 px.
+MS): 110 checks, 0 failed, 0 horizontal overflow; the headline wraps to five lines on the phone and at 320 px. The
+same run on the live site with `--require-live-proof`: 113 checks, 0 failed (proof button HTTP 200 at every width).
 
 ## J3: the numbers in the README at release (snapshot 2026-12-02T19:00:40Z)
 
