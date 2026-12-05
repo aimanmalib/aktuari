@@ -5,7 +5,8 @@ reads the receipts the model says it was computed from (`source.data_receipts`) 
 each raw gzip body, checks its SHA-256 against the receipt, and counts again with its own code: statuses, the share
 inactive on CoinMarketCap overall and per group (quarter of `share.birth_field`, primary tag, chain, using the frozen
 lists in config), the Wilson intervals, each published finding's rule and test, and the fate finding's row (the
-historical top list against today's statuses and ranks). Only `aktuari.config` is shared
+historical top list against today's statuses and ranks), and the three-status census (counts by listing status and
+the share active out of all listed assets, overall and per year added; ADR 0025). Only `aktuari.config` is shared
 with the pipeline (to read the same settings).
 
     python tools/recompute.py [--config config/aktuari.json] [--model data/model.json]
@@ -227,6 +228,50 @@ def compare_fate(model: dict, rows: dict[str, dict], cfg: dict, result: Comparis
     result.same("fate_finding.date is the oldest full list", found["date"], oldest)
 
 
+def census(assets: dict[int, dict], cfg: dict) -> dict:
+    """{"overall": row, "years": {year: row}, "no_year": {status: n}}; a row is {by_status, n, active, share, ...}."""
+    statuses, active = cfg["api"]["map"]["listing_statuses"], cfg["census"]["active_status"]
+    level, floor = cfg["census"]["confidence_level"], cfg["census"]["min_n_per_year"]
+    overall, no_year, years = defaultdict(int), defaultdict(int), defaultdict(lambda: defaultdict(int))
+    for asset in assets.values():
+        overall[asset["status"]] += 1
+        if asset["added"]:
+            years[int(asset["added"][:4])][asset["status"]] += 1
+        else:
+            no_year[asset["status"]] += 1
+
+    def row(counts: dict, least: int) -> dict:
+        n, k = sum(counts[s] for s in statuses), counts[active]
+        out = {"by_status": {s: counts[s] for s in statuses}, "n": n, "active": k}
+        if n < max(1, least):
+            return {**out, "share": None, "lower": None, "upper": None}
+        lower, upper = wilson_bounds(k, n, level)
+        return {**out, "share": k / n, "lower": lower, "upper": upper}
+
+    return {
+        "overall": row(overall, 1),
+        "years": {y: row(c, floor) for y, c in years.items()},
+        "no_year": {s: no_year[s] for s in statuses},
+    }
+
+
+def compare_census(model: dict, recount: dict, result: Comparison) -> None:
+    if "census" not in model:  # a model older than schema 6 (ADR 0025)
+        result.same("census", "present", "missing")
+        return
+    published = model["census"]
+    fields = ("n", "active", "share", "lower", "upper")
+    result.same("census.no_year", dict(published["no_year"]), recount["no_year"])
+    rows = [("overall", published["overall"], recount["overall"])]
+    years = {row["year"]: row for row in published["years"]}
+    result.same("census.years keys", sorted(years), sorted(recount["years"]))
+    rows += [(str(y), years[y], recount["years"][y]) for y in sorted(set(years) & set(recount["years"]))]
+    for where, mine, again in rows:
+        result.same(f"census.{where}.by_status", dict(mine["by_status"]), again["by_status"])
+        for name in fields:
+            result.same(f"census.{where}.{name}", mine[name], again[name])
+
+
 def compare(model: dict, counts: dict, cfg: dict) -> Comparison:
     result = Comparison()
     for status, n in model["counts"]["by_status"].items():
@@ -279,6 +324,7 @@ def run(cfg: dict, model: dict, database: Path, raw_dir: Path) -> dict:
     assets = assets_from(bodies, cfg)
     result = compare(model, tally(assets, cfg), cfg)
     compare_fate(model, fate_rows(bodies, assets, cfg), cfg, result)
+    compare_census(model, census(assets, cfg), result)
     return {
         "snapshot_at": model["snapshot_at"],
         "receipts": len(wanted),

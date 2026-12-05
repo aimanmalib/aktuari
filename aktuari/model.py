@@ -18,7 +18,7 @@ from aktuari import config, fate, findings, groups, share
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 5  # 4: findings compare inactive shares (ADR 0016); 5: fate_finding (ADR 0018)
+SCHEMA_VERSION = 6  # 4: findings compare inactive shares (ADR 0016); 5: fate_finding (ADR 0018); 6: census (ADR 0025)
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -141,6 +141,7 @@ def build(
             "no_end": counts["no_end"],
         },
         "share": shares,
+        "census": share.census(assets, cfg),
         "overall": summarise(curve, times, cfg),
         "groups": dimensions,
         "findings": chosen,
@@ -168,6 +169,7 @@ def check(model: dict) -> list[str]:
         "source",
         "counts",
         "share",
+        "census",
         "overall",
         "groups",
         "findings",
@@ -182,6 +184,7 @@ def check(model: dict) -> list[str]:
     if model["source"].get("kind") not in SOURCE_KINDS:
         errors.append(f"source.kind: {model['source'].get('kind')!r}")
     errors.extend(share.check(model["share"]))
+    errors.extend(share.check_census(model["census"]))
     overall = model["overall"]
     for key in ("n", "events", "points", "table", "horizons", "median", "max_months", "confidence"):
         if key not in overall:

@@ -8,6 +8,11 @@ counted on their own and stay out of every share. A group under `share.min_n_per
 
 The interval is the Wilson score interval at `definitions.confidence_level`, which stays inside 0..1 and behaves for
 shares near 0 or 1 and small groups.
+
+The census (ADR 0025) is the other view of the same snapshot: every listed asset counted under each of the three listing
+statuses CoinMarketCap reports (active, inactive and untracked, the third added in API v1.15.0 on 10 July 2019), and the
+share active out of all of them, overall and per calendar year of `census.year_field`. Untracked assets are a status
+of their own there, never folded into the inactive count.
 """
 
 from __future__ import annotations
@@ -87,6 +92,69 @@ def build(assets: list[dict], cfg: dict, grouper: Grouper) -> dict:
         "no_birth": {k.split(":", 1)[1]: v for k, v in sorted(counts.items()) if k.startswith("no_birth:")},
         "groups": groups,
     }
+
+
+def _census_row(by_status: Counter, statuses: list[str], cfg: dict, floor: int) -> dict:
+    n = sum(by_status[s] for s in statuses)
+    active = by_status[config.get(cfg, "census.active_status")]
+    row = {"by_status": {s: by_status[s] for s in statuses}, "n": n, "active": active}
+    row.update(share=None, lower=None, upper=None)
+    if n > 0 and n >= floor:
+        p, lower, upper = wilson(active, n, config.get(cfg, "census.confidence_level"))
+        row.update(share=round(p, 6), lower=round(lower, 6), upper=round(upper, 6))
+    return row
+
+
+def census(assets: list[dict], cfg: dict) -> dict:
+    """Counts by listing status and the share active out of all listed assets, overall and per year added (ADR 0025).
+    `assets` carry `status` and `added` (the `share.birth_field` date). An asset with a status outside
+    `api.map.listing_statuses` is counted under `other_status` only; one without a date counts overall and under
+    `no_year`."""
+    year_field = config.get(cfg, "census.year_field")
+    if year_field != config.get(cfg, "share.birth_field"):
+        raise ValueError(f"census.year_field {year_field!r} must be share.birth_field: assets carry only that date")
+    statuses = list(config.get(cfg, "api.map.listing_statuses"))
+    if config.get(cfg, "census.active_status") not in statuses:
+        raise ValueError("census.active_status is not one of api.map.listing_statuses")
+    overall: Counter = Counter()
+    no_year: Counter = Counter()
+    other: Counter = Counter()
+    years: dict[int, Counter] = defaultdict(Counter)
+    for asset in assets:
+        status = asset.get("status")
+        if status not in statuses:
+            other[str(status)] += 1
+            continue
+        overall[status] += 1
+        added = asset.get("added")
+        if added:
+            years[int(str(added)[:4])][status] += 1
+        else:
+            no_year[status] += 1
+    floor = config.get(cfg, "census.min_n_per_year")
+    return {
+        "statuses": statuses,
+        "active_status": config.get(cfg, "census.active_status"),
+        "year_field": year_field,
+        "confidence": config.get(cfg, "census.confidence_level"),
+        "min_n": floor,
+        "overall": _census_row(overall, statuses, cfg, 1),
+        "years": [{"year": y, **_census_row(years[y], statuses, cfg, floor)} for y in sorted(years)],
+        "no_year": {s: no_year[s] for s in statuses},
+        "other_status": dict(sorted(other.items())),
+    }
+
+
+def check_census(section: dict) -> list[str]:
+    """Shape problems in the census section; empty means it can be rendered."""
+    errors = [f"census: missing key {k}" for k in ("statuses", "overall", "years", "no_year") if k not in section]
+    if errors:
+        return errors
+    total = section["overall"]["n"]
+    counted = sum(row["n"] for row in section["years"]) + sum(section["no_year"].values())
+    if counted != total:
+        errors.append(f"census: years and no_year add up to {counted}, overall is {total}")
+    return errors
 
 
 def check(section: dict) -> list[str]:

@@ -105,5 +105,68 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(len(share.check(section)), 2)
 
 
+class CensusTest(unittest.TestCase):
+    """The three-status census (ADR 0025): active share out of all listed assets, untracked counted on its own."""
+
+    def setUp(self):
+        self.cfg = config_with(census__min_n_per_year=3)
+        self.assets = [
+            asset(1, "active", "2021-02-01"),
+            asset(2, "inactive", "2021-03-01"),
+            asset(3, "untracked", "2021-01-15"),
+            asset(4, "untracked", "2021-11-30T12:00:00.000Z"),
+            asset(5, "active", "2022-05-01"),
+            asset(6, "inactive", None),
+        ]
+
+    def test_overall_counts_every_status_and_the_active_share_of_all(self):
+        section = share.census(self.assets, self.cfg)
+        overall = section["overall"]
+        self.assertEqual(overall["by_status"], {"active": 2, "inactive": 2, "untracked": 2})
+        self.assertEqual((overall["n"], overall["active"]), (6, 2))
+        p, lo, hi = share.wilson(2, 6, 0.95)
+        expected = tuple(round(v, 6) for v in (p, lo, hi))
+        self.assertEqual((overall["share"], overall["lower"], overall["upper"]), expected)
+        self.assertEqual(section["no_year"], {"active": 0, "inactive": 1, "untracked": 0})
+        self.assertEqual(share.check_census(section), [])
+
+    def test_years_follow_the_date_added_and_small_years_keep_counts_only(self):
+        years = {row["year"]: row for row in share.census(self.assets, self.cfg)["years"]}
+        self.assertEqual(sorted(years), [2021, 2022])
+        self.assertEqual(years[2021]["by_status"], {"active": 1, "inactive": 1, "untracked": 2})
+        self.assertEqual((years[2021]["n"], years[2021]["active"], years[2021]["share"]), (4, 1, 0.25))
+        self.assertEqual((years[2022]["n"], years[2022]["share"], years[2022]["lower"]), (1, None, None))
+
+    def test_untracked_is_not_folded_into_inactive(self):
+        # The inactive share keeps untracked out (K6); the census reports it as its own status, never as inactive.
+        section = share.census(self.assets, self.cfg)
+        self.assertEqual(section["overall"]["by_status"]["inactive"], 2)
+        dated = share.dated(self.assets)
+        shares = share.build(dated, self.cfg, Grouper.from_assets(dated, self.cfg, model.parse_moment))
+        self.assertEqual(shares["excluded"], {"untracked": 2})
+
+    def test_an_unknown_status_is_set_aside(self):
+        self.assets.append(asset(9, "delisted", "2021-01-01"))
+        section = share.census(self.assets, self.cfg)
+        self.assertEqual(section["other_status"], {"delisted": 1})
+        self.assertEqual(section["overall"]["n"], 6)
+
+    def test_year_field_must_be_the_share_birth_field(self):
+        self.cfg["census"]["year_field"] = "first_historical_data"
+        with self.assertRaises(ValueError):
+            share.census(self.assets, self.cfg)
+
+    def test_check_names_a_census_that_does_not_add_up(self):
+        section = share.census(self.assets, self.cfg)
+        section["years"][0]["n"] -= 1
+        self.assertEqual(len(share.check_census(section)), 1)
+
+    def test_the_model_carries_the_census(self):
+        assets = [{**a, "birth": a["added"], "last": "2026-01-01"} for a in self.assets]
+        built = model.build(assets, [], self.cfg, snapshot_at="2026-12-04T19:00:40Z", source_kind="synthetic")
+        self.assertEqual(built["census"]["overall"]["n"], 6)
+        self.assertEqual(model.check(built), [])
+
+
 if __name__ == "__main__":
     unittest.main()

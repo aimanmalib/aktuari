@@ -15,7 +15,7 @@ class RecomputeTest(FetchTestCase):
     def setUp(self):
         super().setUp()
         # Small enough that every group has a share and some pairs become findings, so all of it is compared.
-        self.cfg["share"]["min_n_per_group"] = 1
+        self.cfg["share"]["min_n_per_group"] = self.cfg["census"]["min_n_per_year"] = 1
         self.cfg["findings"].update(
             min_n_per_group=1, min_diff_points=0, require_non_overlapping_ci=False, fate_min_n=1
         )
@@ -54,6 +54,18 @@ class RecomputeTest(FetchTestCase):
         model["fate_finding"] = {**later, "id": f"fate-{later['date']}", "top": self.model["fate"]["top"]}
         differences = self.recount(model)["differences"]
         self.assertTrue(any(d.startswith("fate_finding.date is the oldest") for d in differences), differences)
+
+    def test_the_census_is_recounted(self):
+        self.assertTrue(self.model["census"]["years"], "the fixture must yield census years so they are compared")
+        self.assertEqual(self.recount()["differences"], [])
+        model = copy.deepcopy(self.model)
+        model["census"]["overall"]["by_status"]["untracked"] += 1
+        model["census"]["years"][0]["share"] += 0.01
+        differences = "\n".join(self.recount(model)["differences"])
+        self.assertIn("census.overall.by_status", differences)
+        self.assertIn(f"census.{model['census']['years'][0]['year']}.share", differences)
+        del model["census"]
+        self.assertIn("census: model 'present', recomputed 'missing'", self.recount(model)["differences"])
 
     def test_a_group_moved_between_keys_is_named(self):
         model = copy.deepcopy(self.model)

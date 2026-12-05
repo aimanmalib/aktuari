@@ -169,6 +169,12 @@
     ],
     "min_n_per_group": 100
   },
+  "census": {
+    "year_field": "date_added",
+    "active_status": "active",
+    "confidence_level": 0.95,
+    "min_n_per_year": 100
+  },
   "findings": {
     "min_n_per_group": 500,
     "min_diff_points": 10,

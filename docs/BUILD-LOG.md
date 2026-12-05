@@ -57,3 +57,6 @@ One line per day.
   `listings/historical` dates fetched (24 credits), fate table from 2014-01-01. Fate finding: of the top 100 of
   2014-07-01, 47 are inactive on CoinMarketCap today and 6 still in the top 100; listed after the share findings,
   shaded on `/nasib/`, recounted by `tools/recompute.py` (437 numbers, 0 differences).
+- 2026-12-05 — Three-status census in the model (ADR 0025, schema 6): counts active, inactive and untracked and the
+  share active of all listed assets, overall and per year added; untracked stays its own status. On the 4 December
+  snapshot: 7,760 of 39,418 active (19.7 %); recounted by `tools/recompute.py` (535 numbers, 0 differences).

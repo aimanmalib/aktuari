@@ -16,6 +16,48 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## Census: three listing statuses by year added (2026-12-05, snapshot 2026-12-04T19:00:40Z)
+
+What: `model["census"]` (ADR 0025) computed with the new code from a copy of the live store (`aktuari.compute` on
+the 4 December snapshot, 5,173 stored responses), then recounted from the raw bodies with `tools/recompute.py`. The
+site does not show the census yet; the inactive share and the findings computed from the same copy are identical to
+the published model.
+
+- Listed assets: **39,418**. Active **7,760**, inactive **1,751**, untracked **29,907**; no asset without
+  `date_added`, no asset under another status.
+- Active out of all listed: **19.7 %** (95 % Wilson interval 19.3–20.1 %).
+- Assets added 2014–2023: 2,894 active of 26,607 (10.9 %).
+- Recount: 5,173 of 5,173 bodies match their receipts; 535 numbers compared (437 before the census), 0 differences.
+- Offline gate: `make check` 305 tests OK (2 min 45 s on the shared build host).
+
+| Year added | Active | Inactive | Untracked | Total | Active / total (95 % CI) | Inactive / (active + inactive) |
+|---|---|---|---|---|---|---|
+| 2010 | 1 | 0 | 0 | 1 | — (n < 100) | 0.0 % |
+| 2013 | 22 | 39 | 20 | 81 | — (n < 100) | 63.9 % |
+| 2014 | 50 | 543 | 83 | 676 | 7.4 % (5.7–9.6) | 91.6 % |
+| 2015 | 37 | 279 | 43 | 359 | 10.3 % (7.6–13.9) | 88.3 % |
+| 2016 | 54 | 241 | 57 | 352 | 15.3 % (12.0–19.5) | 81.7 % |
+| 2017 | 144 | 357 | 329 | 830 | 17.3 % (14.9–20.1) | 71.3 % |
+| 2018 | 155 | 161 | 900 | 1,216 | 12.7 % (11.0–14.7) | 50.9 % |
+| 2019 | 145 | 32 | 1,158 | 1,335 | 10.9 % (9.3–12.6) | 18.1 % |
+| 2020 | 343 | 47 | 2,609 | 2,999 | 11.4 % (10.3–12.6) | 12.1 % |
+| 2021 | 909 | 27 | 7,027 | 7,963 | 11.4 % (10.7–12.1) | 2.9 % |
+| 2022 | 502 | 3 | 5,263 | 5,768 | 8.7 % (8.0–9.5) | 0.6 % |
+| 2023 | 555 | 1 | 4,553 | 5,109 | 10.9 % (10.0–11.7) | 0.2 % |
+| 2024 | 1,474 | 4 | 4,074 | 5,552 | 26.5 % (25.4–27.7) | 0.3 % |
+| 2025 | 1,572 | 5 | 2,059 | 3,636 | 43.2 % (41.6–44.9) | 0.3 % |
+| 2026 | 1,797 | 12 | 1,732 | 3,541 | 50.7 % (49.1–52.4) | 0.7 % |
+| **All** | 7,760 | 1,751 | 29,907 | 39,418 | **19.7 % (19.3–20.1)** | 18.4 % |
+
+Against the independent count made from the published search index on 5 December (same snapshot): every count
+for 2014–2026 and every total is the same; the difference is 0. Years 2010 and 2013 (82 assets) were not in that
+count and fall below the 100-asset floor for a share (`census.min_n_per_year`).
+
+New tests, red on the previous code (`git archive HEAD` plus only the new tests and config: 8 errors) and green
+now: `CensusTest` in `tests/test_share.py` (7 tests: counts by status, years and the size floor, untracked kept
+apart from inactive, an unknown status set aside, the year field tied to `share.birth_field`, the shape check, the
+model carrying the census) and `test_the_census_is_recounted` in `tests/test_recompute.py`.
+
 ## J3: the numbers in the README at release (snapshot 2026-12-02T19:00:40Z)
 
 The nightly refresh of 2 December 2026 (19:00 UTC cron, image `129a346`) on the live server. Source: the built
