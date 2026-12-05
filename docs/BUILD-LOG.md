@@ -76,3 +76,5 @@ One line per day.
   30 December (ADR 0027).
   Demo video v2 (99 s): opens on the three-status census, the chart by year added, the 10 July 2019 change and the
   top 100 of 1 July 2014, then the live call and the receipts; numbers in TEST-RESULTS "Demo video".
+  README and Malay summary rewritten around the census with the 5 December numbers, the required-items table and the
+  10 July 2019 limit; AI disclosure narrowed to what the record supports (TEST-RESULTS "README numbers at release 2").

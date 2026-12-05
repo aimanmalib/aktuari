@@ -28,22 +28,31 @@ panggilan API di belakangnya.
 
 ## Keadaan hari ini
 
-Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026
-dan disegarkan setiap malam pukul 03:00 waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari
-snapshot 2 Disember 2026, 19:00 UTC. Video demo dirakam pada 23 November, ketika tajuk berbunyi 18.2%.
+Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup
+sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026 dan disegarkan setiap malam pukul 03:00
+waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari snapshot 5 Disember 2026, 19:00 UTC,
+snapshot yang sama dengan video demo.
 
-- Katalog: 39,408 aset: 7,774 aktif, 1,751 tidak aktif, 29,883 tidak dijejak (dikira berasingan, tidak masuk bahagian).
-- Tajuk: 1,751 daripada 9,525 aset aktif dan tidak aktif kini tidak aktif di CoinMarketCap: 18.4% (selang 95%
-  17.6–19.2%).
+- Banci: CoinMarketCap menyenaraikan 39,419 aset: 7,761 aktif, 1,751 tidak aktif dan 29,907 tidak dijejak. 7,761
+  daripada 39,419 aktif hari ini: 19.7% (selang 95% 19.3–20.1%).
+- Ikut tahun ditambah: bagi setiap tahun 2014 hingga 2023, antara 7.4% dan 17.3% aset yang ditambah tahun itu aktif
+  hari ini. 911 daripada 7,963 aset yang ditambah pada 2021 aktif (11.4%); 1,798 daripada 3,542 yang ditambah pada
+  2026 (50.8%).
+- Tidak aktif atau tidak dijejak: log perubahan API memperkenalkan status tidak dijejak pada 10 Julai 2019 (v1.15.0).
+  1,620 daripada 1,751 aset tidak aktif ditambah sebelum 2019; 28,475 daripada 29,907 aset tidak dijejak ditambah pada
+  2019 atau selepasnya.
+- Bahagian tidak aktif: antara aset yang aktif atau tidak aktif, 1,751 daripada 9,512 kini tidak aktif di
+  CoinMarketCap: 18.4% (selang 95% 17.6–19.2%). Aset tidak dijejak tidak masuk bahagian ini.
 - Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 67.8% berbanding token Solana 0.1%; aset
-  tanpa tag 67.7% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
+  tanpa tag 67.8% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
   Dapatan ketiga datang daripada jadual nasib (di bawah).
-- Satu ambilan penuh: 408 panggilan, 397 kredit pada 2 Disember; segar semula malam itu, dari panggilan pertama
+- Satu ambilan penuh: 407 panggilan, 396 kredit pada 5 Disember; segar semula malam itu, dari panggilan pertama
   hingga laman baharu, mengambil 15 minit.
-- Nasib 100 teratas, dari 2014: kunci menjawab sebagai pelan Startup sejak 24 November 2026, jadi `listings/historical`
-  diambil bagi 37 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan, 24 kredit pada 27 November). Dapatan nasib:
-  daripada 100 teratas 2014-07-01, 100 teratas penuh yang tertua, 47 kini tidak aktif di CoinMarketCap, 23 tidak
-  dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas (katalog 2026-12-02).
+- Nasib 100 teratas, dari 2014: `listings/historical` bagi 37 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan,
+  24 kredit pada 27 November). Dapatan nasib: daripada 100 teratas 2014-07-01, 100 teratas penuh yang tertua, 47 kini
+  tidak aktif di CoinMarketCap, 23 tidak dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas
+  (katalog 2026-12-05). Daripada 100 teratas 2020-01-01, tiada yang tidak aktif hari ini dan 25 tidak dijejak atau
+  tidak lagi tersenarai.
 
 ## Cuba sendiri
 
@@ -57,15 +66,17 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 296 ujian lulus (salinan bersih, 3 Disember) dan laman sampel dibina. Laman hidup dengan data CoinMarketCap: 107
-semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari jawapan mentah
-(`tools/recompute.py`): 429 angka, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
+`make check` (luar talian): 320 ujian lulus (5 Disember) dan laman sampel dibina. Laman hidup dengan data
+CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
+jawapan mentah (`tools/recompute.py`): 535 angka, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 ## Had
 
 - Demo luar talian memakai **binaan sampel** (katalog sintetik 5,000 aset), dilabel pada setiap halaman; laman hidup
   memakai data CoinMarketCap.
+- Tidak dijejak sejak 2019: kebanyakan aset yang ditambah sejak itu dan tidak lagi aktif berstatus tidak dijejak,
+  bukan tidak aktif, jadi bahagian tidak aktif kelihatan rendah bagi suku tahun terkini. Banci mengira ketiga-tiga status.
 - Bahagian, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif.
 - Tidak aktif bukan bermakna mati; aset yang kembali aktif dikira dan dilapor.
 - Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan). Tarikh lama diambil
@@ -74,7 +85,7 @@ semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan sem
 
 ## Pendedahan AI
 
-Claude Code menulis kebanyakan kod dan dokumentasi repo ini di bawah arahan dan semakan saya. Narasi video demo memakai
+Claude Code menulis kebanyakan kod dan dokumentasi repo ini. Narasi video demo memakai
 klon suara saya sendiri dari ElevenLabs. Produk ini tidak memakai model bahasa. Setiap alat dan kerjanya (Inggeris):
 [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 

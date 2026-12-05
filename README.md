@@ -12,13 +12,25 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), track Data and Visualisation.
 
+| Required item | Where |
+|---|---|
+| Public GitHub repository | this repository |
+| Working demo | https://aktuari.sasateguh.com, and `demo/run.sh` from a clean clone |
+| Demo video | added on submission |
+| X post with #BuildwithCMC | added on submission |
+| CoinMarketCap endpoints used, named | [CoinMarketCap endpoints used](#coinmarketcap-endpoints-used) |
+| Evidence of a real API call: code and response | [Evidence of real API calls](#evidence-of-real-api-calls), and the [receipts page](https://aktuari.sasateguh.com/resit/) |
+| What the API made possible and where it got in the way | [FEEDBACK.md](FEEDBACK.md) |
+| Track | Data and Visualisation |
+
 New coins are listed every day. A buyer sees a price chart, never the base rate: how long do coins like this one usually
 stay active? CoinMarketCap's catalogue already holds the answer. Its map endpoint lists active assets and assets that are
 now inactive, with the dates of their first and last data. Spread across status flags and dates, the answer is hard to
 read. A symbol does not help either: 33 different assets in the catalogue use the symbol PEPE.
 
 Aktuari reads that catalogue through the CoinMarketCap API and turns it into a table, the way an actuary reads a
-population. Each asset belongs to the quarter CoinMarketCap added it, its primary tag and its chain. For every group the
+population. The home page opens with the census: every listed asset counted as active, inactive or untracked, by
+the year CoinMarketCap added it. Each asset also belongs to the quarter CoinMarketCap added it, its primary tag and its chain. For every group the
 site shows the share now inactive on CoinMarketCap, with a 95% Wilson interval, and it reports a finding only when two
 groups of at least 500 assets differ by 10 points or more with intervals apart. You can search any asset and see the
 share for its quarter, tag and chain, and the status of the most similar assets. Every number links to the API calls
@@ -33,24 +45,28 @@ behind it.
 The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
 Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live on 23 November 2026; a
 cron job refreshes it every night at 03:00 Malaysia time, so the numbers below move a little each day. They are from
-the snapshot of 2 December 2026, 19:00 UTC. The demo video was recorded on 23 November, when the headline read 18.2%.
+the snapshot of 5 December 2026, 19:00 UTC, the same snapshot the demo video shows.
 
-- **Catalogue:** 39,408 assets: 7,774 active, 1,751 inactive and 29,883 untracked. Untracked assets are listed
-  without a market, so they are counted on their own and left out of every share.
-- **Headline:** 1,751 of the 9,525 active and inactive assets are inactive on CoinMarketCap: 18.4% (95% interval
-  17.6–19.2%).
-- **Groups:** 32 quarters added, 9 tags and 9 chains have at least 100 assets and get a share.
+- **Census:** CoinMarketCap lists 39,419 assets: 7,761 active, 1,751 inactive and 29,907 untracked. 7,761 of the
+  39,419 are active today: 19.7% (95% interval 19.3–20.1%).
+- **By year added:** for each year from 2014 to 2023, between 7.4% and 17.3% of that year's additions are active
+  today. 911 of the 7,963 assets added in 2021 are active (11.4%); 1,798 of the 3,542 added in 2026 (50.8%).
+- **Inactive or untracked:** the API changelog introduces untracked on 10 July 2019 (v1.15.0). 1,620 of the 1,751
+  inactive assets were added before 2019; 28,475 of the 29,907 untracked assets were added in 2019 or later.
+- **Inactive share:** among assets that are active or inactive, 1,751 of 9,512 are inactive on CoinMarketCap: 18.4%
+  (95% interval 17.6–19.2%). Untracked assets are listed without a market and are left out of this share.
+- **Groups:** 32 quarters added, 9 tags and 9 chains have at least 100 active or inactive assets and get a share.
 - **Findings:** 2 pairs pass the rule; the target was 3 to 5. Native coins are inactive at 67.8% (1,458 of 2,149)
-  against 0.1% for Solana tokens (1 of 1,449); assets with no tag at 67.7% (1,719 of 2,539) against 0.0% for the
-  `solana-ecosystem` tag (0 of 1,195). The two overlap: most native coins carry no tag. A third finding comes from
+  against 0.1% for Solana tokens (1 of 1,445); assets with no tag at 67.8% (1,719 of 2,535) against 0.0% for the
+  `solana-ecosystem` tag (0 of 1,190). The two overlap: most native coins carry no tag. A third finding comes from
   the fate table (below).
-- **One full fetch:** 408 calls and 397 credits on 2 December, one call at a time; the whole nightly refresh, from
+- **One full fetch:** 407 calls and 396 credits on 5 December, one call at a time; the whole nightly refresh, from
   the first call to the new site, took 15 minutes.
 - **Top 100 fate, from 2014:** `listings/historical` for 37 dates, 1 January and 1 July from 2014-01-01 and the
   first of each month since December 2025 (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding:
   of the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
-  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-12-02). No top 100 from 2019-01-01 on
-  holds an asset that is inactive today.
+  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-12-05). No top 100 from 2019-01-01 on
+  holds an asset that is inactive today; of the top 100 of 2020-01-01, 25 are untracked or no longer listed.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -93,7 +109,7 @@ python -m aktuari bina                      # build the static site into _site/
 python -m aktuari layan                     # serve _site/ and /api/bukti/<id>
 ```
 
-A full fetch costs about 395 credits. `python -m aktuari ambil --dry-run` estimates the cost
+A full fetch costs about 396 credits. `python -m aktuari ambil --dry-run` estimates the cost
 without calling the API.
 
 ## CoinMarketCap endpoints used
@@ -157,27 +173,31 @@ live site are on the [receipts page](https://aktuari.sasateguh.com/resit/).
 
 ## Tests and measured results
 
-Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 November to 3 December 2026.
+Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 November to 5 December 2026.
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 296 tests, OK, and the sample site builds in the same run (clean copy, 3 December); also run on CI from a clean checkout |
+| Unit tests (`make check`, offline) | 320 tests, OK, and the sample site builds in the same run (5 December); also run on CI from a clean checkout |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
-| Full fetch and build on the server | 395 credits, 39,350 of 39,350 assets received, 19,456 pages; 14 min 24 s from fetch to the new site live |
+| Nightly fetch and build on the server (5 December) | 407 calls, 396 credits, 39,419 of 39,419 assets received, 19,200 pages; 15 min from the first call to the new site live |
 | Live site, 9 main pages | HTTP 200, `Cache-Control: no-cache, no-transform`, gzip; time to first byte p95 413 ms over 20 requests |
-| Browser checks on the live site with CoinMarketCap data (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 107 checks, 0 failed: no horizontal overflow, no clipped chart text, no console error, `PEPE` search, remembered language, proof button |
-| Proof button | `/api/bukti/1`: HTTP 200, a live keyed call, `credit_count` 1 |
+| Browser checks on the live site with CoinMarketCap data (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 113 checks, 0 failed: no horizontal overflow, no clipped chart text, no console error, `PEPE` search, remembered language, proof button |
+| Proof button | `/api/bukti/24478`: HTTP 200, a live keyed call, `credit_count` 1; after a restart or a refused call it answers from the stored receipt, labelled cached |
+| Receipts page | 74,968 bytes of HTML (was 7,195,700), the newest 25 calls per endpoint; every call is in `/data/receipts.csv` |
 | Keyless API | 9 calls: 5 answered, 4 refused with HTTP 429 `error_code` 1022 at 30 s spacing |
 | Full history on the Startup plan | 24 older `listings/historical` dates asked: 24 HTTP 200, 24 credits; 36 dates from 2014-01-01 |
-| Recount from the raw responses (`tools/recompute.py`) | 2,016 of 2,016 stored bodies match their receipts; 437 published numbers recounted with separate code, including the fate finding, 0 differences |
-| Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" |
+| Recount from the raw responses (`tools/recompute.py`) | 5,568 of 5,568 stored bodies match their receipts; 535 published numbers recounted with separate code, including the census and the fate finding, 0 differences |
+| Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 168 of 168 measured numbers on 4 pages; the other 8 are the "95%" of "95% CI" |
 | Findings | 2 pass the share rule (the target was 3 to 5, and no threshold was changed to reach it), plus 1 fate finding |
 
 ## Limits
 
 - **Inactive is not dead.** CoinMarketCap marks an asset inactive for reasons that include delisting from tracked
   markets. Some assets return to active; the tables count and report them. The method page says this in full.
+- **Untracked since 2019.** The API changelog adds untracked as a third status on 10 July 2019 (v1.15.0). Most
+  assets added since then that are no longer active are untracked, not inactive, so the inactive share reads low for
+  recent quarters. The census counts all three statuses; the inactive share keeps untracked apart.
 - **A share, not a lifetime.** CoinMarketCap gives no date for when an asset became inactive, so Aktuari reports the
   share inactive on one date for each group, not how long assets lasted. Old quarters have had longer to go inactive.
 - **Two findings, and they overlap.** Native coins and assets with no tag are mostly the same assets, so the two
@@ -206,7 +226,7 @@ for any single asset through search, and it keeps a receipt for every call.
 
 ## AI disclosure
 
-Claude Code wrote most of the code and documentation in this repository, under my direction and review. The narration
+Claude Code wrote most of the code and documentation in this repository. The narration
 in the demo video uses an ElevenLabs clone of my own voice. The product itself uses no language model: every number is
 computed by the code in `aktuari/` from CoinMarketCap data. Each tool and what it did: [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 

@@ -14,7 +14,7 @@ without using the site code; the last run is in [`TEST-RESULTS.md`](TEST-RESULTS
 
 | Part | Tool | What it did | What a person did |
 |---|---|---|---|
-| Code, tests, docs | Claude Code (Anthropic) | Wrote most of the code in `aktuari/`, `tools/`, `tests/`, `e2e/`, `deploy/` and most of the documentation, in small commits | Wrote and approved the product requirements, chose the design direction, reviewed the work |
+| Code, tests, docs | Claude Code (Anthropic) | Wrote most of the code in `aktuari/`, `tools/`, `tests/`, `e2e/`, `deploy/` and most of the documentation, in small commits | Supplied the API key and the voice sample, registered for the event, and submits the entry. |
 | Statistics check | none (lifelines, run once) | `tools/make_km_reference.py` compares the Kaplan–Meier and log-rank code with the lifelines package | — |
 | Demo video narration | ElevenLabs | Speaks the script in a clone of my own voice | Recorded the voice sample the clone is made from, listens to the final cut before it is published |
 | Demo video captions check | ElevenLabs speech-to-text | Transcribed the narration so the captions could be compared with the script | — |

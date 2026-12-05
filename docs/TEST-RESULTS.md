@@ -58,6 +58,31 @@ WebKit (iPhone 13 and 320 px wide, English and Malay). The first click read "Liv
 200; credits charged for this call: 1."; the next three read the cached answer with its reason (same id within 15
 minutes). No horizontal overflow, no script errors.
 
+## README numbers at release 2 (snapshot 2026-12-05T19:00:50Z)
+
+The nightly refresh of 5 December 2026 (19:00 UTC cron, image `d234670`) on the live server; the site was rebuilt
+from the same snapshot with image `16bc9d3`. Source: the live `model.json` (`census`, `share`, `findings`, `fate`,
+`fate_finding`), `catalogue.json` and the refresh log. The README section "Where it stands today" and the test table
+quote these numbers.
+
+| Measure | Value |
+|---|---|
+| Refresh | first call 19:00:50 UTC, new site live 19:16:02 UTC: 15 min |
+| Calls and credits (`/v1/key/info` used today, before → after) | 407 calls, 396 credits; 3 → 399 |
+| `map` | active 7,761 · inactive 1,751 · untracked 29,907 = 39,419 ids; `info` 39,419 requested, 39,419 received |
+| Census, active out of all listed | 7,761 of 39,419 = 19.7 % (95 % Wilson interval 19.3–20.1 %) |
+| By year added | 2014–2023: 7.4 % (2014) to 17.3 % (2017) active; 2021: 911 of 7,963 (11.4 %); 2026: 1,798 of 3,542 (50.8 %) |
+| Era split | 1,620 of 1,751 inactive added before 2019; 28,475 of 29,907 untracked added in 2019 or later |
+| Inactive share, active + inactive | 1,751 of 9,512 = 18.4 % (95 % Wilson interval 17.6–19.2 %) |
+| Groups with a share (n ≥ 100) | 32 of 56 quarters, 9 of 12 tags, 9 of 10 chains |
+| Findings | native 67.8 % (1,458 of 2,149) vs Solana 0.1 % (1 of 1,445); no tag 67.8 % (1,719 of 2,535) vs `solana-ecosystem` 0.0 % (0 of 1,190) |
+| Fate table | 37 dates; top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked; no top 100 from 2019-01-01 on holds an inactive asset |
+| Symbol exactly `PEPE` | 33 assets: 15 active, 18 untracked |
+| Pages built | 19,200 |
+| Recount (`tools/recompute.py` on the live store, 22:30 UTC) | 5,568 of 5,568 bodies match their receipts; 535 numbers, 3 findings, 0 differences |
+| Receipt links (`tools/receipt_links.py` on the live site) | 4 finding pages, 176 numbers: 168 linked, 8 confidence levels, 0 unlinked; 4 charts, 0 without a receipts link |
+| Unit suite (`make check` in the working tree on the shared build host, 22:20 UTC) | 320 tests, OK, 129 s; the sample site builds in the same run |
+
 ## Census: three listing statuses by year added (2026-12-05, snapshots 2026-12-04T19:00:40Z and 2026-12-05T19:00:50Z)
 
 What: `model["census"]` (ADR 0025) computed with the new code from a copy of the live store (`aktuari.compute` on
