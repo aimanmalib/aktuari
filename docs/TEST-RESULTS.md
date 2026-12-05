@@ -16,12 +16,13 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
-## Census: three listing statuses by year added (2026-12-05, snapshot 2026-12-04T19:00:40Z)
+## Census: three listing statuses by year added (2026-12-05, snapshots 2026-12-04T19:00:40Z and 2026-12-05T19:00:50Z)
 
 What: `model["census"]` (ADR 0025) computed with the new code from a copy of the live store (`aktuari.compute` on
 the 4 December snapshot, 5,173 stored responses), then recounted from the raw bodies with `tools/recompute.py`. The
-site does not show the census yet; the inactive share and the findings computed from the same copy are identical to
-the published model.
+inactive share and the findings computed from the same copy are identical to the published model. The census is on
+the home page and `/kohort/` (since `d234670`), and on asset pages, `/kaedah/` and both finding pages (since
+`8b63370`, see the last part of this section).
 
 - Listed assets: **39,418**. Active **7,760**, inactive **1,751**, untracked **29,907**; no asset without
   `date_added`, no asset under another status.
@@ -57,6 +58,27 @@ New tests, red on the previous code (`git archive HEAD` plus only the new tests 
 now: `CensusTest` in `tests/test_share.py` (7 tests: counts by status, years and the size floor, untracked kept
 apart from inactive, an unknown status set aside, the year field tied to `share.birth_field`, the shape check, the
 model carrying the census) and `test_the_census_is_recounted` in `tests/test_recompute.py`.
+
+Next day's snapshot (2026-12-05T19:00:50Z, daily refresh with 0 code change): 39,419 listed, active 7,761,
+inactive 1,751, untracked 29,907. Against the table above: one more active asset, every other count the same. The
+era split is unchanged: 1,620 of the 1,751 inactive assets were added before 2019 and 28,475 of the 29,907 untracked
+assets in 2019 or later; of the top 100 on 2020-01-01, 0 are inactive today and 25 untracked (the numbers in
+`FEEDBACK.md`, "Inactive or untracked depends on when the asset was added").
+
+Asset pages, method and findings (`8b63370`, live image `8b63370-202612051917`, site rebuilt from the 5 December
+snapshot): the quarter row of an asset's group table adds the untracked assets of that quarter, and the similar
+list states how many untracked assets share all three groups. Live example, PEPE (CMC id 22454, PepePAD, added
+2022-10-31): quarter 2022 Q4 counts 113 assets (1 inactive, 0.9 %) "plus 807 untracked, not counted"; 5 untracked
+assets share its quarter, tag and chain. `/kaedah/` defines the census and states the era split; both finding pages
+add a "Left out" line with the same counts, each number linked to the receipts. New tests, red on the previous code
+(1 failure, 3 errors) and green now: `test_untracked_assets_are_counted_per_quarter_and_per_similarity_group`
+(`tests/test_catalogue.py`), `test_the_quarter_row_counts_the_untracked_assets_of_that_quarter` and
+`test_the_similar_list_says_how_many_untracked_assets_share_its_groups` (`tests/test_site_assets.py`),
+`test_method_and_finding_pages_state_the_era_split` (`tests/test_site.py`). Offline gate: `make check` 314 tests OK.
+Browser check on the live site (asset page EN and MS, `/kaedah/`, one finding page; WebKit iPhone 13, WebKit at
+320 px, Chromium 1440): 12 page loads, 0 horizontal overflow, 0 page errors; the untracked note is on both asset
+pages at every width. The full `e2e/shots.py` run was stopped by its 20-minute limit on the shared host (load
+average 46) and is not counted here.
 
 ## J3: the numbers in the README at release (snapshot 2026-12-02T19:00:40Z)
 
