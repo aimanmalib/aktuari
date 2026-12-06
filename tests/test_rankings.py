@@ -22,8 +22,9 @@ class Listings:
     """Answers listings/historical by date with `sizes[date]` ranked rows, paged by start/limit, one credit per
     started 100 rows (scaled by `per_credit`); key info and info-by-symbol too."""
 
-    def __init__(self, cfg, sizes, *, refuse=(), fail_after=None):
+    def __init__(self, cfg, sizes, *, refuse=(), fail_after=None, missing=()):
         self.cfg, self.sizes, self.refuse, self.fail_after = cfg, sizes, set(refuse), fail_after
+        self.missing = set(missing)  # (date, cmc_rank) rows CMC leaves out of an answer
         self.calls: list[dict] = []
 
     def __call__(self, request, timeout):
@@ -43,7 +44,8 @@ class Listings:
             return self._error(400, "Your plan does not allow this date.")
         start, limit = int(query["start"]), int(query["limit"])
         size = self.sizes.get(query["date"], 0)
-        rows = [{"id": i, "cmc_rank": i, "d": query["date"]} for i in range(start, min(size, start + limit - 1) + 1)]
+        span = range(start, min(size, start + limit - 1) + 1)
+        rows = [{"id": i, "cmc_rank": i, "d": query["date"]} for i in span if (query["date"], i) not in self.missing]
         per = self.cfg["api"]["credits"]["historical_per_credit"]
         return self._reply(rows, max(1, -(-len(rows) // per)))
 
@@ -88,7 +90,8 @@ class DatesTest(RankingsCase):
         self.assertEqual((len(days), days[0], days[-1]), (164, "2013-05-01", "2026-12-01"))
 
     def test_next_start_pages_until_a_short_page(self):
-        pages = {("d", 1): 3, ("d", 4): 3, ("d", 7): 1, ("e", 1): 3}
+        P = rankings.Page
+        pages = {("d", 1): P(3, 3), ("d", 4): P(3, 6), ("d", 7): P(1, 7), ("e", 1): P(3, 3)}
         self.assertIsNone(rankings.next_start(self.cfg, "d", pages))
         self.assertEqual(rankings.next_start(self.cfg, "e", pages), 4)
         self.assertEqual(rankings.next_start(self.cfg, "f", pages), 1)
@@ -97,7 +100,24 @@ class DatesTest(RankingsCase):
 
     def test_pages_stop_at_max_pages_per_date(self):
         self.cfg["api"]["rankings"]["max_pages_per_date"] = 2
-        self.assertIsNone(rankings.next_start(self.cfg, "d", {("d", 1): 3, ("d", 4): 3}))
+        P = rankings.Page
+        self.assertIsNone(rankings.next_start(self.cfg, "d", {("d", 1): P(3, 3), ("d", 4): P(3, 6)}))
+
+    def test_a_short_page_that_reaches_its_last_rank_is_not_the_end(self):
+        # Measured on CMC: 2023-05-01 answered start=1, limit=5000 with 4,998 rows whose top cmc_rank is 5000.
+        P = rankings.Page
+        self.cfg["api"]["rankings"]["limit"] = 5000
+        self.assertEqual(rankings.next_start(self.cfg, "d", {("d", 1): P(4998, 5000)}), 5001)
+        # 2024-08-01 start=5001: 4,000 rows with top rank 10,070, past the page's last rank 10,000.
+        pages = {("d", 1): P(5000, 5000), ("d", 5001): P(4000, 10070)}
+        self.assertEqual(rankings.next_start(self.cfg, "d", pages), 10001)
+        self.assertIsNone(rankings.next_start(self.cfg, "d", {**pages, ("d", 10001): P(70, 10070)}))
+        self.assertIsNone(rankings.next_start(self.cfg, "d", {("d", 1): P(4998, 4998)}), "short and below: last")
+        self.assertIsNone(rankings.next_start(self.cfg, "d", {("d", 1): P(5000, 5000), ("d", 5001): P(0, 0)}))
+
+    def test_page_of_reads_rows_and_top_rank(self):
+        self.assertEqual(rankings.page_of([{"cmc_rank": 4}, {"cmc_rank": 9}, {"id": 1}]), rankings.Page(3, 9))
+        self.assertEqual(rankings.page_of(None), rankings.Page(0, 0))
 
 
 class RunTest(RankingsCase):
@@ -125,6 +145,12 @@ class RunTest(RankingsCase):
         self.assertEqual(len(stored), len(expected))
         self.assertEqual(stored[0].params, {"date": "2013-11-01", "limit": "3", "start": "1"})
         self.assertEqual(summary.credits_run, sum(r.credit_count for r in self.store.receipts()))
+
+    def test_rows_left_out_of_a_page_do_not_end_the_date(self):
+        # 2014-01-01 has 7 ranks; CMC leaves rank 2 out of the first page, which comes back 2 rows of 3.
+        ranker, routes = self.run_ranker(self.SIZES, missing={("2014-01-01", 2)})
+        ranker.run()
+        self.assertEqual([p for p in routes.pages() if p[0] == "2014-01-01"], [("2014-01-01", s) for s in (1, 4, 7)])
 
     def test_a_second_run_sends_no_page_again(self):
         self.run_ranker(self.SIZES)[0].run()

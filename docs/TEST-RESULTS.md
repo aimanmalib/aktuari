@@ -16,29 +16,35 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
-## Monthly rankings since 2013 (PK1, 2026-12-06, 13:18–13:31 UTC, Startup plan key)
+## Monthly rankings since 2013 (PK1, 2026-12-06, 13:18–13:31 and 13:46–13:47 UTC, Startup plan key)
 
-Command: `python -m aktuari ambil --rankings --probe`, then `python -m aktuari ambil --rankings` (ADR 0028), on the
+Command: `python -m aktuari ambil --rankings --probe`, then `python -m aktuari ambil --rankings` twice (ADR 0028), on the
 host, into the rankings store of the live data folder; numbers from `python3 tools/rankings_report.py`, which counts
 rows from the stored bodies after checking each SHA-256.
 
 - Probe `date=2022-01-01&limit=5000&start=5001`: HTTP 200, 3,642 rows, 37 credits (receipt `4e64ad25340c`). `start`
-  pages exist, so `api.rankings.paginate` is true and each date is read to its last, short page: the coverage is the
-  whole monthly ranking, not only its top 5,000.
-- Dates fetched: 164 of 164 (2013-05-01 to 2026-12-01), none refused. Pages: 238 calls, all HTTP 200 (101 dates in one
-  page, 52 in two, 11 in three; none reached `max_pages_per_date` 4). Rows in all: 719,419.
-- Credits from the receipts: 7,269 for `listings/historical` (probe 37 + run 7,232) and 1 for the info check, 7,270
-  in all, below `credit_cap` 15,000. `/v1/key/info` before the run 2,030 used this month, after 9,263: a difference of
-  7,233, equal to the run's receipts (7,232 + 1); the probe came before the first key info call.
-- `sqlite3 -readonly` on the rankings store: 238 `listings/historical` receipts with `limit` 5000 and HTTP 200,
-  credit sum 7,269.
+  pages exist, so `api.rankings.paginate` is true and each date is read to its last page.
+- First run (13:18–13:31) stopped a date at the first short page. That was wrong for 5 dates: 2023-05-01, 2023-09-01
+  and 2023-11-01 answered `start=1` with 4,998 rows and 2023-08-01 with 4,999, each with highest `cmc_rank` 5,000;
+  2024-08-01 answered `start=5001` with 4,000 rows whose highest rank is 10,070. The stop rule now ends a date only on
+  an empty page or a short page whose highest rank is below `start + 4,999`. The second run (13:46–13:47) sent the 5
+  missing pages: 4,420, 4,846, 4,299 and 3,816 rows for the four 2023 dates (176 credits in all), and
+  `2024-08-01 start=10001` came back empty (HTTP 200, 0 rows, 0 credits), so that date holds 9,000 rows although its
+  ranks reach 10,070: CMC's ranks there are not contiguous (the first 5,000 rows reach rank 5,667).
+- Dates fetched: 164 of 164 (2013-05-01 to 2026-12-01), none refused. Pages: 243 calls, all HTTP 200 (97 dates in one
+  page, 55 in two, 12 in three; none reached `max_pages_per_date` 4). Rows in all: 736,800.
+- Credits from the receipts: 7,445 for `listings/historical` (probe 37 + first run 7,232 + second run 176) and 1 for
+  the info check, 7,446 in all, below `credit_cap` 15,000. `/v1/key/info` before the first run 2,030 used this month,
+  after 9,263: a difference of 7,233, equal to that run's receipts (7,232 + 1); the probe came before the first key
+  info call. Second run: 9,263 before, 9,439 after, a difference of 176, equal to its receipts.
 - Info check `GET /v2/cryptocurrency/info?symbol=BTC`: HTTP 200, 1 credit, receipt `1951c202b85f`; it answers 14
   records for the symbol BTC.
 - No answer carries `status.total_count` (checked on every body's `status` keys), so the number of rows on a date is
   only known by paging until a short page. Noted for FEEDBACK.md.
-- Tests: `tests/test_rankings.py` (14 tests: the 164 dates, paging by `start`, the credit cap counted from stored
+- Tests: `tests/test_rankings.py` (17 tests: the 164 dates, paging by `start`, the credit cap counted from stored
   receipts, resuming after a failed call, refused dates, the probe, the dry run, the report, and that the main store
-  is not touched). All fail on the code before this change, which has no `aktuari.rankings`.
+  is not touched). The 3 stop-rule tests (a short page that reaches its last rank, a page whose ranks pass it, a row
+  left out of a page) fail on the first run's code, which ended a date at any short page.
 
 Rows per monthly snapshot (pages in brackets when more than one):
 
@@ -54,8 +60,8 @@ Rows per monthly snapshot (pages in brackets when more than one):
 | 2020 | 2,400 | 2,389 | 2,416 | 2,493 | 2,553 | 2,639 | 2,731 | 2,832 | 3,244 | 3,511 | 3,558 | 3,684 |
 | 2021 | 4,078 | 3,985 | 4,212 | 4,570 | 4,914 | 5,456 (2) | 5,504 (2) | 5,872 (2) | 6,299 (2) | 6,929 (2) | 6,943 (2) | 7,882 (2) |
 | 2022 | 8,642 (2) | 9,309 (2) | 9,503 (2) | 9,853 (2) | 10,081 (3) | 10,060 (3) | 9,977 (2) | 9,906 (2) | 9,618 (2) | 9,460 (2) | 9,286 (2) | 8,959 (2) |
-| 2023 | 8,855 (2) | 8,880 (2) | 8,991 (2) | 8,840 (2) | 4,998 | 10,316 (3) | 10,309 (3) | 4,999 | 4,998 | 9,025 (2) | 4,998 | 8,842 (2) |
-| 2024 | 8,961 (2) | 8,836 (2) | 8,895 (2) | 9,385 (2) | 9,860 (2) | 10,071 (3) | 10,114 (3) | 9,000 (2) | 9,966 (2) | 9,838 (2) | 9,911 (2) | 10,264 (3) |
+| 2023 | 8,855 (2) | 8,880 (2) | 8,991 (2) | 8,840 (2) | 9,418 (2) | 10,316 (3) | 10,309 (3) | 9,845 (2) | 9,297 (2) | 9,025 (2) | 8,814 (2) | 8,842 (2) |
+| 2024 | 8,961 (2) | 8,836 (2) | 8,895 (2) | 9,385 (2) | 9,860 (2) | 10,071 (3) | 10,114 (3) | 9,000 (3) | 9,966 (2) | 9,838 (2) | 9,911 (2) | 10,264 (3) |
 | 2025 | 10,497 (3) | 10,805 (3) | 10,836 (3) | 10,404 (3) | 9,753 (2) | 9,730 (2) | 9,492 (2) | 9,460 (2) | 9,482 (2) | 9,489 (2) | 9,350 (2) | 9,075 (2) |
 | 2026 | 8,890 (2) | 8,954 (2) | 8,717 (2) | 8,520 (2) | 8,476 (2) | 8,260 (2) | 8,121 (2) | 8,106 (2) | 8,108 (2) | 8,147 (2) | 8,052 (2) | 7,783 (2) |
 

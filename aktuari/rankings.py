@@ -1,16 +1,19 @@
 """Monthly rankings since 2013 (ADR 0028): `listings/historical` at full depth on the first day of every month.
 
-Config `api.rankings`: dates are the first day of each month from `first_date` to `last_date`; each date is asked for
-in pages of `limit` rows (`start` = 1, 1 + limit, ...) while `paginate` is true and a page comes back full, at most
-`max_pages_per_date` pages. These calls go to their own store (`paths.rankings_database`, `paths.rankings_raw_dir`),
-so the top-100 fate table (`api.listings_historical`, aktuari.history) never reads them.
+Config `api.rankings`: dates are the first day of each month from `first_date` to `last_date`; each date is asked
+for in pages of `limit` rows (`start` = 1, 1 + limit, ...) while `paginate` is true and a page may not be the last,
+at most `max_pages_per_date` pages. A page is the last only when it is empty, or short AND its highest `cmc_rank` is
+below the last rank it was asked for (`start + limit - 1`): CMC sometimes answers a page a row or two short while
+more ranks follow, so a short page alone does not end a date. These calls go to their own store
+(`paths.rankings_database`, `paths.rankings_raw_dir`), so the top-100 fate table (`api.listings_historical`,
+aktuari.history) never reads them.
 
 A run is resumable: a (date, start) page with a stored HTTP 200 answer is never fetched again, and a date is done
-when its last stored page is short. Calls go one at a time (the client paces them). Before each call the run checks
-that the credits already reported by stored receipts (`credit_count`), plus the most this call can cost
-(`limit` / `api.credits.historical_per_credit`), stay within `credit_cap`; otherwise it stops without sending.
-A 400 (a date the plan refuses) is kept as a receipt and the date is skipped. `/v1/key/info` is called before and
-after, and `info_check` (one `info` call by symbol) is sent once if no answer for it is stored.
+when its last stored page is the last (see `next_start`). Calls go one at a time (the client paces them). Before
+each call the run checks that the credits already reported by stored receipts (`credit_count`), plus the most this
+call can cost (`limit` / `api.credits.historical_per_credit`), stay within `credit_cap`; otherwise it stops without
+sending. A 400 (a date the plan refuses) is kept as a receipt and the date is skipped. `/v1/key/info` is called
+before and after, and `info_check` (one `info` call by symbol) is sent once if no answer for it is stored.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import json
 import math
 from dataclasses import dataclass, field
 from datetime import date
+from typing import NamedTuple
 
 from aktuari import config
 from aktuari.cmc import CMCError
@@ -64,13 +68,25 @@ def credits_per_call(cfg: dict) -> int:
     return math.ceil(config.get(cfg, "api.rankings.limit") / config.get(cfg, "api.credits.historical_per_credit"))
 
 
-def _rows(store, receipt) -> int:
-    data = json.loads(store.read_raw(receipt).decode("utf-8")).get("data")
-    return len(data) if isinstance(data, list) else 0
+class Page(NamedTuple):
+    rows: int
+    top_rank: int  # highest cmc_rank on the page (0 when empty or unranked)
 
 
-def stored_pages(store, cfg: dict) -> tuple[dict[tuple[str, int], int], set[str], int]:
-    """({(date, start): rows} of stored HTTP 200 pages at this limit, dates refused with a 400, credits reported by
+def page_of(data) -> Page:
+    """Rows and highest `cmc_rank` of one answer's `data`."""
+    if not isinstance(data, list):
+        return Page(0, 0)
+    ranks = [r.get("cmc_rank") for r in data if isinstance(r, dict) and isinstance(r.get("cmc_rank"), int)]
+    return Page(len(data), max(ranks, default=0))
+
+
+def _page(store, receipt) -> Page:
+    return page_of(json.loads(store.read_raw(receipt).decode("utf-8")).get("data"))
+
+
+def stored_pages(store, cfg: dict) -> tuple[dict[tuple[str, int], Page], set[str], int]:
+    """({(date, start): Page} of stored HTTP 200 pages at this limit, dates refused with a 400, credits reported by
     every stored rankings receipt)."""
     api = config.get(cfg, "api.rankings")
     pages: dict[tuple[str, int], int] = {}
@@ -82,7 +98,7 @@ def stored_pages(store, cfg: dict) -> tuple[dict[tuple[str, int], int], set[str]
         if str(params.get("limit")) != str(api["limit"]) or "date" not in params:
             continue
         if receipt.http_status == 200 and not receipt.error_code:
-            pages[(str(params["date"]), int(params.get("start", 1)))] = _rows(store, receipt)
+            pages[(str(params["date"]), int(params.get("start", 1)))] = _page(store, receipt)
         elif receipt.http_status == 400:
             refused.add(str(params["date"]))
     for receipt in store.receipts(config.get(cfg, "api.rankings.info_check.path")):
@@ -90,15 +106,20 @@ def stored_pages(store, cfg: dict) -> tuple[dict[tuple[str, int], int], set[str]
     return pages, refused, spent
 
 
-def next_start(cfg: dict, day: str, pages: dict[tuple[str, int], int]) -> int | None:
+def is_last(page: Page, start: int, limit: int) -> bool:
+    """True when no page follows: it is empty, or short with its highest rank below `start + limit - 1`."""
+    return page.rows == 0 or (page.rows < limit and page.top_rank < start + limit - 1)
+
+
+def next_start(cfg: dict, day: str, pages: dict[tuple[str, int], Page]) -> int | None:
     """The `start` of the next page to fetch for `day`, or None when the date is done."""
     api = config.get(cfg, "api.rankings")
     start = 1
     for _ in range(api["max_pages_per_date"] if api["paginate"] else 1):
-        rows = pages.get((day, start))
-        if rows is None:
+        page = pages.get((day, start))
+        if page is None:
             return start
-        if rows < api["limit"]:
+        if is_last(page, start, api["limit"]):
             return None
         start += api["limit"]
     return None
@@ -163,8 +184,8 @@ class Ranker:
                     spent += used
                     self.summary.credits_run += used
                     data = response.json().get("data")
-                    pages[(day, start)] = len(data) if isinstance(data, list) else 0
-                    self.summary.pages_fetched.append((day, start, pages[(day, start)]))
+                    pages[(day, start)] = page_of(data)
+                    self.summary.pages_fetched.append((day, start, pages[(day, start)].rows))
                     start = next_start(self.cfg, day, pages)
             spent = self._info_check(spent)
             return self._finish(spent, pages)

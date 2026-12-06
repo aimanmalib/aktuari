@@ -33,9 +33,9 @@ def report(cfg: dict) -> dict:
         receipts = store.receipts()
         pages, refused, spent = rankings.stored_pages(store, cfg)
     per_date: dict[str, dict] = defaultdict(lambda: {"pages": 0, "rows": 0})
-    for (day, _start), rows in pages.items():
+    for (day, _start), page in pages.items():
         per_date[day]["pages"] += 1
-        per_date[day]["rows"] += rows
+        per_date[day]["rows"] += page.rows
     done = [d for d in rankings.month_dates(cfg) if rankings.next_start(cfg, d, pages) is None]
     by_endpoint: dict[str, dict] = defaultdict(lambda: {"calls": 0, "http_200": 0, "credits": 0})
     for receipt in receipts:

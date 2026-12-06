@@ -87,7 +87,7 @@
       "month_days": ["01-01", "07-01"]
     },
     "rankings": {
-      "note": "Monthly rankings at full depth (ADR 0028): listings/historical on the first day of each month first_date..last_date, in pages of limit rows while paginate is true and a page comes back full (at most max_pages_per_date pages). Stored in paths.rankings_database, apart from the top-100 fate table. A run stops before a call that could take the credits reported by stored rankings receipts past credit_cap. probe_date = the date of the one-off start=limit+1 check that set paginate.",
+      "note": "Monthly rankings at full depth (ADR 0028): listings/historical on the first day of each month first_date..last_date, in pages of limit rows while paginate is true, until a page that is empty or short with its highest cmc_rank below start+limit-1 (at most max_pages_per_date pages; a short page alone does not end a date). Stored in paths.rankings_database, apart from the top-100 fate table. A run stops before a call that could take the credits reported by stored rankings receipts past credit_cap. probe_date = the date of the one-off start=limit+1 check that set paginate.",
       "path": "/v1/cryptocurrency/listings/historical",
       "first_date": "2013-05-01",
       "last_date": "2026-12-01",

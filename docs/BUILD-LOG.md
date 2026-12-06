@@ -80,4 +80,6 @@ One line per day.
   10 July 2019 limit; AI disclosure narrowed to what the record supports (TEST-RESULTS "README numbers at release 2").
 - 2026-12-06 — Monthly rankings since 2013 at full depth (ADR 0028): `ambil --rankings` read `listings/historical`
   on the first day of all 164 months from May 2013, 5,000 rows a call and further pages by `start`, into a store of
-  its own; 238 calls, 719,419 rows, 7,270 credits from the receipts (TEST-RESULTS "Monthly rankings since 2013").
+  its own. A short page no longer ends a date unless its highest rank is below the page's last rank: a second run
+  fetched 5 pages the first had skipped; 243 calls, 736,800 rows, 7,446 credits from the receipts (TEST-RESULTS
+  "Monthly rankings since 2013").
