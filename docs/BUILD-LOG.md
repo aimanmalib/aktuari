@@ -99,3 +99,4 @@ One line per day.
 - 2026-12-06 — Release notes for 1.1.0: README, README.ms and FEEDBACK.md quote the 2026-12-06T19:00:53Z snapshot and the
   life table; the monthly rankings fetch is listed as an endpoint use; page descriptions lead with the census; the home
   page device frames are retaken from the live site.
+  The README links the uploaded demo video (the 99 s cut of 5 December) and the post on X; tag `v1.1.0`.

@@ -522,7 +522,8 @@ Measured on the final file (1920 × 1080, 30 fps, H.264 + AAC):
 | Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names and spelling: "Aktuari" is heard as "Actuary", "PEPE" as "PP", "catalogue" written "catalog" |
 | Render | 5 min 21 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
 
-The 2026-12-05 cut (v2, 99.0 s) is kept off the repository with its sources.
+The 2026-12-05 cut (v2, 99.0 s) is the one uploaded to YouTube and linked from the README and the submission
+(https://youtu.be/RdXUwBI_8-E); it does not show the life table. Both cuts are kept off the repository with their sources.
 
 ## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
 

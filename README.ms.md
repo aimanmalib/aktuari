@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/aktuari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/aktuari" alt="Lesen: MIT"></a></p>
 
 <p align="center"><b>Mortality tables for every coin CoinMarketCap has ever tracked.</b> · <i>Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap.</i><br>
-<a href="https://aktuari.sasateguh.com/ms/"><b>laman hidup</b></a> · <a href="#cuba-sendiri">cuba sendiri</a> · <a href="#had">had</a> · <a href="README.md">English</a><br>
+<a href="https://aktuari.sasateguh.com/ms/"><b>laman hidup</b></a> · <a href="https://youtu.be/RdXUwBI_8-E"><b>▶ video demo, 99 s</b></a> · <a href="#cuba-sendiri">cuba sendiri</a> · <a href="#had">had</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Laman utama Aktuari di desktop"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Laman utama Aktuari di iPhone"></p>
@@ -30,8 +30,8 @@ panggilan API di belakangnya.
 
 Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup
 sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026 dan disegarkan setiap malam pukul 03:00
-waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari snapshot 6 Disember 2026, 19:00 UTC,
-snapshot yang sama dengan video demo.
+waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari snapshot 6 Disember 2026, 19:00 UTC.
+Video demo dirakam sehari lebih awal dan tidak menunjukkan jadual hayat.
 
 - Jadual hayat: daripada setiap 1,000 aset yang memasuki kedudukan bulanan CoinMarketCap, 398 masih berkedudukan dua
   tahun kemudian (selang 95% 393–404). 34,314 aset masuk antara Jun 2013 dan Disember 2026; separuh sudah keluar
