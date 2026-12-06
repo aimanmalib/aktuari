@@ -87,3 +87,5 @@ One line per day.
   inside one year on the share active out of every listed asset (5 pass; 2022 Ethereum 14.2% against no token
   platform 4.0%), the inactive-share findings move under the label heading, a symbols page counts 18,364 of 39,419
   assets sharing a symbol, and 333 "(Derivatives)" listings get their own chain group. Recount: 0 differences.
+- 2026-12-06 — Screenshots retaken from the live site after the chain group rename: the home page browser frame
+  (`e2e/frames.py`) and the README desktop and phone images now show "No token platform" and the current headline.
