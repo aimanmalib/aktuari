@@ -67,6 +67,8 @@ Ever in a monthly ranking, by listing status today (catalogue snapshot 2026-12-0
 
 Exits by year of age (all entries): year 1: 13,420 of 34,314 (39.1%); year 2: 5,950 of 18,818 (31.6%); year 3: 2,770 of 10,991 (25.2%); year 4: 1,640 of 6,653 (24.7%); year 5: 1,103 of 4,372 (25.2%); year 6: 430 of 2,638 (16.3%).
 
+Live (2026-12-06, image `298be81-202612061756`, rebuilt on the host: `kira: life table: OK: 34314 assets on the curve, 25779 no longer ranked, median 18 months`; 19,208 pages): `/jadual-hayat/`, `/ms/jadual-hayat/`, `/aset/?id=1513`, `/kaedah/`, `/` and `/indeks/hayat/3.json` HTTP 200; recount of the live `lifetable.json` 0 differences (175 numbers, 243 bodies); browser checks on the live site (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px; life table EN and BM, home EN and BM, BTC static page, BitConnect client page EN and BM, method) 32 of 32 with no horizontal overflow, no clipped text and no console errors. BitConnect (1513): "First ranked 2017-02, last ranked 2018-08: 19 months in the monthly ranking", then its entry year's share still ranked at 19 months.
+
 Tests: `tests/test_lifetable.py` (exit only after 3 missing snapshots, gaps, first snapshot, Kaplan–Meier against the lifelines reference within 1e-6, chain rules, reuse of spells, recount) and `tests/test_site_lifetable.py` (switch off = no page; page, asset lines, life index, method, home H1). All are red on the code before this change: the modules `aktuari.lifetable`, `aktuari.lifetable_compare` and `aktuari.site.pages_lifetable` did not exist.
 
 ## Every asset has a page (PK2, ADR 0030; 2026-12-06, snapshot 2026-12-05T19:00:50Z, 1 API call)
