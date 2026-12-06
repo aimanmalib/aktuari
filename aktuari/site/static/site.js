@@ -74,9 +74,11 @@
       return shards[key];
     }
 
+    // An exact symbol or an exact name first ("bitconnect" finds BitConnect before BITCONNECT2.0), then symbols
+    // that start with the query, then names that do.
     function rank(row, q) {
       var symbol = row[1].toLowerCase();
-      if (symbol === q) return 0;
+      if (symbol === q || row[2].toLowerCase() === q) return 0;
       return symbol.indexOf(q) === 0 ? 1 : 2;
     }
 

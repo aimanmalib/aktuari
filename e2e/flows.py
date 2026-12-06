@@ -36,6 +36,9 @@ def client_flow(page, base: str, prefix: str, query: str) -> dict:
     result = {"url": f"{prefix}/cari/ type {query} -> untracked", "landed": ""}
     try:
         page.wait_for_function("document.querySelector('.results li .status-untracked')", timeout=8000)
+        # An asset whose name is exactly the query is listed first (BitConnect before BITCONNECT2.0).
+        names = [n.strip().lower() for n in page.locator(".results li .name").all_inner_texts()]
+        result["exact_first"] = query.lower() not in names or names[0] == query.lower()
         page.locator(".results li:has(.status-untracked) a").first.click()
         page.wait_for_url(f"**{prefix}/aset/?id=*", timeout=8000)
         page.wait_for_selector('[data-isi="body"]:not([hidden]) .year-line', timeout=8000)
@@ -47,9 +50,8 @@ def client_flow(page, base: str, prefix: str, query: str) -> dict:
         result["overflow"] = width[0] > width[1]
     except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
         result["error"] = str(exc).splitlines()[0]
-    result["ok"] = (
-        bool(result.get("year_line")) and result.get("symbol", "").lower() != "" and not result.get("overflow")
-    )
+    result["ok"] = bool(result.get("year_line") and result.get("symbol") and result.get("exact_first"))
+    result["ok"] = result["ok"] and not result.get("overflow")
     return result
 
 
