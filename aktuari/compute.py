@@ -54,3 +54,31 @@ def write_json(path: Path, document: dict) -> None:
         json.dumps(document, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", "utf-8"
     )
     os.replace(temporary, path)
+
+
+def life_table(cfg: dict, catalogue_document: dict, resolve) -> tuple[dict | None, str]:
+    """(life-table document, message) from the rankings store (ADR 0031); (None, reason) when it cannot be made.
+
+    The life table never stops `kira`: without the rankings store, or when it cannot be read, the census is still
+    written and the last life table on disk is kept."""
+    from aktuari import config, lifetable
+    from aktuari.store import Store
+
+    database = resolve(config.get(cfg, "paths.rankings_database"))
+    if not database.exists():  # Store() would create an empty database at a wrong path.
+        return None, f"no rankings store at {database.name}"
+    target = resolve(config.get(cfg, "paths.life_table"))
+    try:
+        with Store(database, resolve(config.get(cfg, "paths.rankings_raw_dir"))) as store:
+            document = lifetable.compute(store, catalogue_document, cfg, lifetable.read(target))
+    except (OSError, ValueError, ArithmeticError) as exc:
+        return None, f"the rankings store cannot be used: {exc}"
+    problems = lifetable.check(document)
+    if problems:
+        return None, "; ".join(problems)
+    write_json(target, document)
+    counts = document["counts"]
+    return document, (
+        f"{counts['on_curve']} assets on the curve, {counts['exited']} no longer ranked, "
+        f"median {(document['all']['median'] or {}).get('months')} months"
+    )

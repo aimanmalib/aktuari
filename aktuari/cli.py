@@ -54,7 +54,15 @@ def cmd_bina(args: argparse.Namespace) -> int:
     out = _resolve(args.out or config.get(cfg, "paths.site_dir"))
     try:
         document = build.load_model(source_path)
-        written = build.build(cfg, document, out, assets_document=build.load_catalogue(assets_path))
+        life = None
+        if config.get(cfg, "life_table.enabled"):
+            life_path = _resolve(
+                config.get(cfg, "paths.fixture_life_table" if args.use_fixture else "paths.life_table")
+            )
+            life = build.load_life(life_path)
+            if life is None:
+                print(f"bina: no life table at {life_path.name}: building without it")
+        written = build.build(cfg, document, out, assets_document=build.load_catalogue(assets_path), life_document=life)
     except build.BuildError as exc:
         print(f"bina: FAIL: {exc}", file=sys.stderr)
         return 1
@@ -210,6 +218,8 @@ def cmd_kira(args: argparse.Namespace) -> int:
     reasons = Counter(skipped["reason"] for skipped in document["tests_skipped"])
     for reason, count in sorted(reasons.items()):
         print(f"kira: {count} log-rank tests skipped: {reason}")
+    table, message = compute.life_table(cfg, assets, _resolve)
+    print(f"kira: life table: {'OK' if table else 'SKIPPED'}: {message}")
     return 0
 
 
