@@ -85,6 +85,18 @@
       "first_year": 2014,
       "last_year": 2026,
       "month_days": ["01-01", "07-01"]
+    },
+    "rankings": {
+      "note": "Monthly rankings at full depth (ADR 0028): listings/historical on the first day of each month first_date..last_date, in pages of limit rows while paginate is true and a page comes back full (at most max_pages_per_date pages). Stored in paths.rankings_database, apart from the top-100 fate table. A run stops before a call that could take the credits reported by stored rankings receipts past credit_cap. probe_date = the date of the one-off start=limit+1 check that set paginate.",
+      "path": "/v1/cryptocurrency/listings/historical",
+      "first_date": "2013-05-01",
+      "last_date": "2026-12-01",
+      "limit": 5000,
+      "paginate": true,
+      "max_pages_per_date": 4,
+      "credit_cap": 15000,
+      "probe_date": "2022-01-01",
+      "info_check": {"path": "/v2/cryptocurrency/info", "params": {"symbol": "BTC"}, "max_credits": 1}
     }
   },
   "fixtures": {
@@ -239,6 +251,8 @@
     "catalogue": "data/catalogue.json",
     "fixture_catalogue": "tests/fixtures/site/catalogue.json",
     "proof_database": "data/bukti.sqlite",
-    "proof_raw_dir": "data/bukti-mentah"
+    "proof_raw_dir": "data/bukti-mentah",
+    "rankings_database": "data/rankings.sqlite",
+    "rankings_raw_dir": "data/rankings-mentah"
   }
 }

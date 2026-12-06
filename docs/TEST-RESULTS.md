@@ -16,6 +16,49 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## Monthly rankings since 2013 (PK1, 2026-12-06, 13:18–13:31 UTC, Startup plan key)
+
+Command: `python -m aktuari ambil --rankings --probe`, then `python -m aktuari ambil --rankings` (ADR 0028), on the
+host, into the rankings store of the live data folder; numbers from `python3 tools/rankings_report.py`, which counts
+rows from the stored bodies after checking each SHA-256.
+
+- Probe `date=2022-01-01&limit=5000&start=5001`: HTTP 200, 3,642 rows, 37 credits (receipt `4e64ad25340c`). `start`
+  pages exist, so `api.rankings.paginate` is true and each date is read to its last, short page: the coverage is the
+  whole monthly ranking, not only its top 5,000.
+- Dates fetched: 164 of 164 (2013-05-01 to 2026-12-01), none refused. Pages: 238 calls, all HTTP 200 (101 dates in one
+  page, 52 in two, 11 in three; none reached `max_pages_per_date` 4). Rows in all: 719,419.
+- Credits from the receipts: 7,269 for `listings/historical` (probe 37 + run 7,232) and 1 for the info check, 7,270
+  in all, below `credit_cap` 15,000. `/v1/key/info` before the run 2,030 used this month, after 9,263: a difference of
+  7,233, equal to the run's receipts (7,232 + 1); the probe came before the first key info call.
+- `sqlite3 -readonly` on the rankings store: 238 `listings/historical` receipts with `limit` 5000 and HTTP 200,
+  credit sum 7,269.
+- Info check `GET /v2/cryptocurrency/info?symbol=BTC`: HTTP 200, 1 credit, receipt `1951c202b85f`; it answers 14
+  records for the symbol BTC.
+- No answer carries `status.total_count` (checked on every body's `status` keys), so the number of rows on a date is
+  only known by paging until a short page. Noted for FEEDBACK.md.
+- Tests: `tests/test_rankings.py` (14 tests: the 164 dates, paging by `start`, the credit cap counted from stored
+  receipts, resuming after a failed call, refused dates, the probe, the dry run, the report, and that the main store
+  is not touched). All fail on the code before this change, which has no `aktuari.rankings`.
+
+Rows per monthly snapshot (pages in brackets when more than one):
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2013 | – | – | – | – | 7 | 14 | 25 | 46 | 49 | 36 | 33 | 42 |
+| 2014 | 69 | 83 | 136 | 207 | 245 | 299 | 348 | 382 | 445 | 476 | 526 | 534 |
+| 2015 | 533 | 514 | 534 | 553 | 553 | 569 | 588 | 579 | 582 | 599 | 566 | 578 |
+| 2016 | 573 | 515 | 533 | 541 | 579 | 618 | 608 | 616 | 655 | 650 | 668 | 659 |
+| 2017 | 636 | 689 | 697 | 763 | 792 | 836 | 880 | 986 | 1,068 | 1,111 | 1,208 | 1,279 |
+| 2018 | 1,365 | 1,494 | 1,522 | 1,557 | 1,575 | 1,597 | 1,573 | 1,669 | 1,849 | 1,925 | 2,094 | 2,073 |
+| 2019 | 2,076 | 2,127 | 2,097 | 2,138 | 2,145 | 2,215 | 2,254 | 2,299 | 2,341 | 2,391 | 2,355 | 2,371 |
+| 2020 | 2,400 | 2,389 | 2,416 | 2,493 | 2,553 | 2,639 | 2,731 | 2,832 | 3,244 | 3,511 | 3,558 | 3,684 |
+| 2021 | 4,078 | 3,985 | 4,212 | 4,570 | 4,914 | 5,456 (2) | 5,504 (2) | 5,872 (2) | 6,299 (2) | 6,929 (2) | 6,943 (2) | 7,882 (2) |
+| 2022 | 8,642 (2) | 9,309 (2) | 9,503 (2) | 9,853 (2) | 10,081 (3) | 10,060 (3) | 9,977 (2) | 9,906 (2) | 9,618 (2) | 9,460 (2) | 9,286 (2) | 8,959 (2) |
+| 2023 | 8,855 (2) | 8,880 (2) | 8,991 (2) | 8,840 (2) | 4,998 | 10,316 (3) | 10,309 (3) | 4,999 | 4,998 | 9,025 (2) | 4,998 | 8,842 (2) |
+| 2024 | 8,961 (2) | 8,836 (2) | 8,895 (2) | 9,385 (2) | 9,860 (2) | 10,071 (3) | 10,114 (3) | 9,000 (2) | 9,966 (2) | 9,838 (2) | 9,911 (2) | 10,264 (3) |
+| 2025 | 10,497 (3) | 10,805 (3) | 10,836 (3) | 10,404 (3) | 9,753 (2) | 9,730 (2) | 9,492 (2) | 9,460 (2) | 9,482 (2) | 9,489 (2) | 9,350 (2) | 9,075 (2) |
+| 2026 | 8,890 (2) | 8,954 (2) | 8,717 (2) | 8,520 (2) | 8,476 (2) | 8,260 (2) | 8,121 (2) | 8,106 (2) | 8,108 (2) | 8,147 (2) | 8,052 (2) | 7,783 (2) |
+
 ## Basic plan after close: dry run, December credits, cached live call (2026-12-05, 21:30 UTC)
 
 Event access ends when submissions close (2026-12-09T23:59Z) and the key falls back to the free Basic plan, 15,000

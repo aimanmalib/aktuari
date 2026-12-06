@@ -134,6 +134,8 @@ def cmd_ambil(args: argparse.Namespace) -> int:
         print(f"ambil: no key in ${key_env}; nothing fetched", file=sys.stderr)
         return EXIT_NO_KEY
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    if args.rankings:
+        return _ambil_rankings(args, cfg, key)
     with _store(cfg) as store:
         previous = snapshot.read(store, cfg)
         if args.dry_run:
@@ -144,6 +146,37 @@ def cmd_ambil(args: argparse.Namespace) -> int:
                 summary = fetcher.run_history(previous) if args.history_only else fetcher.run(previous)
             except CMCError as exc:
                 print(f"ambil: FAIL: {exc}", file=sys.stderr)
+                return 1
+    for line in summary.lines():
+        print(f"ambil: {line}")
+    return 0
+
+
+def _ambil_rankings(args: argparse.Namespace, cfg: dict, key: str | None) -> int:
+    from aktuari import rankings
+    from aktuari.cmc import Client, CMCError
+    from aktuari.store import Store
+
+    database, raw = (_resolve(config.get(cfg, f"paths.rankings_{name}")) for name in ("database", "raw_dir"))
+    with Store(database, raw) as store:
+        if args.dry_run:
+            summary = rankings.dry_run(store, cfg)
+        elif args.probe:
+            try:
+                rows = rankings.probe(Client(cfg, key, store=store), cfg)
+            except CMCError as exc:
+                print(f"ambil: FAIL: {exc}", file=sys.stderr)
+                return 1
+            print(f"ambil: probe {config.get(cfg, 'api.rankings.probe_date')}: {rows} rows after the first page")
+            return 0
+        else:
+            ranker = rankings.Ranker(Client(cfg, key, store=store), cfg)
+            try:
+                summary = ranker.run()
+            except CMCError as exc:
+                print(f"ambil: FAIL: {exc}", file=sys.stderr)
+                for line in ranker.summary.lines():
+                    print(f"ambil: {line}")
                 return 1
     for line in summary.lines():
         print(f"ambil: {line}")
@@ -223,6 +256,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--sejarah",
         action="store_true",
         help="fetch only the historical listings not yet stored (config api.listings_historical), nothing else",
+    )
+    ambil.add_argument(
+        "--rankings",
+        "--kedudukan",
+        action="store_true",
+        help="fetch only the monthly rankings at full depth (config api.rankings) into their own store",
+    )
+    ambil.add_argument(
+        "--probe",
+        action="store_true",
+        help="with --rankings: one call for the rows after the first page on api.rankings.probe_date, nothing else",
     )
     layan = commands["layan"]
     layan.add_argument("--site", default=None, help="site folder to serve (default: config paths.site_dir)")

@@ -78,3 +78,6 @@ One line per day.
   top 100 of 1 July 2014, then the live call and the receipts; numbers in TEST-RESULTS "Demo video".
   README and Malay summary rewritten around the census with the 5 December numbers, the required-items table and the
   10 July 2019 limit; AI disclosure narrowed to what the record supports (TEST-RESULTS "README numbers at release 2").
+- 2026-12-06 — Monthly rankings since 2013 at full depth (ADR 0028): `ambil --rankings` read `listings/historical`
+  on the first day of all 164 months from May 2013, 5,000 rows a call and further pages by `start`, into a store of
+  its own; 238 calls, 719,419 rows, 7,270 credits from the receipts (TEST-RESULTS "Monthly rankings since 2013").
