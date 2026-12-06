@@ -93,3 +93,6 @@ One line per day.
   monthly ranking, 398 were still ranked two years later (median 18 months); new page `/jadual-hayat/`, a ranking line
   on every asset page, chains compared within an entry year (2021 and 2022: Ethereum tokens stay ranked longer than
   BNB tokens), and ever-ranked counts by status. Behind `life_table.enabled`; recount 0 differences.
+- 2026-12-06 — Demo video v3 (100 s): the life table, the ranking history of untracked assets, a BitConnect search with
+  its first and last ranked month and the live call; the line about assets added this year removed. Numbers from the
+  2026-12-06T19:00:53Z snapshot, measured in `docs/TEST-RESULTS.md`.

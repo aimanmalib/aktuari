@@ -458,37 +458,42 @@ Found while checking this on the live site: `/favicon.ico` stayed 404 through Cl
 1,242 s, `cf-cache-status: HIT`). Error replies now carry `server.error_cache_control` (`no-store`);
 `test_missing_files_are_not_cached` fails on the old server and passes on the new one.
 
-## Demo video (v2, 2026-12-05, live site captured 21:28 UTC, snapshot 2026-12-05T19:00:50Z)
+## Demo video (v3, 2026-12-06, live site captured 19:19–19:30 UTC, snapshot 2026-12-06T19:00:53Z)
 
-The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2), animated with
-Hyperframes, with narration and burned-in English captions. Version 2 replaces the 2026-11-23 cut: it opens on the
-three-status census and drops two lines of the first cut ("since 2022, under 2%" and "the top 100 from a year ago").
-Every number shown or spoken, and where it comes from:
+The video is built from browser captures of the live site (Chromium, 1920 × 1080 at device scale 2, reduced motion so
+charts are captured in their final state), animated with Hyperframes, with narration and burned-in English captions.
+Version 3 replaces the 2026-12-05 cut: it keeps the PEPE opening, the three statuses, the census, the chart by year
+added, the live call and the receipts; it drops the line "of the assets added this year, about half already are not"
+(most of those are listings without market data from the start, not assets that stopped) and the 2019 label and top 100
+scenes; it adds the symbol BTC, the life table from the monthly rankings, the ranking history of the untracked assets,
+a search for BitConnect, and a closing line on what a reader can do with it. Every number shown or spoken:
 
 | On screen | Value | Source |
 |---|---|---|
 | Assets with the symbol exactly `PEPE` | 33: 15 active, 18 untracked, 0 inactive | `catalogue.json` of the snapshot, `symbol == "PEPE"` |
+| Assets with the symbol exactly `BTC` | 14: 9 active, 5 untracked | `catalogue.json`, `symbol == "BTC"`; `/simbol/` |
 | Search `PEPE` (prefix) | 254 assets start with "PEPE", first 40 shown | the search page, as captured |
 | Three statuses | active, inactive, untracked, from `/v1/cryptocurrency/map` | `/kaedah/` |
-| Census | 39,419 listed, 7,761 active, 19.7% (95% CI 19.3–20.1%) | `model.json` `census.overall` |
+| Census | 39,420 listed, 7,756 active, 19.7% (95% CI 19.3–20.1%) | `model.json` `census.overall` |
 | By year added, 2014 to 2023 | share active 7.4% (2014) to 17.3% (2017); every year below 20% | `model.json` `census.years` |
-| Added in 2026 | 1,798 of 3,542 active, 50.8% | `model.json` `census.years` |
-| When the label is used | untracked added in API v1.15.0 on 10 July 2019; 1,620 of 1,751 inactive added before 2019; 28,475 of 29,907 untracked added in 2019 or later | changelog (ADR 0025); `model.json` `census.years` |
-| Top 100 on 2014-07-01 | 30 active, 47 inactive, 23 untracked or not listed (21 + 2), 6 still in the top 100 | `model.json` `fate_finding`, receipt `ead02ec8ec24` |
-| Live proof call for id 24478 | HTTP 200, 1 credit, source `live`, fetched 2026-12-05T21:28:27Z | the asset page's proof button, as captured |
-| Stored responses | 5,568 (5,568 calls, 5,559 credits) | `/resit/`, as captured |
+| Life table | of every 1,000 assets that entered the monthly ranking, 398 still ranked 2 years later (95% CI 393–404); 34,314 entered 2013-06 to 2026-12; median 18 months | `lifetable.json` `all`; `/jadual-hayat/` (rankings section above) |
+| Untracked today, ever ranked | 29,913 untracked: 24,674 were in a monthly ranking at least once, 5,239 never | `lifetable.json` `status.untracked` |
+| BitConnect (id 1513) | search "bitconnect" → `/aset/?id=1513`; first ranked 2017-02, last ranked 2018-08, 19 months; added in 2017: 144 of 830 active today (17.3%) | the asset page, as captured |
+| Live proof call for id 1513 | HTTP 200, 1 credit, source `live`, fetched 2026-12-06T19:19:18Z | the asset page's proof button, as captured; receipt `7283520055fd` |
+| Stored responses | 5,963 (5,963 calls, 5,954 credits) | `/resit/`, as captured |
 
 Measured on the final file (1920 × 1080, 30 fps, H.264 + AAC):
 
 | Measure | Value |
 |---|---|
-| Length | 99.0 s video, 99.0 s audio (V3 limit ± 0.5 s); storyboard target 95–110 s |
-| Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −2.7 dBTP (limit −1.5) |
-| Music under the voice | narration lines −17.2 to −17.7 LUFS, music bed −32.5 LUFS at its mix level: about 15 dB lower (target at least 10 dB) |
-| Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 7.6 s (target ≤ 12 s) |
-| Captions | 32 burned-in caption groups (the opening and the end card are on screen as text) and a matching `.srt` of 34 entries |
-| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names: "Aktuari" is heard as "Actuary", "PEPE" as "PP" |
-| Render | 1 min 40 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
+| Length | 100.0 s video, 99.989 s audio (V3 limit ± 0.5 s); storyboard target 95–110 s |
+| Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −3.5 dBTP (limit −1.5); before the loudness pass −14.2 LUFS |
+| Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 10.4 s (target ≤ 12 s) |
+| Captions | 31 burned-in caption groups (the opening and the end card are on screen as text) and a matching `.srt` of 41 entries; "about half" appears 0 times |
+| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names and spelling: "Aktuari" is heard as "Actuary", "PEPE" as "PP", "catalogue" written "catalog" |
+| Render | 5 min 21 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
+
+The 2026-12-05 cut (v2, 99.0 s) is kept off the repository with its sources.
 
 ## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
 
