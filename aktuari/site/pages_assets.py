@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import json
+from urllib.parse import quote
 
 from aktuari import config, recorded
 from aktuari import proof as proofmod
@@ -192,6 +193,20 @@ def _proof(ctx: Context, row: dict) -> str:
 </section>"""
 
 
+def _symbol_line(ctx: Context, row: dict) -> str:
+    """How many other listed assets use this asset's symbol (ADR 0029), linked to the search for it."""
+    others, active = ctx.assets.symbol_peers(row["id"])
+    symbol = f'<span class="sym">{esc(row["symbol"])}</span>'
+    if not others:
+        return ctx.t("asset.symbol_none", symbol=symbol)
+    link = f'<a href="{ctx.href("symbols")}">{ctx.t("asset.symbol_link")}</a>'
+    if row["symbol"].strip():
+        link = f'<a href="{ctx.href("search")}?q={quote(row["symbol"].strip())}">{ctx.t("asset.symbol_link")}</a>'
+    return ctx.t(
+        "asset.symbol_line", n=ctx.num(integer(others)), active=ctx.num(integer(active)), symbol=symbol, link=link
+    )
+
+
 def asset(ctx: Context) -> str:
     t, row = ctx.t, _asset(ctx)
     lede_key = f"asset.lede_{row['status']}" if row["status"] in STATUSES else "asset.lede_unknown"
@@ -204,6 +219,7 @@ def asset(ctx: Context) -> str:
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{_facts(ctx, row)}</dl>
+  <p class="symbol-line">{_symbol_line(ctx, row)}</p>
 </section>
 <section aria-labelledby="a-odds">
   <h2 id="a-odds">{t("asset.odds_title")}</h2>

@@ -1,0 +1,17 @@
+[
+  {
+    "endpoint": "/v2/cryptocurrency/info",
+    "params": {
+      "symbol": "BTC"
+    },
+    "fetched_at": "2026-12-06T13:32:39.652144Z",
+    "http_status": 200,
+    "credit_count": 1,
+    "error_code": 0,
+    "error_message": null,
+    "sha256": "1951c202b85ff5c8f3387779bd980334b2dc9cec262f6944407d46b1556cc1c0",
+    "bytes": 24505,
+    "mode": "keyed",
+    "attempt": 1
+  }
+]

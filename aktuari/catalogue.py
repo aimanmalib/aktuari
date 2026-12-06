@@ -102,6 +102,19 @@ class Assets:
         for members in peers.values():
             members.sort()
         self._peers = peers
+        self._symbols: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+        active = config.get(cfg, "census.active_status")
+        for row in self.rows:
+            seen = self._symbols[row["symbol"].strip().upper()]
+            seen[0] += 1
+            seen[1] += row["status"] == active
+
+    def symbol_peers(self, asset_id: int) -> tuple[int, int]:
+        """(other assets with the same symbol, how many of them are active), compared without case (ADR 0029)."""
+        row = self.by_id[asset_id]
+        n, active = self._symbols.get(row["symbol"].strip().upper(), (1, 0))
+        mine = row["status"] == config.get(self.cfg, "census.active_status")
+        return n - 1, active - mine
 
     def has_page(self, row: dict) -> bool:
         return row["status"] in self.page_statuses

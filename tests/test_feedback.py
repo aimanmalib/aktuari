@@ -12,6 +12,7 @@ FEEDBACK = config.ROOT / "FEEDBACK.md"
 RECEIPTS = (
     config.ROOT / "tests" / "fixtures" / "keyless" / "receipts.json",
     config.ROOT / "docs" / "receipts" / "p0-2026-11-23.json",
+    config.ROOT / "docs" / "receipts" / "symbol-btc-2026-12-06.json",
 )
 HEADINGS = ("## What the API made possible", "## Where it got in the way")
 SHORT_HASH = re.compile(r"receipts? (`[0-9a-f]{12}`(?:, `[0-9a-f]{12}`)*)")

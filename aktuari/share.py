@@ -1,8 +1,9 @@
 """The share of assets inactive on CoinMarketCap, overall and per group, at the snapshot date (ADR 0004, 0013).
 
-CoinMarketCap gives no date for when an asset became inactive, so there is no lifetime to draw. What can be measured
-is the share of assets that are inactive today among those that entered the catalogue in a given quarter, or carry a
-given tag or chain. Birth is `share.birth_field` (the date CoinMarketCap added the asset, read from `info`) for every
+The map endpoint gives no date for when an asset became inactive, so the share is measured at one date (the months
+an asset was ranked come from `listings/historical`, a separate table; ADR 0028). What can be measured is the share of
+assets that are inactive today among those that entered the catalogue in a given quarter, or carry a given tag or
+chain. Birth is `share.birth_field` (the date CoinMarketCap added the asset, read from `info`) for every
 asset, so active and inactive assets are dated the same way. Statuses in `share.excluded_statuses` (untracked) are
 counted on their own and stay out of every share. A group under `share.min_n_per_group` keeps its counts but no share.
 

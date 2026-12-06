@@ -118,22 +118,12 @@ def proof_href(ctx: Context) -> str:
 
 
 def opening(ctx: Context) -> str:
-    t, share, whole = ctx.t, ctx.model["share"], ctx.model["census"]["overall"]
+    t, whole = ctx.t, ctx.model["census"]["overall"]
     counts = {s: ctx.num(integer(v)) for s, v in whole["by_status"].items()}
     rest = whole["n"] - whole["by_status"].get("active", 0)
     lede = [t("home.lede", rest=ctx.num(integer(rest)), **counts)]
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
-    overall = share["overall"]
-    if overall["share"] is not None:
-        lede.append(
-            t(
-                "home.lede_share",
-                n=ctx.num(integer(overall["n"])),
-                inactive=ctx.num(integer(overall["inactive"])),
-                value=pages_cohorts.share_text(ctx, overall),
-            )
-        )
     finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
     return f"""
@@ -243,28 +233,90 @@ def demo(ctx: Context) -> str:
 </section>"""
 
 
+def census_run(ctx: Context) -> tuple[int, int] | None:
+    """The longest run of consecutive years added (each with a share, the snapshot's year left out) whose share active
+    is under `site.home_census_below`, as (first, last); None when no year qualifies."""
+    below = config.get(ctx.cfg, "site.home_census_below")
+    current = int(ctx.model["snapshot_at"][:4])
+    best, run = None, []
+    for row in ctx.model["census"]["years"]:
+        if row["share"] is not None and row["year"] != current and row["share"] < below:
+            run = run + [row["year"]] if run and run[-1] == row["year"] - 1 else [row["year"]]
+            if best is None or len(run) > best[1] - best[0] + 1:
+                best = (run[0], run[-1])
+        elif row["share"] is not None:
+            run = []
+    return best
+
+
+def census_title(ctx: Context) -> str:
+    run = census_run(ctx)
+    if run is None:
+        return ctx.t("home.census_chart_title")
+    share = f"{config.get(ctx.cfg, 'site.home_census_below') * 100:g}%"
+    return ctx.t("home.census_run_title", first=ctx.num(str(run[0])), last=ctx.num(str(run[1])), share=share)
+
+
+def findings_title(ctx: Context) -> str:
+    found = ctx.model["year_findings"]["findings"]
+    return pages_groups.year_title(ctx, found[0]) if found else ctx.t("home.findings_title")
+
+
+def symbols_band(ctx: Context) -> str:
+    """One sentence on shared symbols (ADR 0029), linked to the symbols page."""
+    t, section = ctx.t, ctx.model["symbols"]
+    top = section["top"][0] if section["top"] else None
+    spot = next((r for r in section["spotlight"] if r["n"]), section["top"][1] if len(section["top"]) > 1 else None)
+    text = ""
+    if spot and top:
+        link = f'<a href="{ctx.href("symbols")}">{t("home.symbols_link")}</a>'
+        text = t(
+            "home.symbols_text",
+            active=ctx.num(integer(spot["active"])),
+            symbol=f'<span class="sym">{esc(spot["symbol"])}</span>',
+            top=f'<span class="sym">{esc(top["symbol"])}</span>',
+            top_n=ctx.num(integer(top["n"])),
+            link=link,
+        )
+    title = t(
+        "home.symbols_title",
+        sharing=ctx.num(integer(section["assets_sharing"])),
+        total=ctx.num(integer(section["assets"])),
+    )
+    return f"""
+<section class="band" aria-labelledby="h-symbols">
+  <div class="split">
+    <h2 id="h-symbols">{title}</h2>
+    <p class="intro">{text}</p>
+  </div>
+</section>"""
+
+
 def home(ctx: Context) -> str:
     t, cfg = ctx.t, ctx.cfg
     cohorts_link = f'<a href="{ctx.href("cohorts")}">{t("home.cohorts_link")}</a>'
     census_link = f'<a href="{ctx.href("cohorts", anchor="c-census")}">{t("home.census_chart_link")}</a>'
+    label_link = f'<a href="{ctx.href("findings", anchor="f-label")}">{t("home.label_link")}</a>'
+    label = pages_groups.label_values(ctx)
     return f"""{opening(ctx)}
 <section class="band" aria-labelledby="h-census">
-  <h2 id="h-census">{t("home.census_chart_title")}</h2>
+  <h2 id="h-census">{census_title(ctx)}</h2>
   {pages_cohorts.census_figure(ctx, "census")}
   <p class="caption">{t("census.era", **pages_cohorts.era(ctx))} {t("home.census_chart_caption", link=census_link)}</p>
 </section>
-<section class="band" aria-labelledby="h-chart">
-  <h2 id="h-chart">{t("home.chart_title")}</h2>
-  {pages_cohorts.figure(ctx, "quarter", "overall")}
-  <p class="caption">{t("home.chart_caption", link=cohorts_link)}</p>
-</section>
-{live(ctx)}
 <section class="band" aria-labelledby="h-findings">
   <div class="split">
-    <h2 id="h-findings">{t("home.findings_title")}</h2>
-    {pages_groups.finding_cards(ctx, config.get(cfg, "site.home_findings"))}
+    <h2 id="h-findings">{findings_title(ctx)}</h2>
+    {pages_groups.year_cards(ctx, config.get(cfg, "site.home_findings"))}
   </div>
 </section>
+{symbols_band(ctx)}
+<section class="band" aria-labelledby="h-chart">
+  <h2 id="h-chart">{t("home.label_title", **label)}</h2>
+  {pages_cohorts.figure(ctx, "quarter", "overall")}
+  <p class="caption">{t("home.label_text", link=label_link)} {t("home.chart_caption", link=cohorts_link)}</p>
+</section>
+{live(ctx)}
 {check(ctx)}
 {faq(ctx)}
 {demo(ctx)}

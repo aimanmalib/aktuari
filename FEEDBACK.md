@@ -95,6 +95,22 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/listings
 curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?limit=1" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])"
 ```
 
+### One symbol, many assets
+
+`/v2/cryptocurrency/info?symbol=BTC` returned 14 assets (receipt `1951c202b85f`), and 9 of them are active in the `map` snapshot of 5 December 2026. Across the catalogue, 5,833 symbols are used by more than one asset, and 1,817 of the 7,761 active assets share their symbol with another active asset. A client that looks an asset up by symbol can get the wrong one. Aktuari uses `id` everywhere and shows every asset that shares a symbol side by side (the symbols page counts them). Suggestion: say on the `info` and `quotes` pages that `symbol` is not unique.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?symbol=BTC" | python3 -c "import json,sys; print(len(json.load(sys.stdin)['data']['BTC']))"
+```
+
+### No platform does not mean a native coin
+
+333 listed assets have names that end in "(Derivatives)" and no `platform`: 327 added in 2026 and 6 in 2025, 313 of them active (the `map` snapshot of 5 December 2026). A client that treats a missing platform as a coin with its own chain counts them as native coins. Aktuari now keeps them in their own group and calls the rest "No token platform". Suggestion: a `category` value for these listings.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=active&start=1&limit=5000" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(sum(1 for a in d if a['name'].endswith('(Derivatives)') and not a.get('platform')))"
+```
+
 ### A plan limit comes back as a bad request
 
 `/v1/cryptocurrency/listings/historical?date=2014-01-01` with a Basic key returned HTTP 400 with `error_code` 400 and the message "Your plan allows 12 months of historical access. Please upgrade your plan or choose a startDate that is newer than 2025-11-22." (receipt `cc6292076908`). The message is clear, but the code is the generic one for a malformed request, not one of the plan codes such as 1006, so a client cannot tell "your request is wrong" from "your plan does not cover this" without reading the text. The message also names `startDate`, while the parameter in the request, as documented for this endpoint, is `date`.

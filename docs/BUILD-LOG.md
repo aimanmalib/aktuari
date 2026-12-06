@@ -83,3 +83,7 @@ One line per day.
   its own. A short page no longer ends a date unless its highest rank is below the page's last rank: a second run
   fetched 5 pages the first had skipped; 243 calls, 736,800 rows, 7,446 credits from the receipts (TEST-RESULTS
   "Monthly rankings since 2013").
+- 2026-12-06 — Findings within one year added and shared symbols (ADR 0029): the site leads with groups compared
+  inside one year on the share active out of every listed asset (5 pass; 2022 Ethereum 14.2% against no token
+  platform 4.0%), the inactive-share findings move under the label heading, a symbols page counts 18,364 of 39,419
+  assets sharing a symbol, and 333 "(Derivatives)" listings get their own chain group. Recount: 0 differences.

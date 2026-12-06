@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-FIXED = ["/", "/cari/", "/kohort/", "/nasib/", "/dapatan/", "/kaedah/", "/resit/", "/maklum-balas/"]
+FIXED = ["/", "/cari/", "/kohort/", "/nasib/", "/dapatan/", "/simbol/", "/kaedah/", "/resit/", "/maklum-balas/"]
 DARK = ["/", "/kohort/", "/nasib/", "/kaedah/", "/resit/"]
 SHARD_KEYS = [chr(c) for c in range(ord("a"), ord("z") + 1)] + [str(d) for d in range(10)] + ["other"]
 

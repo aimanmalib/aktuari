@@ -42,8 +42,7 @@
     "check_method": "Buka kaedah: setiap takrif dibaca daripada satu fail config.",
     "check_receipts": "Buka resit: titik akhir, parameter, masa, kredit dan SHA-256 setiap jawapan.",
     "check_finding": "Buka satu dapatan: dua kumpulan, saiznya, selang 95% dan ujian di sebalik jurangnya.",
-    "lede_share": "Antara {n} aset yang aktif atau tidak aktif, {inactive} tidak aktif di CoinMarketCap: {value}.",
-    "no_end_date": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif, jadi ini bahagian pada {date}, bukan jangka hayat: {link}.",
+    "no_end_date": "Kiraan daripada petikan CoinMarketCap pada {date}: {link}.",
     "method_link": "cara ia diukur",
     "chart_caption": "Setiap titik ialah suku tahun CoinMarketCap menambah aset: bahagian tidak aktif antara asetnya yang aktif atau tidak aktif, dengan garis tegak bagi selang 95%. Ikut tag dan rantai: {link}.",
     "cohorts_link": "bahagian tidak aktif ikut kumpulan",
@@ -75,7 +74,7 @@
       "q_inactive": "Apakah maksud “tidak aktif di CoinMarketCap”?",
       "a_inactive": "Ia bendera status CoinMarketCap sendiri, bukan dakwaan bahawa sesuatu projek sudah tamat. CoinMarketCap menandakan aset tidak aktif atas sebab yang termasuk penyahsenaraian dari pasaran yang dijejak, dan sesetengah aset kembali aktif. Halaman kaedah menerangkannya dengan penuh.",
       "q_share": "Kenapa bahagian dan bukan jangka hayat?",
-      "a_share": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif, jadi tiada jangka hayat untuk diukur. Aktuari melaporkan bahagian yang tidak aktif pada satu tarikh untuk setiap kumpulan. Suku tahun lama sudah lebih lama berpeluang menjadi tidak aktif.",
+      "a_share": "Titik akhir map tidak memberi tarikh bila sesuatu aset menjadi tidak aktif, jadi bahagian tidak aktif diukur pada satu tarikh untuk setiap kumpulan. Banci mengira setiap aset tersenarai ikut status dan tahun ditambah. Jadual hayat daripada kedudukan bulanan sejarah belum dibina di sini.",
       "q_source": "Dari mana datangnya angka ini?",
       "a_source": "Daripada API CoinMarketCap: titik akhir map untuk aset aktif, tidak aktif dan tidak dijejak, info dalam kelompok {batch}, dan listings. Setiap angka memaut ke panggilan di sebaliknya, dan halaman resit menyenaraikan titik akhir, parameter, masa, kredit dan SHA-256 setiap jawapan.",
       "q_untracked": "Kenapa aset tidak dijejak dikecualikan?",
@@ -95,7 +94,14 @@
     "census_chart_title": "Ikut tahun CoinMarketCap menambahnya",
     "census_chart_caption": "Kiraan dan bahagian aktif bagi setiap tahun: {link}.",
     "census_chart_link": "jadual banci",
-    "check_live": "Tonton panggilan langsung: pelayan bertanya API CoinMarketCap tentang satu syiling sekarang dan memaparkan permintaan, status jawapan dan kredit yang digunakan."
+    "check_live": "Tonton panggilan langsung: pelayan bertanya API CoinMarketCap tentang satu syiling sekarang dan memaparkan permintaan, status jawapan dan kredit yang digunakan.",
+    "census_run_title": "Setiap tahun dari {first} hingga {last}, kurang daripada {share} aset yang ditambah CoinMarketCap aktif hari ini",
+    "label_title": "Tidak aktif ialah label yang CoinMarketCap guna sebelum {year}: {before} daripada {inactive} aset tidak aktif ditambah lebih awal",
+    "label_text": "Sejak pertengahan 2019 CoinMarketCap menyenaraikan aset yang tidak dijejaknya sebagai tidak dijejak, jadi bahagian tidak aktif kebanyakannya mengukur bila sesuatu aset ditambah. Perbandingan bahagian tidak aktif yang lulus peraturan ada di {link}.",
+    "label_link": "halaman dapatan",
+    "symbols_title": "{sharing} daripada {total} aset tersenarai berkongsi simbol dengan aset lain",
+    "symbols_text": "{active} aset aktif memakai simbol {symbol}, dan {top} dipakai {top_n} aset. Aktuari membezakannya dengan id CoinMarketCap: {link}.",
+    "symbols_link": "setiap simbol yang dikongsi"
   },
   "method": {
     "title": "Kaedah",
@@ -122,11 +128,17 @@
     "count_events": "Daripadanya tidak aktif",
     "snapshot": "Masa petikan",
     "no_end_term": "Tiada tarikh tamat",
-    "no_end_text": "CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif. Oleh itu bahagian diukur pada satu tarikh, bukan sepanjang jangka hayat.",
+    "no_end_text": "Titik akhir map tidak memberi tarikh bila sesuatu aset menjadi tidak aktif, jadi bahagian tidak aktif diukur pada satu tarikh.",
     "census_term": "Banci",
     "census_text": "Setiap aset tersenarai mengikut status penyenaraiannya, aktif, tidak aktif atau tidak dijejak, mengikut tahun kalendar ditambah ({field}). Bahagian di situ ialah yang aktif daripada semua aset tersenarai. Tidak dijejak ialah status yang CoinMarketCap tambah dalam API v1.15.0 pada 10 Julai 2019, sebagai keadaan antara aktif dan tidak aktif.",
     "era_term": "Ikut tahun ditambah",
-    "era_text": "{inactive_before} daripada {inactive} aset tidak aktif ditambah sebelum {year}; {untracked_since} daripada {untracked} aset tidak dijejak ditambah pada {year} atau selepasnya."
+    "era_text": "{inactive_before} daripada {inactive} aset tidak aktif ditambah sebelum {year}; {untracked_since} daripada {untracked} aset tidak dijejak ditambah pada {year} atau selepasnya.",
+    "year_term": "Dapatan dalam satu tahun",
+    "year_text": "Dua kumpulan rantai, atau dua kumpulan tag, yang ditambah dalam tahun yang sama, dibanding pada bahagian aktif daripada semua aset tersenarai: sekurang-kurangnya {n} aset setiap satu, selang {level} yang tidak bertindih, jurang sekurang-kurangnya {d} mata. Aset yang ditambah pada {year} dikecualikan.",
+    "derivatives_term": "Senarai derivatif",
+    "derivatives_text": "{n} aset tersenarai tiada platform token dan namanya berakhir dengan {suffix}. Ia menjadi kumpulan rantai tersendiri, bukan sebahagian daripada {native}.",
+    "symbols_term": "Simbol",
+    "symbols_text": "Dibanding tanpa mengira huruf besar atau kecil. CoinMarketCap mengenal pasti aset dengan id: {shared} simbol dipakai lebih daripada satu aset ({link})."
   },
   "receipts": {
     "source": "{endpoint}: {n} jawapan, {span} UTC",
@@ -166,13 +178,14 @@
     "dim_tag": "Tag utama",
     "dim_tag_text": "Tag CoinMarketCap tersenarai yang pertama dibawa aset, ikut susunan di halaman kaedah. Aset tanpa mana-mana tag itu menjadi satu kumpulan.",
     "dim_chain": "Rantai",
-    "dim_chain_text": "Syiling asli, platform token yang paling biasa, dan semua platform lain bersama.",
+    "dim_chain_text": "Aset tanpa platform token, senarai yang dinamakan derivatif, platform token yang paling biasa, dan semua platform lain bersama.",
     "col_group": "Kumpulan",
     "col_n": "Aset",
     "col_inactive": "Tidak aktif",
     "table_caption": "Kiraan dan anggaran setiap kumpulan. Sumber: {link}.",
     "label_no_tag": "Tiada tag tersenarai",
-    "label_native": "Syiling asli",
+    "label_native": "Tiada platform token",
+    "label_derivatives": "Senarai derivatif",
     "label_other": "Platform lain",
     "download": "Muat turun bahagian setiap kumpulan: {link} (statistik terbitan sahaja, tiada baris aset).",
     "noun_quarter": "suku tahun ditambah",
@@ -197,7 +210,14 @@
     "card": "{sa} berbanding {sb} tidak aktif di CoinMarketCap: jurang {d} mata.",
     "fate_title": "{top} teratas pada {date}, hari ini",
     "fate_card": "{inactive} daripada {n} aset dalam {top} teratas pada {date} kini tidak aktif di CoinMarketCap, {other} tidak dijejak atau tidak tersenarai, dan {still} masih dalam {top} teratas.",
-    "fate_rule": "Satu dapatan lagi datang daripada jadual nasib, dengan peraturan tetapnya sendiri: snapshot tertua yang kedudukannya mengandungi sekurang-kurangnya {n} aset."
+    "fate_rule": "Satu dapatan lagi datang daripada jadual nasib, dengan peraturan tetapnya sendiri: snapshot tertua yang kedudukannya mengandungi sekurang-kurangnya {n} aset.",
+    "year_list_title": "Dalam satu tahun ditambah",
+    "year_rule": "Satu dapatan membandingkan dua kumpulan rantai, atau dua kumpulan tag, yang CoinMarketCap tambah dalam tahun kalendar yang sama, pada bahagian aktif daripada setiap aset tersenarai tahun dan kumpulan itu, termasuk yang tidak dijejak. Setiap kumpulan perlu sekurang-kurangnya {n} aset, selang 95% tidak boleh bertindih dan jurangnya sekurang-kurangnya {d} mata peratus. Pasangan diambil ikut jurang terbesar dahulu, tiada kumpulan muncul dalam lebih daripada {per} daripadanya, paling banyak {max} dipapar, dan aset yang ditambah pada {year} dikecualikan kerana senarai baharu mungkin belum ada data pasaran. Pasangan yang disemak pada petikan ini: {pairs}.",
+    "year_none": "Tiada dua kumpulan yang ditambah dalam tahun yang sama lulus peraturan pada petikan ini.",
+    "year_card_title": "{a} {sa} berbanding {b} {sb}: aktif hari ini, daripada aset yang ditambah pada {year}",
+    "year_card": "{a}: {ka} daripada {na} aktif ({sa}, CI 95% {ca}). {b}: {kb} daripada {nb} ({sb}, CI 95% {cb}). Jurang {d} mata; ujian dua kadar χ² {stat}, p {p}.",
+    "label_title": "Tidak aktif ialah label yang CoinMarketCap guna sebelum {year}",
+    "label_text": "{before} daripada {inactive} aset tidak aktif ditambah sebelum {year}. Pasangan di bawah lulus peraturan bagi bahagian yang tidak aktif di CoinMarketCap, jadi ia kebanyakannya mengukur bila label itu dipakai, bukan nasib kumpulan itu hari ini."
   },
   "finding": {
     "sources_term": "Dikira daripada",
@@ -300,7 +320,10 @@
     "proof_reason_recorded": "salinan ini berjalan tanpa kunci API, jadi ia memaparkan satu jawapan CoinMarketCap yang dirakam.",
     "quarter_untracked": "serta {n} tidak dijejak, tidak dikira",
     "similar_untracked": "{n} aset tidak dijejak juga berkongsi ketiga-tiga kumpulan dengan aset ini. Tidak dijejak ialah status penyenaraian tersendiri: aset itu tiada dalam mana-mana bahagian dan tidak disenaraikan di sini.",
-    "similar_untracked_none": "Tiada aset tidak dijejak yang berkongsi ketiga-tiga kumpulan dengan aset ini."
+    "similar_untracked_none": "Tiada aset tidak dijejak yang berkongsi ketiga-tiga kumpulan dengan aset ini.",
+    "symbol_line": "{n} aset tersenarai lain memakai simbol {symbol}, {active} daripadanya aktif: {link}.",
+    "symbol_none": "Tiada aset tersenarai lain memakai simbol {symbol}.",
+    "symbol_link": "senaraikan"
   },
   "share": {
     "value": "{share} (SK 95% {ci})",
@@ -336,5 +359,19 @@
     "col_untracked": "Tidak dijejak",
     "col_share": "Bahagian aktif (SK 95%)",
     "table_caption": "Kiraan ikut status dan bahagian aktif daripada semua aset tersenarai, bagi setiap tahun kalendar ditambah. Sumber: {link}."
+  },
+  "symbols": {
+    "title": "Simbol",
+    "headline": "{sharing} daripada {total} aset tersenarai berkongsi simbol dengan aset lain",
+    "lede": "CoinMarketCap mengenal pasti aset dengan id. Simbol tidak unik: {shared} daripada {unique} simbol dalam katalog dipakai lebih daripada satu aset. Antara aset aktif, {active_sharing} daripada {active} berkongsi simbol dengan aset aktif lain, merentas {active_symbols} simbol. Carian ikut simbol boleh memulangkan aset yang salah, jadi Aktuari memakai id di mana-mana.",
+    "top_title": "Simbol yang paling banyak dikongsi",
+    "spot_title": "Simbol terkenal",
+    "col_symbol": "Simbol",
+    "col_n": "Aset tersenarai",
+    "col_active": "Aktif",
+    "col_search": "Aset",
+    "search_link": "senaraikan",
+    "caption": "Setiap aset tersenarai (aktif, tidak aktif dan tidak dijejak) pada petikan {date}; simbol dibanding tanpa mengira huruf besar atau kecil. Kiraan berubah dari hari ke hari apabila CoinMarketCap menambah dan melabel semula aset. Sumber: {link}.",
+    "source_link": "resit"
   }
 }

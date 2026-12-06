@@ -162,6 +162,7 @@ def build(cfg: dict) -> dict:
     # The synthetic history spans every configured year: no API plan limits it.
     cfg["api"]["listings_historical"]["plan_history_months"] = None
     assets = synthetic_assets()
+    label(assets)  # symbols for the symbols section; a separate random stream, so no other number changes
     snapshots, current = history(assets)
     return model.build(
         assets,

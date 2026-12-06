@@ -8,7 +8,19 @@ Carta suku tahun dibaca sebagai profil umur katalog: aset yang ditambah pada 201
 
 ## Kenapa bahagian dan bukan jangka hayat
 
-Rancangan asal ialah jadual hayat Kaplan–Meier: berapa lama aset kekal aktif, dari titik data pertama hingga hari ia menjadi tidak aktif. CoinMarketCap tidak memberi tarikh bila sesuatu aset menjadi tidak aktif: titik akhir map tidak memulangkan titik data pertama atau terakhir untuk mana-mana aset tidak aktif, dan titik akhir info tiada medan untuknya (lihat halaman maklum balas API). Tanpa tarikh itu tiada jangka hayat untuk dilukis, jadi Aktuari melaporkan bahagian pada satu tarikh. Kod Kaplan–Meier dan ujiannya kekal dalam repositori untuk hari tarikh tamat itu tersedia.
+Rancangan asal ialah jadual hayat Kaplan–Meier: berapa lama aset kekal aktif, dari titik data pertama hingga hari ia menjadi tidak aktif. Titik akhir map tidak memberi tarikh bila sesuatu aset menjadi tidak aktif: ia tidak memulangkan titik data pertama atau terakhir untuk mana-mana aset tidak aktif, dan titik akhir info tiada medan untuknya (lihat halaman maklum balas API). Jadi bahagian tidak aktif diukur pada satu tarikh. Titik akhir senarai sejarah memang memberi bulan setiap aset berada dalam kedudukan CoinMarketCap, dan itu cukup untuk jadual hayat masa berkedudukan; jadual itu belum dibina di sini. Kod Kaplan–Meier dan ujiannya kekal dalam repositori untuknya.
+
+## Dapatan dalam satu tahun ditambah
+
+Bahagian tidak aktif kebanyakannya mengukur bila sesuatu aset ditambah: CoinMarketCap memberi status tidak aktif kepada kebanyakan aset yang ditambah sebelum 2019 dan menyenaraikan aset baharu yang tidak dijejaknya sebagai tidak dijejak. Oleh itu membanding kumpulan merentas tahun bermakna membanding era label. Dapatan di laman ini membandingkan dua kumpulan rantai, atau dua kumpulan tag, yang ditambah dalam tahun kalendar yang sama, pada bahagian aktif daripada setiap aset tersenarai tahun dan kumpulan itu, termasuk yang tidak dijejak. Ambangnya ada dalam takrif di atas dan dalam satu fail config; ia ditetapkan sebelum perbandingan dan tidak diubah untuk mencapai bilangan dapatan. Tag ialah tag CoinMarketCap sendiri, dan tag ekosistem mungkin ditambah apabila CoinMarketCap mula menjejak sesuatu aset, jadi dapatan tag boleh sebahagiannya mencerminkan cara tag diberi. Tahun semasa dikecualikan kerana senarai yang ditambah beberapa bulan lalu mungkin belum ada data pasaran.
+
+## Kumpulan tanpa platform token
+
+Aset tanpa `platform` berada dalam kumpulan "Tiada platform token", bukan "syiling asli": pada 2026 CoinMarketCap menambah ratusan senarai bernama "… (Derivatives)" (senarai niaga hadapan dan pra-pasaran) tanpa platform. Senarai itu menjadi kumpulan rantai tersendiri; bilangannya ada dalam takrif di atas.
+
+## Simbol yang dikongsi
+
+CoinMarketCap mengenal pasti aset dengan id. Simbol tidak unik, jadi Aktuari memakai id di mana-mana dan halaman simbol mengira berapa aset tersenarai berkongsi simbol dengan aset lain.
 
 ## Selang
 

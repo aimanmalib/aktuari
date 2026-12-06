@@ -8,7 +8,19 @@ The quarter chart reads as the catalogue's age profile: assets added in 2014 hav
 
 ## Why a share and not a lifetime
 
-The plan was a Kaplan–Meier life table: how long assets stay active, from their first data point to the day they became inactive. CoinMarketCap gives no date for when an asset became inactive: the map endpoint returns no first or last data point for any inactive asset, and the info endpoint has no field for it (see the API feedback page). Without that date there is no lifetime to draw, so Aktuari reports the share at one date instead. The Kaplan–Meier code and its tests stay in the repository for the day an end date becomes available.
+The plan was a Kaplan–Meier life table: how long assets stay active, from their first data point to the day they became inactive. The map endpoint gives no date for when an asset became inactive: it returns no first or last data point for any inactive asset, and the info endpoint has no field for it (see the API feedback page). So the inactive share is measured at one date. The historical listings endpoint does give the months each asset was in CoinMarketCap's ranking, which is enough for a life table of time ranked; that table is not built here yet. The Kaplan–Meier code and its tests stay in the repository for it.
+
+## Findings within one year added
+
+The inactive share mostly measures when an asset was added: CoinMarketCap gave the inactive status to most assets added before 2019 and lists newer assets it does not track as untracked. Comparing groups across years therefore compares label eras. A finding on this site compares two chain groups, or two tag groups, added in the same calendar year, on the share active out of every listed asset of that year and group, untracked included. The thresholds are in the definitions above and in one config file; they were set before the comparison and are not changed to reach a number of findings. Tags are CoinMarketCap's own, and an ecosystem tag may be added when CoinMarketCap starts tracking an asset, so a tag finding can partly reflect how tags are given. The current year is left out, because a listing added in the last months may not have market data yet.
+
+## Groups with no token platform
+
+An asset with no `platform` is in the group "No token platform", not "native coin": in 2026 CoinMarketCap added hundreds of listings named "… (Derivatives)" (futures and pre-market listings) with no platform. Those listings form a chain group of their own; the count is in the definitions above.
+
+## Shared symbols
+
+CoinMarketCap identifies an asset by its id. The symbol is not unique, so Aktuari uses the id everywhere and the symbols page counts how many listed assets share a symbol with another.
 
 ## Intervals
 

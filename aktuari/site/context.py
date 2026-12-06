@@ -21,6 +21,7 @@ PATHS = {
     "findings": "dapatan/",
     "finding": "dapatan/{slug}/",
     "method": "kaedah/",
+    "symbols": "simbol/",
     "receipts": "resit/",
     "feedback": "maklum-balas/",
 }
@@ -76,6 +77,7 @@ class Context:
         roles = {
             config.get(self.cfg, "groups.tags.no_tag_key"): "no_tag",
             config.get(self.cfg, "groups.chains.native_key"): "native",
+            config.get(self.cfg, "groups.chains.derivatives_key"): "derivatives",
             config.get(self.cfg, "groups.chains.other_key"): "other",
         }
         return self.t(f"cohorts.label_{roles.get(entry['key'], 'other')}")

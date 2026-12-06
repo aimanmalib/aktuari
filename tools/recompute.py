@@ -104,6 +104,8 @@ def assets_from(bodies: list[dict], cfg: dict) -> dict[int, dict]:
                 platform = row.get("platform") or extra.get("platform")
                 assets[row["id"]] = {
                     "status": status,
+                    "symbol": row.get("symbol"),
+                    "name": row.get("name"),
                     "added": row.get(field) or extra.get(field) or None,
                     "tags": set(extra.get("tags") or []),
                     "chain": platform.get("slug") if isinstance(platform, dict) else None,
@@ -116,6 +118,8 @@ def group_keys(asset: dict, cfg: dict) -> dict[str, str]:
     year, month = int(asset["added"][:4]), int(asset["added"][5:7])
     primary = next((t for t in tags["list"] if t in asset["tags"]), tags["no_tag_key"])
     chain = chains["native_key"]
+    if not asset["chain"] and str(asset.get("name") or "").endswith(tuple(chains["derivatives_name_suffixes"])):
+        chain = chains["derivatives_key"]
     if asset["chain"]:
         chain = asset["chain"] if asset["chain"] in {c["slug"] for c in chains["list"]} else chains["other_key"]
     return {"quarter": f"{year}-q{(month + 2) // 3}", "tag": slug(primary), "chain": slug(chain)}
@@ -325,12 +329,17 @@ def run(cfg: dict, model: dict, database: Path, raw_dir: Path) -> dict:
     result = compare(model, tally(assets, cfg), cfg)
     compare_fate(model, fate_rows(bodies, assets, cfg), cfg, result)
     compare_census(model, census(assets, cfg), result)
+    from tools import recompute_years  # year findings and symbols (ADR 0029), kept in their own file
+
+    recompute_years.compare(model, assets, cfg, result)
     return {
         "snapshot_at": model["snapshot_at"],
         "receipts": len(wanted),
         "bodies_checked": len(bodies),
         "numbers_checked": result.checked,
-        "findings": len(model["findings"]) + int(bool(model.get("fate_finding"))),
+        "findings": len(model["findings"])
+        + int(bool(model.get("fate_finding")))
+        + len(model.get("year_findings", {}).get("findings", [])),
         "differences": problems + result.differences,
     }
 

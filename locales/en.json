@@ -42,8 +42,7 @@
     "check_method": "Open the method: every definition is read from one config file.",
     "check_receipts": "Open the receipts: endpoint, parameters, time, credits and the SHA-256 of each response.",
     "check_finding": "Open a finding: two groups, their sizes, 95% intervals and the test behind the gap.",
-    "lede_share": "Among the {n} assets that are active or inactive, {inactive} are inactive on CoinMarketCap: {value}.",
-    "no_end_date": "CoinMarketCap gives no date for when an asset became inactive, so these are shares on {date}, not lifetimes: {link}.",
+    "no_end_date": "Counts from the CoinMarketCap snapshot of {date}: {link}.",
     "method_link": "how it is measured",
     "chart_caption": "Each dot is a quarter in which CoinMarketCap added assets: the share inactive among its assets that are active or inactive, with the whisker for its 95% interval. By tag and by chain: {link}.",
     "cohorts_link": "inactive share by group",
@@ -75,7 +74,7 @@
       "q_inactive": "What does “inactive on CoinMarketCap” mean?",
       "a_inactive": "It is CoinMarketCap's own status flag, not a claim that a project has ended. CoinMarketCap marks an asset inactive for reasons that include delisting from tracked markets, and some assets return to active. The method page says this in full.",
       "q_share": "Why a share and not a lifetime?",
-      "a_share": "CoinMarketCap gives no date for when an asset became inactive, so there is no lifetime to measure. Aktuari reports the share inactive on one date for each group instead. Old quarters have had longer to go inactive.",
+      "a_share": "The map endpoint gives no date for when an asset became inactive, so the inactive share is measured on one date for each group. The census counts every listed asset by status and year added. A life table from the monthly historical rankings is not built here yet.",
       "q_source": "Where do the numbers come from?",
       "a_source": "From the CoinMarketCap API: the map endpoint for active, inactive and untracked assets, info in batches of {batch}, and listings. Every number links to the calls behind it, and the receipts page lists the endpoint, parameters, time, credits and SHA-256 of each response.",
       "q_untracked": "Why are untracked assets left out?",
@@ -95,7 +94,14 @@
     "census_chart_title": "By the year CoinMarketCap added them",
     "census_chart_caption": "Counts and the share active for every year: {link}.",
     "census_chart_link": "the census table",
-    "check_live": "Watch a live call: the server asks the CoinMarketCap API about one coin now and shows the request, the reply status and the credits it cost."
+    "check_live": "Watch a live call: the server asks the CoinMarketCap API about one coin now and shows the request, the reply status and the credits it cost.",
+    "census_run_title": "Every year from {first} to {last}, fewer than {share} of the assets CoinMarketCap added are active today",
+    "label_title": "Inactive is a label CoinMarketCap used before {year}: {before} of the {inactive} inactive assets were added earlier",
+    "label_text": "From the middle of 2019 CoinMarketCap lists the assets it does not track as untracked, so the inactive share mostly measures when an asset was added. The comparisons of inactive shares that pass the rule are on {link}.",
+    "label_link": "the findings page",
+    "symbols_title": "{sharing} of the {total} listed assets share their symbol with another asset",
+    "symbols_text": "{active} active assets use the symbol {symbol}, and {top} is used by {top_n} assets. Aktuari tells them apart by CoinMarketCap id: {link}.",
+    "symbols_link": "every shared symbol"
   },
   "method": {
     "title": "Method",
@@ -122,11 +128,17 @@
     "count_events": "Of which inactive",
     "snapshot": "Snapshot time",
     "no_end_term": "No end date",
-    "no_end_text": "CoinMarketCap gives no date for when an asset became inactive. The share is therefore measured at one date, not over a lifetime.",
+    "no_end_text": "The map endpoint gives no date for when an asset became inactive, so the inactive share is measured at one date.",
     "census_term": "Census",
     "census_text": "Every listed asset under its listing status, active, inactive or untracked, by calendar year added ({field}). The share there is active out of all listed assets. Untracked is the status CoinMarketCap added in API v1.15.0 on 10 July 2019, as a state between active and inactive.",
     "era_term": "By year added",
-    "era_text": "{inactive_before} of the {inactive} inactive assets were added before {year}; {untracked_since} of the {untracked} untracked assets were added in {year} or later."
+    "era_text": "{inactive_before} of the {inactive} inactive assets were added before {year}; {untracked_since} of the {untracked} untracked assets were added in {year} or later.",
+    "year_term": "Findings within a year",
+    "year_text": "Two chain groups, or two tag groups, added in the same year, compared on the share active out of all listed assets: at least {n} assets each, {level} intervals that do not overlap, a gap of at least {d} points. Assets added in {year} are left out.",
+    "derivatives_term": "Derivatives listings",
+    "derivatives_text": "{n} listed assets have no token platform and a name that ends in {suffix}. They form a chain group of their own instead of joining {native}.",
+    "symbols_term": "Symbols",
+    "symbols_text": "Compared without regard to case. CoinMarketCap identifies an asset by its id: {shared} symbols are used by more than one asset ({link})."
   },
   "receipts": {
     "source": "{endpoint}: {n} responses, {span} UTC",
@@ -166,13 +178,14 @@
     "dim_tag": "Primary tag",
     "dim_tag_text": "The first of the listed CoinMarketCap tags the asset carries, in the order the method page gives. Assets with none of them form one group.",
     "dim_chain": "Chain",
-    "dim_chain_text": "Native coins, the most common token platforms, and all other platforms together.",
+    "dim_chain_text": "Assets with no token platform, listings named as derivatives, the most common token platforms, and all other platforms together.",
     "col_group": "Group",
     "col_n": "Assets",
     "col_inactive": "Inactive",
     "table_caption": "Counts and estimates per group. Source: {link}.",
     "label_no_tag": "No listed tag",
-    "label_native": "Native coin",
+    "label_native": "No token platform",
+    "label_derivatives": "Derivatives listings",
     "label_other": "Other platforms",
     "download": "Download the share of every group: {link} (derived statistics only, no asset rows).",
     "noun_quarter": "quarter added",
@@ -197,7 +210,14 @@
     "card": "{sa} against {sb} inactive on CoinMarketCap: a gap of {d} points.",
     "fate_title": "The top {top} of {date}, today",
     "fate_card": "{inactive} of the {n} assets ranked in the top {top} on {date} are inactive on CoinMarketCap today, {other} untracked or not listed, and {still} still in the top {top}.",
-    "fate_rule": "One more finding comes from the fate table, by its own fixed rule: the oldest snapshot whose ranking holds at least {n} assets."
+    "fate_rule": "One more finding comes from the fate table, by its own fixed rule: the oldest snapshot whose ranking holds at least {n} assets.",
+    "year_list_title": "Within one year added",
+    "year_rule": "A finding compares two chain groups, or two tag groups, that CoinMarketCap added in the same calendar year, on the share active out of every listed asset of that year and group, untracked included. Each group needs at least {n} assets, the 95% intervals must not overlap and the gap must be at least {d} percentage points. Pairs are taken largest gap first, no group appears in more than {per} of them, at most {max} are shown, and assets added in {year} are left out because a new listing may not have market data yet. Pairs checked at this snapshot: {pairs}.",
+    "year_none": "No two groups added in the same year pass the rule at this snapshot.",
+    "year_card_title": "{a} {sa} against {b} {sb}: active today, of the assets added in {year}",
+    "year_card": "{a}: {ka} of {na} active ({sa}, 95% CI {ca}). {b}: {kb} of {nb} ({sb}, 95% CI {cb}). A gap of {d} points; two-proportion test χ² {stat}, p {p}.",
+    "label_title": "Inactive is a label CoinMarketCap used before {year}",
+    "label_text": "{before} of the {inactive} inactive assets were added before {year}. The pairs below pass the rule for the share inactive on CoinMarketCap, so they mostly measure when the label was in use, not how the groups fare today."
   },
   "finding": {
     "sources_term": "Computed from",
@@ -300,7 +320,10 @@
     "proof_reason_recorded": "this copy runs without an API key, so it shows one recorded CoinMarketCap response.",
     "quarter_untracked": "plus {n} untracked, not counted",
     "similar_untracked": "{n} untracked assets also share all three groups with this one. Untracked is a listing status of its own: those assets are in no share and are not listed here.",
-    "similar_untracked_none": "No untracked asset shares all three groups with this one."
+    "similar_untracked_none": "No untracked asset shares all three groups with this one.",
+    "symbol_line": "{n} other listed assets use the symbol {symbol}, {active} of them active: {link}.",
+    "symbol_none": "No other listed asset uses the symbol {symbol}.",
+    "symbol_link": "list them"
   },
   "share": {
     "value": "{share} (95% CI {ci})",
@@ -336,5 +359,19 @@
     "col_untracked": "Untracked",
     "col_share": "Active share (95% CI)",
     "table_caption": "Counts by status and the share active out of all listed assets, per calendar year added. Source: {link}."
+  },
+  "symbols": {
+    "title": "Symbols",
+    "headline": "{sharing} of the {total} listed assets share their symbol with another asset",
+    "lede": "CoinMarketCap identifies an asset by its id. The symbol is not unique: {shared} of the {unique} symbols in the catalogue are used by more than one asset. Among active assets, {active_sharing} of the {active} share their symbol with another active asset, across {active_symbols} symbols. A lookup by symbol can return the wrong asset, so Aktuari uses the id everywhere.",
+    "top_title": "The most shared symbols",
+    "spot_title": "Well-known symbols",
+    "col_symbol": "Symbol",
+    "col_n": "Listed assets",
+    "col_active": "Active",
+    "col_search": "Assets",
+    "search_link": "list them",
+    "caption": "Every listed asset (active, inactive and untracked) at the snapshot of {date}; symbols compared without regard to case. The counts change from day to day as CoinMarketCap adds and relabels assets. Source: {link}.",
+    "source_link": "receipts"
   }
 }

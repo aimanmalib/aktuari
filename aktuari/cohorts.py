@@ -1,7 +1,9 @@
 """Groups compared on the site (PRD K6, K7): birth quarter, primary tag and chain.
 
 An asset record carries `birth` (ISO date or time, may be None), `tags` (list of CoinMarketCap tag slugs, may be empty)
-and `platform` (None for a native coin, else a dict with at least `slug` and `name`). Group keys are lowercase and
+and `platform` (None when the asset names no token platform, else a dict with at least `slug` and `name`). Assets
+with no platform whose name ends in one of `groups.chains.derivatives_name_suffixes` ("... (Derivatives)") get a chain
+group of their own instead of joining the no-platform group (ADR 0029). Group keys are lowercase and
 URL-safe, so a page path can be built from `<dimension>-<key>`.
 
 The tag and chain lists are read from config when frozen there (`groups.tags.list`, `groups.chains.list`); until they
@@ -62,7 +64,7 @@ def rank_tags(assets: Iterable[dict], cfg: dict, parse) -> list[str]:
 
 
 def rank_chains(assets: Iterable[dict], cfg: dict) -> list[dict]:
-    """The most frequent token platforms, as [{"slug", "name"}]; native coins are their own group."""
+    """The most frequent token platforms, as [{"slug", "name"}]; assets with no platform are their own group."""
     rule = config.get(cfg, "groups.chains")
     if rule["frozen"] or rule["list"]:
         return [dict(item) for item in rule["list"]]
@@ -86,6 +88,8 @@ class Grouper:
         self.no_tag = config.get(cfg, "groups.tags.no_tag_key")
         self.native = config.get(cfg, "groups.chains.native_key")
         self.other = config.get(cfg, "groups.chains.other_key")
+        self.derivatives = config.get(cfg, "groups.chains.derivatives_key")
+        self.suffixes = tuple(config.get(cfg, "groups.chains.derivatives_name_suffixes"))
         self.chains = {c["slug"]: c["name"] for c in chains}
 
     @classmethod
@@ -98,6 +102,8 @@ class Grouper:
         primary = next((t for t in self.tags if t in tags), self.no_tag)
         platform = asset.get("platform")
         chain = self.native
+        if not platform and self.suffixes and str(asset.get("name") or "").endswith(self.suffixes):
+            chain = self.derivatives
         if platform:
             chain = platform["slug"] if platform["slug"] in self.chains else self.other
         return {
@@ -114,7 +120,7 @@ class Grouper:
         if dimension == "tag":
             ranked = [safe_key(t) for t in self.tags] + [self.no_tag]
         else:
-            ranked = [self.native] + [safe_key(s) for s in self.chains] + [self.other]
+            ranked = [self.native, self.derivatives] + [safe_key(s) for s in self.chains] + [self.other]
         return [key for key in ranked if key in present]
 
     def label(self, dimension: str, key: str) -> str | None:
@@ -123,7 +129,7 @@ class Grouper:
             return quarter_label(key)
         if dimension == "tag":
             return None if key == self.no_tag else next((t for t in self.tags if safe_key(t) == key), key)
-        if key in (self.native, self.other):
+        if key in (self.native, self.derivatives, self.other):
             return None
         return next((n for s, n in self.chains.items() if safe_key(s) == key), key)
 

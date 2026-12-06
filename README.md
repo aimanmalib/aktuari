@@ -56,10 +56,12 @@ the snapshot of 5 December 2026, 19:00 UTC, the same snapshot the demo video sho
 - **Inactive share:** among assets that are active or inactive, 1,751 of 9,512 are inactive on CoinMarketCap: 18.4%
   (95% interval 17.6–19.2%). Untracked assets are listed without a market and are left out of this share.
 - **Groups:** 32 quarters added, 9 tags and 9 chains have at least 100 active or inactive assets and get a share.
-- **Findings:** 2 pairs pass the rule; the target was 3 to 5. Native coins are inactive at 67.8% (1,458 of 2,149)
-  against 0.1% for Solana tokens (1 of 1,445); assets with no tag at 67.8% (1,719 of 2,535) against 0.0% for the
-  `solana-ecosystem` tag (0 of 1,190). The two overlap: most native coins carry no tag. A third finding comes from
-  the fate table (below).
+- **Findings:** 5 pairs pass the rule (two chain or two tag groups added in the same year, active out of every
+  listed asset; ADR 0029). Of the assets added in 2022, 14.2% on Ethereum are active today (169 of 1,189) against
+  4.0% with no token platform (20 of 505). The other four compare tags; tags are CoinMarketCap's own. The two older
+  inactive-share pairs now sit under "Inactive is a label CoinMarketCap used before 2019". A further finding comes
+  from the fate table (below).
+- **Symbols:** 18,364 of the 39,419 listed assets share their symbol with another asset; 9 active assets use BTC.
 - **One full fetch:** 407 calls and 396 credits on 5 December, one call at a time; the whole nightly refresh, from
   the first call to the new site, took 15 minutes.
 - **Top 100 fate, from 2014:** `listings/historical` for 37 dates, 1 January and 1 July from 2014-01-01 and the
@@ -200,9 +202,8 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
   recent quarters. The census counts all three statuses; the inactive share keeps untracked apart.
 - **A share, not a lifetime.** CoinMarketCap gives no date for when an asset became inactive, so Aktuari reports the
   share inactive on one date for each group, not how long assets lasted. Old quarters have had longer to go inactive.
-- **Two findings, and they overlap.** Native coins and assets with no tag are mostly the same assets, so the two
-  findings are close to one fact. No quarter pair passes the rule: the old quarters with high shares hold fewer than
-  500 assets each.
+- **Tag findings.** Four of the five findings compare CoinMarketCap tags, and an ecosystem tag may be added when
+  CoinMarketCap starts tracking an asset, so they can partly reflect how tags are given.
 - **History depends on the plan.** `listings/historical` reaches back to 2013 on the Startup plan and 12 months on the
   free Basic plan. The older dates were fetched once on Startup and are kept; a Basic key would not get them again.
   CoinMarketCap ranked 69 assets on 2014-01-01, so the fate finding starts at 2014-07-01, the oldest full top 100.

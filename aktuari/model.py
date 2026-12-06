@@ -14,11 +14,12 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
-from aktuari import config, fate, findings, groups, share
+from aktuari import config, fate, findings, groups, share, symbols, year_findings
 from aktuari.cohorts import DIMENSIONS, Grouper
 from aktuari.stats.km import KMCurve, kaplan_meier
 
-SCHEMA_VERSION = 6  # 4: findings compare inactive shares (ADR 0016); 5: fate_finding (ADR 0018); 6: census (ADR 0025)
+# 4: findings on inactive shares (ADR 0016); 5: fate_finding (0018); 6: census (0025); 7: year findings, symbols (0029)
+SCHEMA_VERSION = 7
 SOURCE_KINDS = ("store", "synthetic")
 
 
@@ -127,6 +128,7 @@ def build(
         dimensions[name], _ = groups.dimension(name, data[name], cfg, grouper, summarise, skipped)
     shares = share.build(dated, cfg, grouper)
     chosen = findings.select(shares["groups"], cfg, skipped)
+    within_year = year_findings.build(dated, cfg, grouper, snapshot.year, skipped)
     fate_table = fate.table(history or [], current or {}, cfg)
     return {
         "schema": SCHEMA_VERSION,
@@ -142,6 +144,8 @@ def build(
         },
         "share": shares,
         "census": share.census(assets, cfg),
+        "year_findings": within_year,
+        "symbols": symbols.build(assets, cfg),
         "overall": summarise(curve, times, cfg),
         "groups": dimensions,
         "findings": chosen,
@@ -170,6 +174,8 @@ def check(model: dict) -> list[str]:
         "counts",
         "share",
         "census",
+        "year_findings",
+        "symbols",
         "overall",
         "groups",
         "findings",
@@ -185,6 +191,8 @@ def check(model: dict) -> list[str]:
         errors.append(f"source.kind: {model['source'].get('kind')!r}")
     errors.extend(share.check(model["share"]))
     errors.extend(share.check_census(model["census"]))
+    errors.extend(year_findings.check(model["year_findings"]))
+    errors.extend(symbols.check(model["symbols"]))
     overall = model["overall"]
     for key in ("n", "events", "points", "table", "horizons", "median", "max_months", "confidence"):
         if key not in overall:

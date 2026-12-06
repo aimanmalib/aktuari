@@ -43,12 +43,70 @@ def _rule_values(ctx: Context) -> dict:
     }
 
 
+def year_title(ctx: Context, found: dict, marked: bool = False) -> str:
+    """'Ethereum 14.2% against No token platform 4.0%: active today, of the assets added in 2022', numbers linked."""
+    a, b = found["groups"]
+    name_a, name_b = (ctx.group_label(found["dimension"], side) for side in found["groups"])
+    if marked:
+        name_a, name_b = f"<span data-name>{name_a}</span>", f"<span data-name>{name_b}</span>"
+    return ctx.t(
+        "findings.year_card_title",
+        a=name_a,
+        b=name_b,
+        sa=ctx.num(percent(a["share"])),
+        sb=ctx.num(percent(b["share"])),
+        year=ctx.num(str(found["year"])),
+    )
+
+
+def _year_line(ctx: Context, found: dict) -> str:
+    a, b = found["groups"]
+    name_a, name_b = (f"<span data-name>{ctx.group_label(found['dimension'], side)}</span>" for side in (a, b))
+    return ctx.t(
+        "findings.year_card",
+        a=name_a,
+        ka=ctx.num(integer(a["active"])),
+        na=ctx.num(integer(a["n"])),
+        sa=ctx.num(percent(a["share"])),
+        ca=ctx.num(percent_range(a["lower"], a["upper"])),
+        b=name_b,
+        kb=ctx.num(integer(b["active"])),
+        nb=ctx.num(integer(b["n"])),
+        sb=ctx.num(percent(b["share"])),
+        cb=ctx.num(percent_range(b["lower"], b["upper"])),
+        d=ctx.num(points(found["diff_points"])),
+        stat=ctx.num(statistic(found["test"]["statistic"])),
+        p=ctx.num(p_value(found["test"]["p"])),
+    )
+
+
+def year_cards(ctx: Context, limit: int | None = None) -> str:
+    """The findings within one year added (ADR 0029) and the fate finding, as cards; the rule while there are none."""
+    found = ctx.model["year_findings"]["findings"]
+    found = found[:limit] if limit else found
+    cards = [
+        f'<li class="card" id="y-{f["id"]}"><a href="{ctx.href("findings", anchor="y-" + f["id"])}">'
+        f"{year_title(ctx, f)}</a><p>{_year_line(ctx, f)}</p></li>"
+        for f in found
+    ]
+    fate_card = _fate_card(ctx)
+    if not cards and not fate_card:
+        return f"<p>{ctx.t('findings.year_none')}</p>"
+    none = "" if cards else f"<p>{ctx.t('findings.year_none')}</p>"
+    return f'{none}<ol class="cards">{"".join(cards)}{fate_card}</ol>'
+
+
+def label_values(ctx: Context) -> dict:
+    """The label era numbers (aktuari.site.pages_cohorts.era) the label sections state."""
+    facts = pages_cohorts.era(ctx)
+    return {"year": facts["year"], "before": facts["inactive_before"], "inactive": facts["inactive"]}
+
+
 def finding_cards(ctx: Context, limit: int | None = None) -> str:
-    """Findings as a list of short cards, or the selection rule while there are none."""
+    """The inactive-share findings (ADR 0016) as short cards, or the selection rule while there are none."""
     t = ctx.t
     found = ctx.model["findings"][:limit] if limit else ctx.model["findings"]
-    fate_card = _fate_card(ctx)
-    if not found and not fate_card:
+    if not found:
         return f"<p>{t('findings.none', **_rule_values(ctx))}</p>"
     cards = []
     for finding in found:
@@ -61,7 +119,7 @@ def finding_cards(ctx: Context, limit: int | None = None) -> str:
             d=ctx.num(points(finding["diff_points"])),
         )
         cards.append(f'<li class="card"><a href="{href}">{_heading(ctx, finding)}</a><p>{line}</p></li>')
-    return f'<ol class="cards">{"".join(cards)}{fate_card}</ol>'
+    return f'<ol class="cards">{"".join(cards)}</ol>'
 
 
 def _fate_card(ctx: Context) -> str:
@@ -85,16 +143,30 @@ def _fate_card(ctx: Context) -> str:
 
 
 def findings(ctx: Context) -> str:
-    t = ctx.t
+    t, rule = ctx.t, _rule_values(ctx)
+    section = ctx.model["year_findings"]
+    year = section["excluded_year"]
+    year_rule = t(
+        "findings.year_rule",
+        **rule,
+        year=str(year) if year is not None else "-",
+        pairs=ctx.num(integer(section["pairs_checked"])),
+    )
     return f"""
 <section class="opening" aria-labelledby="f-title">
   <h1 id="f-title">{t("findings.title")}</h1>
-  <p class="lede">{t("findings.rule", **_rule_values(ctx))}</p>
+  <p class="lede">{year_rule}</p>
 </section>
 <section aria-labelledby="f-list">
-  <h2 id="f-list">{t("findings.list_title")}</h2>
-  {finding_cards(ctx)}
+  <h2 id="f-list">{t("findings.year_list_title")}</h2>
+  {year_cards(ctx)}
   <p class="caption">{t("findings.fate_rule", n=integer(config.get(ctx.cfg, "findings.fate_min_n")))}</p>
+</section>
+<section aria-labelledby="f-label">
+  <h2 id="f-label">{t("findings.label_title", year=label_values(ctx)["year"])}</h2>
+  <p>{t("findings.label_text", **label_values(ctx))}</p>
+  <p>{t("findings.rule", **rule)}</p>
+  {finding_cards(ctx)}
 </section>
 """
 

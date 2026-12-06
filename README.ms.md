@@ -43,9 +43,12 @@ snapshot yang sama dengan video demo.
   2019 atau selepasnya.
 - Bahagian tidak aktif: antara aset yang aktif atau tidak aktif, 1,751 daripada 9,512 kini tidak aktif di
   CoinMarketCap: 18.4% (selang 95% 17.6–19.2%). Aset tidak dijejak tidak masuk bahagian ini.
-- Dapatan: 2 pasangan lulus peraturan (sasaran 3 hingga 5). Syiling asli 67.8% berbanding token Solana 0.1%; aset
-  tanpa tag 67.8% berbanding tag `solana-ecosystem` 0.0%. Kedua-duanya bertindih: kebanyakan syiling asli tiada tag.
-  Dapatan ketiga datang daripada jadual nasib (di bawah).
+- Dapatan: 5 pasangan lulus peraturan (dua kumpulan rantai atau tag yang ditambah dalam tahun yang sama, aktif
+  daripada setiap aset tersenarai; ADR 0029). Daripada aset yang ditambah pada 2022, 14.2% di Ethereum aktif hari ini
+  (169 daripada 1,189) berbanding 4.0% tanpa platform token (20 daripada 505). Empat yang lain membanding tag; tag
+  ialah tag CoinMarketCap sendiri. Dua pasangan bahagian tidak aktif yang lama kini di bawah "Tidak aktif ialah label
+  yang CoinMarketCap guna sebelum 2019". Satu dapatan lagi datang daripada jadual nasib (di bawah).
+- Simbol: 18,364 daripada 39,419 aset tersenarai berkongsi simbol dengan aset lain; 9 aset aktif memakai BTC.
 - Satu ambilan penuh: 407 panggilan, 396 kredit pada 5 Disember; segar semula malam itu, dari panggilan pertama
   hingga laman baharu, mengambil 15 minit.
 - Nasib 100 teratas, dari 2014: `listings/historical` bagi 37 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan,

@@ -138,11 +138,9 @@ class HomePageTest(unittest.TestCase):
             numbers = [rest] + [f"{whole['by_status'][s]:,}" for s in ("inactive", "untracked")]
             positions = [text.find(n) for n in numbers]
             self.assertNotIn(-1, positions, code)
-            # The rest of the census first; the inactive share among active + inactive assets after it.
-            self.assertLess(max(positions), text.find(f"{share['n']:,}"), code)
+            # The opening states the census only: the inactive share is a label artefact (ADR 0029), not in the lede.
             self.assertIn(f"{whole['share'] * 100:.1f}%", text, code)
-            self.assertIn(f"{share['share'] * 100:.1f}%", text, code)
-        self.assertIn("that are active or inactive", self.homes["en"])
+            self.assertNotIn(f"{share['share'] * 100:.1f}%", text, code)
         self.assertIn(
             f"{active} of the {total} assets CoinMarketCap lists are active today",
             re.sub(r"<[^>]+>", "", self.homes["en"]),

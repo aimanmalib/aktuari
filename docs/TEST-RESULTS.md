@@ -16,6 +16,52 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## Findings within one year added and shared symbols (PK3, ADR 0029; snapshot 2026-12-05T19:00:50Z, 0 API calls)
+
+Computed by `aktuari kira` from the stored snapshot (no new call; the one `info?symbol=BTC` call is the PK1 receipt
+`1951c202b85f`). Rule: chain or tag groups of the same year added, active out of every listed asset, n ≥ 500 each,
+Wilson 95% intervals apart, gap ≥ 10 points, largest gap first, one finding per group, at most 5, 2026 left out.
+947 pairs checked; 5 pass:
+
+| Year | Groups | Active / listed | Share (95% CI) | Gap | χ² (1 df) |
+|---|---|---|---|---|---|
+| 2025 | tag `bnb-chain-ecosystem` / `memes` | 692 / 726 · 42 / 789 | 95.3% (93.5–96.6) · 5.3% (4.0–7.1) | 90.0 | 1,226.03 |
+| 2024 | tag `solana-ecosystem` / no tag | 462 / 801 · 112 / 1,917 | 57.7% (54.2–61.1) · 5.8% (4.9–7.0) | 51.8 | 911.22 |
+| 2024 | tag `ethereum-ecosystem` / `memes` | 347 / 605 · 118 / 1,384 | 57.4% (53.4–61.2) · 8.5% (7.2–10.1) | 48.8 | 560.34 |
+| 2021 | tag `bnb-chain-ecosystem` / no tag | 462 / 1,821 · 94 / 4,986 | 25.4% (23.4–27.4) · 1.9% (1.5–2.3) | 23.5 | 980.82 |
+| 2022 | chain Ethereum / no token platform | 169 / 1,189 · 20 / 505 | 14.2% (12.3–16.3) · 4.0% (2.6–6.0) | 10.3 | 37.59 |
+
+The four tag findings may partly reflect how CoinMarketCap gives ecosystem tags (possibly when it starts tracking an
+asset); the method page says so. Pairs that do not pass, from the same table: 2021 Ethereum 319 / 2,150 (14.8%)
+against BNB 314 / 4,069 (7.7%), a 7.1 point gap; 2020 Ethereum 211 / 1,954 (10.8%) against no token platform
+22 / 712 (3.1%), 7.7 points; 2021 no token platform has 492 assets, under 500.
+
+The two inactive-share findings (ADR 0016) move under "Inactive is a label CoinMarketCap used before 2019"
+(1,620 of the 1,751 inactive assets were added before 2019): no token platform 1,458 / 1,836 inactive (79.3%)
+against Solana 1 / 1,445 (79.3 points; it was 67.8 before the derivatives listings left the group), and no tag
+1,719 / 2,535 against `solana-ecosystem` 0 / 1,190 (67.8 points).
+
+Derivatives listings (no `platform`, name ending "(Derivatives)"): 333, of which 327 added in 2026 and 6 in 2025;
+313 active, none inactive, 20 untracked.
+
+| Symbols (every listed asset, case ignored) | Value |
+|---|---|
+| Unique symbols / listed assets | 26,888 / 39,419 |
+| Symbols used by 2 or more assets | 5,833 |
+| Assets that share their symbol with another | 18,364 (46.6%) |
+| Symbols used by 2 or more active assets | 761 |
+| Active assets sharing with another active asset | 1,817 of 7,761 (23.4%) |
+| Active assets whose symbol any other asset uses | 3,757 |
+| Most shared | TRUMP 63 (7 active) · CAT 36 (15) · PEPE 33 (15) · META 27 (7) · BULL 25 (6) · MOON 25 (2) · DOGE 23 (11) |
+| BTC / ETH / USDT | 14 (9 active) / 6 (2) / 2 (2); `info?symbol=BTC` answered 14 |
+
+All of these equal the count made from the published search index of the same snapshot.
+
+Recount from the raw responses (`tools/recompute.py`, which now calls `tools/recompute_years.py`): 5,568 of 5,568
+bodies match their receipts; 1,859 numbers compared (year groups, the five year findings, their selection, the symbol
+counts, and everything it compared before), 8 findings; 0 differences.
+
+
 ## Monthly rankings since 2013 (PK1, 2026-12-06, 13:18–13:31 and 13:46–13:47 UTC, Startup plan key)
 
 Command: `python -m aktuari ambil --rankings --probe`, then `python -m aktuari ambil --rankings` twice (ADR 0028), on the

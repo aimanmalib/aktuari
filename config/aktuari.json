@@ -12,6 +12,7 @@
     "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
     "days_per_month": 30.4375,
     "home_findings": 3,
+    "home_census_below": 0.2,
     "share_year_step": {"wide": 2, "narrow": 4},
     "video_url": "",
     "demo_commands": ["git clone https://github.com/aimanmalib/aktuari && cd aktuari", "demo/run.sh"],
@@ -154,6 +155,8 @@
     "chains": {
       "top_n": 8,
       "native_key": "native",
+      "derivatives_key": "derivatives",
+      "derivatives_name_suffixes": ["(Derivatives)"],
       "other_key": "other",
       "frozen": true,
       "list": [{"slug": "ethereum", "name": "Ethereum"}, {"slug": "bnb", "name": "BNB"}, {"slug": "solana", "name": "Solana"}, {"slug": "base", "name": "Base"}, {"slug": "robinhood-placeholder", "name": "Robinhood"}, {"slug": "polygon-ecosystem-token", "name": "Polygon"}, {"slug": "arbitrum", "name": "Arbitrum"}, {"slug": "avalanche", "name": "Avalanche C-Chain"}]
@@ -189,6 +192,16 @@
     "min_n_per_year": 100,
     "era_year": 2019,
     "fate_bridge_date": "2020-01-01"
+  },
+  "year_findings": {
+    "note": "Findings within one year added (ADR 0029): two chain groups, or two tag groups, of the same year compared on the share active out of every listed asset. Thresholds are the findings block's min_n_per_group, min_diff_points, require_non_overlapping_ci, max_per_group and max_count. The current year is left out when exclude_current_year is true: a new listing may have no market data yet.",
+    "dimensions": ["chain", "tag"],
+    "exclude_current_year": true
+  },
+  "symbols": {
+    "note": "Symbols are compared without regard to case (ADR 0029). top_n most shared symbols in the table on the symbols page; spotlight symbols always get a row.",
+    "top_n": 12,
+    "spotlight": ["BTC", "ETH", "USDT"]
   },
   "findings": {
     "min_n_per_group": 500,

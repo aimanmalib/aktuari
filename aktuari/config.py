@@ -23,6 +23,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "site.life_table_months": list,
     "site.days_per_month": (int, float),
     "site.home_findings": int,
+    "site.home_census_below": float,
     "site.share_year_step.wide": int,
     "site.share_year_step.narrow": int,
     "site.video_url": str,
@@ -112,6 +113,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "groups.chains.top_n": int,
     "groups.chains.native_key": str,
     "groups.chains.other_key": str,
+    "groups.chains.derivatives_key": str,
+    "groups.chains.derivatives_name_suffixes": list,
     "groups.chains.frozen": bool,
     "groups.chains.list": list,
     "share.birth_field": str,
@@ -124,6 +127,10 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "census.min_n_per_year": int,
     "census.era_year": int,
     "census.fate_bridge_date": str,
+    "year_findings.dimensions": list,
+    "year_findings.exclude_current_year": bool,
+    "symbols.top_n": int,
+    "symbols.spotlight": list,
     "findings.min_n_per_group": int,
     "findings.min_diff_points": (int, float),
     "findings.max_per_group": int,
@@ -231,6 +238,8 @@ def validate(cfg: dict) -> list[str]:
         errors.append(f"site.tagline has no text for: {', '.join(missing)}")
     if not 0 < get(cfg, "definitions.confidence_level") < 1:
         errors.append("definitions.confidence_level must be between 0 and 1")
+    if not set(get(cfg, "year_findings.dimensions")) <= {"chain", "tag"}:
+        errors.append("year_findings.dimensions may only name chain and tag")
     if get(cfg, "findings.min_count") > get(cfg, "findings.max_count"):
         errors.append("findings.min_count is greater than findings.max_count")
     for dotted in (

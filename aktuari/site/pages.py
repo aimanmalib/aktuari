@@ -4,11 +4,54 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.catalogue import Assets
-from aktuari.site import pages_assets, pages_cohorts, pages_fate, pages_groups, pages_home, pages_receipts
+from aktuari.site import (
+    pages_assets,
+    pages_cohorts,
+    pages_fate,
+    pages_groups,
+    pages_home,
+    pages_receipts,
+    pages_symbols,
+)
 from aktuari.site.context import DATA_ANCHOR, PATHS, Context
 from aktuari.site.fmt import esc, integer
 
 __all__ = ["DATA_ANCHOR", "PATHS", "Assets", "Context", "PAGES", "instances", "title"]
+
+
+def _new_terms(ctx: Context, code) -> list[tuple[str, dict]]:
+    """The definitions ADR 0029 added: findings within a year, the derivatives group and shared symbols."""
+    cfg, model = ctx.cfg, ctx.model
+    chains = config.get(cfg, "groups.chains")
+    derivatives = sum(
+        row["n"]
+        for entry in model["year_findings"]["groups"].get("chain", [])
+        for row in entry["groups"]
+        if row["key"] == chains["derivatives_key"]
+    )
+    year = model["year_findings"]["excluded_year"]
+    rule = config.get(cfg, "findings")
+    symbols_link = f'<a href="{ctx.href("symbols")}">{ctx.t("symbols.title")}</a>'
+    return [
+        (
+            "year",
+            {
+                "n": integer(rule["min_n_per_group"]),
+                "level": f"{config.get(cfg, 'census.confidence_level') * 100:g}%",
+                "d": rule["min_diff_points"],
+                "year": str(year) if year is not None else "-",
+            },
+        ),
+        (
+            "derivatives",
+            {
+                "n": ctx.num(integer(derivatives)),
+                "suffix": " ".join(code(x) for x in chains["derivatives_name_suffixes"]),
+                "native": ctx.t("cohorts.label_native"),
+            },
+        ),
+        ("symbols", {"shared": ctx.num(integer(model["symbols"]["shared_symbols"])), "link": symbols_link}),
+    ]
 
 
 def method(ctx: Context) -> str:
@@ -25,6 +68,7 @@ def method(ctx: Context) -> str:
         ("ci", {"level": level}),
         ("census", {"field": code(ctx.model["census"]["year_field"])}),
         ("era", pages_cohorts.era(ctx)),
+        *_new_terms(ctx, code),
     ]
     defs = "".join(
         f"<div><dt>{t(f'method.{k}_term')}</dt><dd>{t(f'method.{k}_text', **v)}</dd></div>" for k, v in terms
@@ -68,6 +112,7 @@ PAGES = {
     "findings": pages_groups.findings,
     "finding": pages_groups.finding,
     "method": method,
+    "symbols": pages_symbols.symbols,
     "receipts": pages_receipts.receipts,
     "feedback": pages_fate.feedback,
 }
@@ -76,6 +121,7 @@ TITLES = {
     "finding": pages_groups.finding_title,
     "asset": pages_assets.asset_title,
     "home": lambda ctx: pages_home.headline(ctx, linked=False),
+    "symbols": lambda ctx: pages_symbols.headline(ctx, linked=False),
 }
 
 
