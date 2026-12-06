@@ -1,10 +1,11 @@
-# Offline checks on every push and pull request: config and locale check, lint, unit tests, secret scan.
+# Offline checks on every push and pull request (and on demand): config and locale check, lint, unit tests, secret scan.
 # Uses fixtures only; no CoinMarketCap key or other secret is available to this workflow.
 name: ci
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

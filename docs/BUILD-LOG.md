@@ -100,3 +100,4 @@ One line per day.
   life table; the monthly rankings fetch is listed as an endpoint use; page descriptions lead with the census; the home
   page device frames are retaken from the live site.
   The README links the uploaded demo video (the 99 s cut of 5 December) and the post on X; tag `v1.1.0`.
+- 2026-12-06 — The `ci` workflow on GitHub Actions is switched back on and can be started by hand; release 1.1.1.

@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-06
+
+### Changed
+
+- The `ci` GitHub Actions workflow runs again on every push to `main` and pull request, and can be started by hand
+  (`workflow_dispatch`). The same gate (`scripts/gerbang-ujian.sh`) passed from a clean checkout before it was switched
+  back on.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

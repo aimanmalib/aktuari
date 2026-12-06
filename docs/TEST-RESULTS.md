@@ -796,6 +796,10 @@ their console lines were sorted afterwards. Each journey's lines are now read as
 
 ## Unit tests (offline gate)
 
+On GitHub Actions: the `ci` workflow (`.github/workflows/ci.yml`, `scripts/gerbang-ujian.sh`) was switched back on on
+2026-12-06 after the same script passed from a clean checkout of `bac7343` on a separate CI machine; the run for each
+push to `main` is listed under the repository's Actions tab.
+
 Command: `make check` on the host, 2026-11-22 (after J0): 155 tests, OK, and the site built from the fixture model
 and catalogue (10,146 pages); 45.1 s wall time for the whole check on a shared, busy host (limit 60 s, H3; 24.3 s after
 W4 on a quieter host). After `a913829`: 168 tests, OK, but 171 s wall time with a load average of 25 on 16 cores
