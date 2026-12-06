@@ -79,6 +79,12 @@ class YearFindingPagesTest(unittest.TestCase):
         # Findings come before the inactive-share chart, which now sits under its label heading.
         self.assertLess(home.index('id="h-findings"'), home.index('id="h-chart"'))
 
+    def test_card_titles_do_not_nest_links(self):
+        for path in ("", "dapatan"):
+            for card in re.findall(r'<li class="card"[^>]*>(.*?)</li>', self.read(path), re.S):
+                title = re.match(r"<a [^>]*>(.*?)</a>", card, re.S).group(1)
+                self.assertNotIn("<a", title, path)
+
     def test_findings_page_lists_year_findings_then_the_label_section(self):
         page = self.read("dapatan")
         self.assertIn(f'id="y-{FINDING["id"]}"', page)

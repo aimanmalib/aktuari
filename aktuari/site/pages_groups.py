@@ -8,7 +8,7 @@ from __future__ import annotations
 from aktuari import config
 from aktuari.site import pages_cohorts, pages_receipts
 from aktuari.site.context import DATA_ANCHOR, FATE_ANCHOR, Context
-from aktuari.site.fmt import integer, p_value, percent, percent_range, points, statistic
+from aktuari.site.fmt import esc, integer, p_value, percent, percent_range, points, statistic
 
 
 def _finding(ctx: Context) -> dict:
@@ -43,9 +43,11 @@ def _rule_values(ctx: Context) -> dict:
     }
 
 
-def year_title(ctx: Context, found: dict, marked: bool = False) -> str:
-    """'Ethereum 14.2% against No token platform 4.0%: active today, of the assets added in 2022', numbers linked."""
+def year_title(ctx: Context, found: dict, marked: bool = False, linked: bool = True) -> str:
+    """'Ethereum 14.2% against No token platform 4.0%: active today, of the assets added in 2022'. Numbers are linked
+    unless `linked` is false: a card title is itself a link, and links must not nest."""
     a, b = found["groups"]
+    num = ctx.num if linked else esc
     name_a, name_b = (ctx.group_label(found["dimension"], side) for side in found["groups"])
     if marked:
         name_a, name_b = f"<span data-name>{name_a}</span>", f"<span data-name>{name_b}</span>"
@@ -53,9 +55,9 @@ def year_title(ctx: Context, found: dict, marked: bool = False) -> str:
         "findings.year_card_title",
         a=name_a,
         b=name_b,
-        sa=ctx.num(percent(a["share"])),
-        sb=ctx.num(percent(b["share"])),
-        year=ctx.num(str(found["year"])),
+        sa=num(percent(a["share"])),
+        sb=num(percent(b["share"])),
+        year=num(str(found["year"])),
     )
 
 
@@ -86,7 +88,7 @@ def year_cards(ctx: Context, limit: int | None = None) -> str:
     found = found[:limit] if limit else found
     cards = [
         f'<li class="card" id="y-{f["id"]}"><a href="{ctx.href("findings", anchor="y-" + f["id"])}">'
-        f"{year_title(ctx, f)}</a><p>{_year_line(ctx, f)}</p></li>"
+        f"{year_title(ctx, f, linked=False)}</a><p>{_year_line(ctx, f)}</p></li>"
         for f in found
     ]
     fate_card = _fate_card(ctx)
