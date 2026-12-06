@@ -81,7 +81,8 @@ class SiteBuildTest(unittest.TestCase):
     def test_every_page_in_every_locale(self):
         instances = self.instances
         self.assertEqual(len(self.written), len(self.codes) * len(instances))
-        self.assertEqual({key for key, _ in instances}, set(pages.PAGES))
+        # The life table page is built only with a life table (tests/test_site_lifetable.py).
+        self.assertEqual({key for key, _ in instances}, set(pages.PAGES) - {"lifetable"})
         for code in self.codes:
             for key, slug in instances:
                 text = self.page(code, key, slug)

@@ -262,6 +262,28 @@
     "error_cache_control": "no-store",
     "api_cache_control": "no-store, no-transform"
   },
+  "life_table": {
+    "note": "Life table from the monthly rankings (ADR 0031). An asset is ranked in month m when its id is in the listings/historical snapshot for the first day of m. Entry = its first ranked month. Exit = the month after its last ranked month, counted only when it is missing from the last exit_after_missing snapshots; otherwise it is still ranked (censored at the last snapshot). Gaps in between are ignored; assets with a gap of at least gap_report_months missing months are counted. Assets ranked in the first snapshot are left out of the curves (they entered on or before it). Horizons are shown only where at least min_at_risk assets are still at risk. enabled switches the page and the asset page lines on.",
+    "enabled": true,
+    "index_dir": "hayat",
+    "exit_after_missing": 3,
+    "gap_report_months": 6,
+    "exclude_first_snapshot": true,
+    "horizons_months": [12, 24, 36, 60, 96],
+    "headline_months": 24,
+    "per": 1000,
+    "min_cohort": 100,
+    "min_at_risk": 10,
+    "curve_step_months": 1,
+    "compare": {
+      "note": "Chains compared within one entry year: both groups at least min_n assets, log-rank p below p_max, the confidence intervals at months not overlapping and the gap at months at least min_gap_points percentage points (PRD K9). Groups in skip_groups are mixtures and are not compared.",
+      "min_n": 500,
+      "months": 24,
+      "min_gap_points": 10,
+      "p_max": 0.05,
+      "skip_groups": ["other", "derivatives"]
+    }
+  },
   "paths": {
     "database": "data/aktuari.sqlite",
     "raw_dir": "data/mentah",
@@ -273,6 +295,8 @@
     "proof_database": "data/bukti.sqlite",
     "proof_raw_dir": "data/bukti-mentah",
     "rankings_database": "data/rankings.sqlite",
-    "rankings_raw_dir": "data/rankings-mentah"
+    "rankings_raw_dir": "data/rankings-mentah",
+    "life_table": "data/lifetable.json",
+    "fixture_life_table": "tests/fixtures/site/lifetable.json"
   }
 }

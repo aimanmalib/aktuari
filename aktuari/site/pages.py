@@ -11,6 +11,7 @@ from aktuari.site import (
     pages_fate,
     pages_groups,
     pages_home,
+    pages_lifetable,
     pages_receipts,
     pages_symbols,
 )
@@ -70,6 +71,7 @@ def method(ctx: Context) -> str:
         ("census", {"field": code(ctx.model["census"]["year_field"])}),
         ("era", pages_cohorts.era(ctx)),
         *_new_terms(ctx, code),
+        *pages_lifetable.method_terms(ctx),
     ]
     defs = "".join(
         f"<div><dt>{t(f'method.{k}_term')}</dt><dd>{t(f'method.{k}_text', **v)}</dd></div>" for k, v in terms
@@ -93,6 +95,7 @@ def method(ctx: Context) -> str:
   <dl class="defs">{defs}</dl>
 </section>
 <section class="prose">{ctx.content("method")}</section>
+<section class="prose" id="m-life">{ctx.content("method-life" if ctx.life is not None else "method-life-off")}</section>
 <section aria-labelledby="m-counts">
   <h2 id="m-counts">{t("method.counts_title")}</h2>
   <table class="ledger">
@@ -115,6 +118,7 @@ PAGES = {
     "finding": pages_groups.finding,
     "method": method,
     "symbols": pages_symbols.symbols,
+    "lifetable": pages_lifetable.page,
     "receipts": pages_receipts.receipts,
     "feedback": pages_fate.feedback,
 }
@@ -125,10 +129,11 @@ TITLES = {
     "asset_client": lambda ctx: ctx.t("client.title"),
     "home": lambda ctx: pages_home.headline(ctx, linked=False),
     "symbols": lambda ctx: pages_symbols.headline(ctx, linked=False),
+    "lifetable": lambda ctx: pages_lifetable.headline(ctx, linked=False),
 }
 
 
-def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, str]]:
+def instances(document: dict, assets: Assets | None = None, life: object | None = None) -> list[tuple[str, str]]:
     """Every (page, slug) the model calls for: one page per share group and per finding, one per catalogue asset whose
     status gets a page and the client-rendered asset page (when there is a catalogue), one of each other page."""
     out = []
@@ -139,6 +144,8 @@ def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, s
             out += [(page, "")] if assets else []
         elif page == "cohort":
             out += [(page, slug) for slug in pages_cohorts.instances(document)]
+        elif page == "lifetable":
+            out += [(page, "")] if life is not None else []
         elif page == "finding":
             out += [(page, f["id"]) for f in document["findings"]]
         elif "{slug}" not in path:

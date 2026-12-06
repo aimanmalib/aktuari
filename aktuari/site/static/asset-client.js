@@ -77,6 +77,48 @@
     var proof = document.querySelector("section.proof[data-proof]");
     if (proof) proof.setAttribute("data-proof", "/api/bukti/" + row[0]);
     slot("body").hidden = false;
+    lifeLine(row[0]);
+  }
+
+  // Life index row (ADR 0031): id, first ranked, last ranked, months, state (now | recent | gone), 1 if in the
+  // first snapshot. The sentence is the same one static pages print (aktuari.site.pages_lifetable.asset_line).
+  function lifeLine(id) {
+    var life = data.life;
+    var target = slot("life");
+    if (!life || !target) return;
+    fetch(life.index.replace("{bucket}", Math.floor(id / data.bucket)))
+      .then(function (r) {
+        if (r.status === 404) return { rows: [] };
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
+      .then(function (doc) {
+        var s = (doc.rows || []).filter(function (r) {
+          return r[0] === id;
+        })[0];
+        if (!s) {
+          target.textContent = fill(life.text.asset_never, { first: life.start });
+          return;
+        }
+        var year = s[1].slice(0, 4);
+        var first = s[5] ? fill(life.text.or_earlier, { month: s[1] }) : s[1];
+        var text = fill(life.text["asset_" + s[4]], { first: first, last: s[2], months: s[3], missing: life.missing });
+        var curve = !s[5] && life.years[year];
+        if (curve && s[3] < curve.length) {
+          text +=
+            " " +
+            fill(life.text.asset_cohort, {
+              per: life.per.toLocaleString("en-US"),
+              year: year,
+              n: curve[s[3]],
+              months: s[3],
+            });
+        }
+        target.textContent = text;
+      })
+      .catch(function () {
+        target.closest("section").hidden = true;
+      });
   }
 
   fetch(data.index.replace("{bucket}", Math.floor(id / data.bucket)))

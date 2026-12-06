@@ -12,7 +12,7 @@ from pathlib import Path
 from string import Template
 
 from aktuari import catalogue, config, i18n, model
-from aktuari.site import downloads, pages, pages_home, search_index, social
+from aktuari.site import downloads, pages, pages_home, pages_lifetable, search_index, social
 from aktuari.site.context import DOWNLOADS, NAV, PARENT
 from aktuari.site.fmt import Text, esc
 
@@ -34,6 +34,7 @@ STYLESHEETS = (
     "assets.css",
     "home.css",
     "bands.css",
+    "life.css",
 )
 
 
@@ -64,6 +65,20 @@ def load_catalogue(path: Path) -> dict:
     problems = catalogue.check(document)
     if problems:
         raise BuildError(f"asset catalogue at {path}: " + "; ".join(problems))
+    return document
+
+
+def load_life(path: Path) -> dict | None:
+    """The life table (ADR 0031), or None when `aktuari kira` has not written one; refuses a table that fails its
+    own checks."""
+    from aktuari import lifetable
+
+    if not path.exists():
+        return None
+    document = lifetable.read(path)
+    problems = ["not JSON"] if document is None else lifetable.check(document)
+    if problems:
+        raise BuildError(f"life table at {path}: " + "; ".join(problems))
     return document
 
 
@@ -167,14 +182,23 @@ def _prepare_out(out: Path) -> Path:
 
 
 def build(
-    cfg: dict, document: dict, out: Path, root: Path = config.ROOT, assets_document: dict | None = None
+    cfg: dict,
+    document: dict,
+    out: Path,
+    root: Path = config.ROOT,
+    assets_document: dict | None = None,
+    life_document: dict | None = None,
 ) -> list[Path]:
     """Write every page in every locale to `out` (replaced atomically). Returns the HTML files written. Without an
-    asset catalogue the site has no asset pages and its search page says the index is not built yet."""
+    asset catalogue the site has no asset pages and its search page says the index is not built yet. Without a life
+    table (or with `life_table.enabled` false) there is no life table page and no ranking line on asset pages."""
     staging = _prepare_out(out)
     try:
         assets = catalogue.Assets(assets_document, cfg) if assets_document is not None else None
-        index = search_index.render(assets) if assets else {}
+        life = None
+        if life_document is not None and config.get(cfg, "life_table.enabled"):
+            life = pages_lifetable.Life(life_document, cfg)
+        index = search_index.render(assets, life) if assets else {}
         search_index.write(index, staging / config.get(cfg, "search.index_dir"))
         shutil.copytree(STATIC, staging / "static")
         social.copy_icons(cfg, root, staging)
@@ -188,7 +212,7 @@ def build(
             "font": f"/static/{PRELOAD_FONT}",
         }
         codes = list(config.get(cfg, "site.locales"))
-        built = tuple(pages.PAGES)
+        built = tuple(p for p in pages.PAGES if p != "lifetable" or life is not None)
         written = []
         for code in codes:
             base = pages.Context(
@@ -199,8 +223,9 @@ def build(
                 built,
                 assets=assets,
                 index_version=search_index.version(index),
+                life=life,
             )
-            for page, slug in pages.instances(document, assets):
+            for page, slug in pages.instances(document, assets, life):
                 ctx = dataclasses.replace(base, page=page, slug=slug)
                 target = staging / ctx.here().lstrip("/") / "index.html"
                 target.parent.mkdir(parents=True, exist_ok=True)

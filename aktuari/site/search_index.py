@@ -5,6 +5,9 @@ assets with the same symbol apart, and nothing else from the catalogue.
 
 The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_bucket` ids, each row in
 `catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
+
+The life index (`life_table.index_dir`, ADR 0031), built only with the life table, has the same blocks; each row is
+`[id, first ranked YYYY-MM, last ranked YYYY-MM, months, state (now | recent | gone), 1 if in the first snapshot]`.
 """
 
 from __future__ import annotations
@@ -21,11 +24,19 @@ def _text(rows: list[list]) -> str:
     return json.dumps({"rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def render(assets: Assets) -> dict[str, str]:
+def render(assets: Assets, life=None) -> dict[str, str]:
     """File key (a shard key, or `<id_dir>/<bucket>` for the id index) -> file text."""
     files = {key: _text(rows) for key, rows in assets.shards().items()}
     id_dir = config.get(assets.cfg, "search.id_dir")
     files.update({f"{id_dir}/{bucket}": _text(rows) for bucket, rows in assets.id_shards().items()})
+    if life is not None:
+        life_dir, size = config.get(assets.cfg, "life_table.index_dir"), config.get(assets.cfg, "search.id_bucket")
+        buckets: dict[int, list] = {}
+        for asset_id in sorted(life.by_id):
+            s = life.spell(asset_id)
+            row = [asset_id, s["first"], s["last"], s["months"], s["state"], int(s["before"])]
+            buckets.setdefault(asset_id // size, []).append(row)
+        files.update({f"{life_dir}/{bucket}": _text(rows) for bucket, rows in buckets.items()})
     return files
 
 

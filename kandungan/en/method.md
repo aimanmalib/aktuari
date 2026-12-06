@@ -8,7 +8,7 @@ The quarter chart reads as the catalogue's age profile: assets added in 2014 hav
 
 ## Why a share and not a lifetime
 
-The plan was a Kaplan–Meier life table: how long assets stay active, from their first data point to the day they became inactive. The map endpoint gives no date for when an asset became inactive: it returns no first or last data point for any inactive asset, and the info endpoint has no field for it (see the API feedback page). So the inactive share is measured at one date. The historical listings endpoint does give the months each asset was in CoinMarketCap's ranking, which is enough for a life table of time ranked; that table is not built here yet. The Kaplan–Meier code and its tests stay in the repository for it.
+The plan was a Kaplan–Meier life table: how long assets stay active, from their first data point to the day they became inactive. The map endpoint gives no date for when an asset became inactive: it returns no first or last data point for any inactive asset, and the info endpoint has no field for it (see the API feedback page). So the inactive share is measured at one date. The historical listings endpoint does give the months each asset was in CoinMarketCap's ranking, which is enough for a life table of time ranked: see the last section of this page.
 
 ## Findings within one year added
 

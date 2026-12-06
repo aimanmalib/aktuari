@@ -23,11 +23,12 @@ PATHS = {
     "finding": "dapatan/{slug}/",
     "method": "kaedah/",
     "symbols": "simbol/",
+    "lifetable": "jadual-hayat/",
     "receipts": "resit/",
     "feedback": "maklum-balas/",
 }
-# Pages listed in the navigation; a detail page marks its index page as current.
-NAV = ("home", "search", "cohorts", "fate", "findings", "method", "receipts", "feedback")
+# Pages listed in the navigation (the brand mark links home); a detail page marks its index page as current.
+NAV = ("search", "lifetable", "cohorts", "fate", "findings", "method", "receipts", "feedback")
 PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search", "asset_client": "search"}
 DATA_ANCHOR = "data"
 FATE_ANCHOR = "fate-finding"  # the fate finding's row on the fate page (aktuari.fate.finding)
@@ -45,6 +46,7 @@ class Context:
     slug: str = ""
     assets: Assets | None = None
     index_version: str = ""
+    life: object | None = None  # aktuari.site.pages_lifetable.Life when life_table.enabled (ADR 0031)
 
     @property
     def code(self) -> str:

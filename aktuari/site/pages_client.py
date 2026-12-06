@@ -13,6 +13,7 @@ import json
 
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS
+from aktuari.site import pages_lifetable
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent
 
@@ -105,6 +106,7 @@ def _setup(ctx: Context) -> str:
         "dimensions": list(DIMENSIONS),
         "site": config.get(ctx.cfg, "site.name"),
         "text": {k: t.raw(f"client.{k}") for k in ("loading", "missing", "failed", "cmc_id", "no_birth", "no_groups")},
+        "life": pages_lifetable.client_data(ctx),
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
@@ -138,6 +140,7 @@ def page(ctx: Context) -> str:
 </section>
 <div class="client" data-isi="body" hidden>
 <div data-isi="year"></div>
+{pages_lifetable.asset_section(ctx, "")}
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{facts}</dl>

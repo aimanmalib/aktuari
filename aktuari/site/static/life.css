@@ -1,0 +1,129 @@
+/* Aktuari life table (ADR 0031): still ranked per 1,000 by age. Tokens: base.css.
+   The all-entries curve carries the active colour (still in the ranking) with its 95% band; one quiet line per year
+   of entry sits under it. The one moment of motion: the curve draws itself once, from age 0 out. */
+
+.life {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.life-narrow {
+  display: none;
+}
+@media (max-width: 560px) {
+  .life-wide {
+    display: none;
+  }
+  .life-narrow {
+    display: block;
+  }
+}
+.life-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.life-axis {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.life-tick,
+.life-note,
+.life-label {
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.life-note {
+  font-style: italic;
+}
+.life-label {
+  fill: var(--ink);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.life-year path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.life-year:hover path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 1;
+}
+.life-band {
+  fill: color-mix(in srgb, var(--active) 20%, transparent);
+  stroke: none;
+}
+.life-line {
+  fill: none;
+  stroke: var(--active);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.life-ref {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.life-dot {
+  fill: var(--active);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.swatch-life-all {
+  background: var(--active);
+}
+.swatch-life-year {
+  background: color-mix(in srgb, var(--ink-3) 55%, transparent);
+}
+
+.life-table td small,
+.life-table td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.life-findings {
+  max-width: var(--measure);
+  padding-left: 1.4rem;
+}
+.life-findings li + li {
+  margin-top: 0.5rem;
+}
+.life-status {
+  max-width: var(--measure);
+  padding-left: 1.2rem;
+}
+.life-status li + li {
+  margin-top: 0.4rem;
+}
+.life-asset {
+  max-width: var(--measure);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plate-art path.life-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: life-draw 1.6s var(--ease-out) 0.2s forwards;
+  }
+  .plate-art .life-band,
+  .plate-art .life-dot,
+  .plate-art .life-label {
+    animation: life-fade 0.8s var(--ease-out) 1.2s both;
+  }
+}
+@keyframes life-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes life-fade {
+  from {
+    opacity: 0;
+  }
+}

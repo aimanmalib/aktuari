@@ -9,7 +9,7 @@ import struct
 from pathlib import Path
 
 from aktuari import config
-from aktuari.site import pages_assets, pages_cohorts, pages_groups
+from aktuari.site import pages_assets, pages_cohorts, pages_groups, pages_lifetable
 from aktuari.site.context import Context
 from aktuari.site.fmt import esc, integer
 
@@ -97,9 +97,20 @@ def census(ctx: Context) -> str:
 </figure>"""
 
 
+def life_leads(ctx: Context) -> bool:
+    """The life table takes the H1 when it is on and its median time ranked can be estimated (ADR 0031)."""
+    return ctx.life is not None and ctx.life.doc["all"]["median"] is not None and ctx.life.headline() is not None
+
+
 def headline(ctx: Context, linked: bool = True) -> str:
-    """The H1: how many of the listed assets are active today, from the census. Linked numbers in the page, plain
-    ones in the document title."""
+    """The H1: the life table's headline when it leads, otherwise how many of the listed assets are active today,
+    from the census. Linked numbers in the page, plain ones in the document title."""
+    if life_leads(ctx):
+        return pages_lifetable.headline(ctx, linked)
+    return census_headline(ctx, linked)
+
+
+def census_headline(ctx: Context, linked: bool = True) -> str:
     whole = ctx.model["census"]["overall"]
     num = ctx.num if linked else esc
     return ctx.t(
@@ -122,6 +133,8 @@ def opening(ctx: Context) -> str:
     counts = {s: ctx.num(integer(v)) for s, v in whole["by_status"].items()}
     rest = whole["n"] - whole["by_status"].get("active", 0)
     lede = [t("home.lede", rest=ctx.num(integer(rest)), **counts)]
+    if life_leads(ctx):
+        lede.insert(0, t("home.lede_census", census=census_headline(ctx)))
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
     finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
@@ -202,8 +215,10 @@ def faq(ctx: Context) -> str:
         "group_n": integer(config.get(cfg, "share.min_n_per_group")),
         "time": esc(config.get(cfg, "refresh.daily_time_local")),
     }
+    life = "_life" if ctx.life is not None else ""
     items = "".join(
-        f"<details><summary>{t(f'home.faq.q_{k}')}</summary><p>{t(f'home.faq.a_{k}', **values)}</p></details>"
+        f"<details><summary>{t(f'home.faq.q_{k}')}</summary>"
+        f"<p>{t(f'home.faq.a_{k}' + (life if k == 'share' else ''), **values)}</p></details>"
         for k in config.get(cfg, "site.faq")
     )
     return f"""
@@ -292,6 +307,21 @@ def symbols_band(ctx: Context) -> str:
 </section>"""
 
 
+def life_band(ctx: Context) -> str:
+    """The life table chart under the census, linked to its page (ADR 0031)."""
+    if ctx.life is None:
+        return ""
+    t = ctx.t
+    link = f'<a href="{ctx.href("lifetable")}">{t("life.home_link")}</a>'
+    line = pages_lifetable.status_line(ctx, "untracked")
+    return f"""
+<section class="band" aria-labelledby="h-life">
+  <h2 id="h-life">{t("life.home_title")}</h2>
+  {pages_lifetable.figure(ctx, "home-life")}
+  <p class="caption">{line} {link}</p>
+</section>"""
+
+
 def home(ctx: Context) -> str:
     t, cfg = ctx.t, ctx.cfg
     cohorts_link = f'<a href="{ctx.href("cohorts")}">{t("home.cohorts_link")}</a>'
@@ -299,6 +329,7 @@ def home(ctx: Context) -> str:
     label_link = f'<a href="{ctx.href("findings", anchor="f-label")}">{t("home.label_link")}</a>'
     label = pages_groups.label_values(ctx)
     return f"""{opening(ctx)}
+{life_band(ctx)}
 <section class="band" aria-labelledby="h-census">
   <h2 id="h-census">{census_title(ctx)}</h2>
   {pages_cohorts.census_figure(ctx, "census")}

@@ -16,6 +16,59 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## Life table (PK4, ADR 0031; 2026-12-06, monthly rankings 2013-05..2026-12, 0 API calls)
+
+Built by `aktuari kira` from the 243 stored `listings/historical` pages of ADR 0028 (one per date and `start`, newest answer per page). Recount `tools/recompute_lifetable.py`: 243 bodies match their receipts, 175 numbers compared, 0 differences (on the host copy, before deploy).
+
+- Assets ever ranked: 34,321; in the first snapshot (2013-05, left out of the curves): 7; on the curves: 34,314; left the ranking (missing from the last 3 snapshots): 25,779; still ranked: 8,535; ranked in the latest snapshot: 7,783; with a gap of 6 months or more: 1,177; ranked but not in today's map: 311.
+- Median time ranked, all entries: 18 months (95% CI 17–18).
+
+Still ranked per 1,000 (95% Greenwood log-log interval), by year of entry; `-` = fewer than 10 assets could be watched that long; years under 100 assets get no curve.
+
+| Entered | Assets | 1 year | 2 years | 3 years | 5 years | 8 years | Median months |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All entries | 34,314 | 597 (591–602) | 398 (393–404) | 290 (285–295) | 158 (153–163) | 86 (81–91) | 18 (17–18) |
+| 2013 | 56 | no curve | | | | | |
+| 2014 | 663 | 600 (562–636) | 430 (392–467) | 356 (320–392) | 210 (180–241) | 148 (122–176) | 18 (17–22) |
+| 2015 | 369 | 593 (542–642) | 409 (359–459) | 312 (265–359) | 187 (149–228) | 144 (110–181) | 16 (14–20) |
+| 2016 | 342 | 719 (668–764) | 474 (420–525) | 307 (259–356) | 228 (185–274) | 187 (148–230) | 23 (21–25) |
+| 2017 | 761 | 750 (718–780) | 539 (503–573) | 428 (393–463) | 318 (285–351) | 200 (172–229) | 28 (25–33) |
+| 2018 | 1,244 | 891 (872–907) | 760 (735–782) | 607 (579–633) | 368 (341–395) | 152 (133–172) | 46 (44–48) |
+| 2019 | 694 | 893 (868–914) | 735 (700–766) | 604 (566–639) | 372 (336–408) | - | 44 (42–49) |
+| 2020 | 1,878 | 800 (782–818) | 559 (536–581) | 399 (377–421) | 224 (205–243) | - | 28 (27–30) |
+| 2021 | 6,136 | 589 (577–602) | 387 (375–399) | 296 (285–307) | 154 (145–163) | - | 17 (16–18) |
+| 2022 | 6,068 | 509 (496–521) | 321 (309–332) | 216 (205–226) | 100 (93–108) | - | 13 (12–14) |
+| 2023 | 4,895 | 419 (405–432) | 256 (244–268) | 161 (150–171) | - | - | 9 (8–10) |
+| 2024 | 5,173 | 597 (583–610) | 358 (345–371) | 284 (271–298) | - | - | 17 (16–18) |
+| 2025 | 3,769 | 600 (584–616) | 454 (436–472) | - | - | - | 18 (17–19) |
+| 2026 | 2,266 | 879 (860–896) | - | - | - | - | - |
+
+Chains within one entry year (both groups ≥ 500 assets, old enough for 24 months; finding = log-rank p < 0.05, intervals apart at 24 months, gap ≥ 10 points):
+
+| Entered | Group A (n) | A per 1,000 at 2 years | Group B (n) | B per 1,000 at 2 years | Gap (points) | Log-rank p | Finding |
+|---|---|---:|---|---:|---:|---:|---|
+| 2021 | bnb (2,972) | 278 | ethereum (2,000) | 473 | 19.47 | < 0.0001 | yes |
+| 2022 | bnb (3,088) | 228 | ethereum (1,272) | 410 | 18.21 | < 0.0001 | yes |
+| 2023 | ethereum (2,120) | 228 | bnb (1,648) | 180 | 4.81 | 0.7905 | no |
+| 2024 | ethereum (1,616) | 337 | solana (1,543) | 338 | 0.1 | 0.0856 | no |
+| 2024 | ethereum (1,616) | 337 | bnb (849) | 339 | 0.26 | 0.9426 | no |
+| 2024 | solana (1,543) | 338 | bnb (849) | 339 | 0.16 | 0.1114 | no |
+| 2025 | solana (1,180) | 436 | bnb (850) | 491 | 5.46 | 0.1504 | no |
+| 2025 | solana (1,180) | 436 | ethereum (844) | 465 | 2.94 | 0.3412 | no |
+| 2025 | bnb (850) | 491 | ethereum (844) | 465 | 2.52 | 0.6263 | no |
+
+Ever in a monthly ranking, by listing status today (catalogue snapshot 2026-12-05T19:00:50Z):
+
+| Status | Listed | Ever ranked | Never ranked |
+|---|---:|---:|---:|
+| active | 7,761 | 7,753 | 8 |
+| inactive | 1,751 | 1,588 | 163 |
+| untracked | 29,907 | 24,669 | 5,238 |
+
+Exits by year of age (all entries): year 1: 13,420 of 34,314 (39.1%); year 2: 5,950 of 18,818 (31.6%); year 3: 2,770 of 10,991 (25.2%); year 4: 1,640 of 6,653 (24.7%); year 5: 1,103 of 4,372 (25.2%); year 6: 430 of 2,638 (16.3%).
+
+Tests: `tests/test_lifetable.py` (exit only after 3 missing snapshots, gaps, first snapshot, Kaplan–Meier against the lifelines reference within 1e-6, chain rules, reuse of spells, recount) and `tests/test_site_lifetable.py` (switch off = no page; page, asset lines, life index, method, home H1). All are red on the code before this change: the modules `aktuari.lifetable`, `aktuari.lifetable_compare` and `aktuari.site.pages_lifetable` did not exist.
+
 ## Every asset has a page (PK2, ADR 0030; 2026-12-06, snapshot 2026-12-05T19:00:50Z, 1 API call)
 
 Built on the host from the stored snapshot (`state/bina-semula.sh`, 0 credits) with image `7c96748-202612061634`.

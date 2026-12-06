@@ -8,7 +8,7 @@ Carta suku tahun dibaca sebagai profil umur katalog: aset yang ditambah pada 201
 
 ## Kenapa bahagian dan bukan jangka hayat
 
-Rancangan asal ialah jadual hayat Kaplan–Meier: berapa lama aset kekal aktif, dari titik data pertama hingga hari ia menjadi tidak aktif. Titik akhir map tidak memberi tarikh bila sesuatu aset menjadi tidak aktif: ia tidak memulangkan titik data pertama atau terakhir untuk mana-mana aset tidak aktif, dan titik akhir info tiada medan untuknya (lihat halaman maklum balas API). Jadi bahagian tidak aktif diukur pada satu tarikh. Titik akhir senarai sejarah memang memberi bulan setiap aset berada dalam kedudukan CoinMarketCap, dan itu cukup untuk jadual hayat masa berkedudukan; jadual itu belum dibina di sini. Kod Kaplan–Meier dan ujiannya kekal dalam repositori untuknya.
+Rancangan asal ialah jadual hayat Kaplan–Meier: berapa lama aset kekal aktif, dari titik data pertama hingga hari ia menjadi tidak aktif. Titik akhir map tidak memberi tarikh bila sesuatu aset menjadi tidak aktif: ia tidak memulangkan titik data pertama atau terakhir untuk mana-mana aset tidak aktif, dan titik akhir info tiada medan untuknya (lihat halaman maklum balas API). Jadi bahagian tidak aktif diukur pada satu tarikh. Titik akhir senarai sejarah memang memberi bulan setiap aset berada dalam kedudukan CoinMarketCap, dan itu cukup untuk jadual hayat masa berkedudukan: lihat bahagian terakhir halaman ini.
 
 ## Dapatan dalam satu tahun ditambah
 

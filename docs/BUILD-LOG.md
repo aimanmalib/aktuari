@@ -89,3 +89,7 @@ One line per day.
   assets sharing a symbol, and 333 "(Derivatives)" listings get their own chain group. Recount: 0 differences.
 - 2026-12-06 — Screenshots retaken from the live site after the chain group rename: the home page browser frame
   (`e2e/frames.py`) and the README desktop and phone images now show "No token platform" and the current headline.
+- 2026-12-06 — Life table from the monthly rankings (ADR 0031): of every 1,000 assets that entered CoinMarketCap's
+  monthly ranking, 398 were still ranked two years later (median 18 months); new page `/jadual-hayat/`, a ranking line
+  on every asset page, chains compared within an entry year (2021 and 2022: Ethereum tokens stay ranked longer than
+  BNB tokens), and ever-ranked counts by status. Behind `life_table.enabled`; recount 0 differences.
