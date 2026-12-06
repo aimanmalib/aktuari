@@ -194,7 +194,7 @@
     "fate_bridge_date": "2020-01-01"
   },
   "year_findings": {
-    "note": "Findings within one year added (ADR 0029): two chain groups, or two tag groups, of the same year compared on the share active out of every listed asset. Thresholds are the findings block's min_n_per_group, min_diff_points, require_non_overlapping_ci, max_per_group and max_count. The current year is left out when exclude_current_year is true: a new listing may have no market data yet.",
+    "note": "Findings within one year added (ADR 0029): two chain groups, or two tag groups, of the same year compared on the share active out of every listed asset. Thresholds are the findings block's min_n_per_group, min_diff_points, require_non_overlapping_ci, max_per_group and max_count. The current year is left out when exclude_current_year is true: a new listing may have no market data yet. Findings are shown in the order of dimensions, then by gap.",
     "dimensions": ["chain", "tag"],
     "exclude_current_year": true
   },

@@ -68,7 +68,8 @@ def expected_ids(recount: dict, cfg: dict, skip_year) -> list[str]:
         used[(*where, ka)] += 1
         used[(*where, kb)] += 1
         chosen.append(pair)
-    return chosen[: rule["max_count"]]
+    order = cfg["year_findings"]["dimensions"]
+    return sorted(chosen[: rule["max_count"]], key=lambda pair: order.index(pair.split("-")[1]))
 
 
 def symbol_counts(assets: dict[int, dict], cfg: dict) -> dict:

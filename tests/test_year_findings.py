@@ -88,6 +88,15 @@ class YearRuleTest(unittest.TestCase):
         ids = [f["id"] for f in self.section(three)["findings"]]
         self.assertEqual(ids, ["2022-chain-ethereum-vs-native"])  # BNB against no platform would reuse a group
 
+    def test_chain_findings_are_shown_before_tag_findings(self):
+        tagged = [dict(a, tags=["memes"]) for a in batch(2021, "ethereum", 500, 100)]
+        assets = (
+            tagged + batch(2021, "ethereum", 10, 590) + batch(2022, "ethereum", 169, 1020) + batch(2022, None, 20, 485)
+        )
+        ids = [f["id"] for f in self.section(assets)["findings"]]
+        self.assertEqual(ids[0], "2022-chain-ethereum-vs-native")
+        self.assertTrue(ids[1].startswith("2021-tag-memes-vs-"), ids)
+
     def test_an_inactive_asset_is_not_active(self):
         assets = batch(2022, "ethereum", 169, 1020, "inactive") + batch(2022, None, 20, 485, "inactive")
         self.assertEqual(len(self.section(assets)["findings"]), 1)

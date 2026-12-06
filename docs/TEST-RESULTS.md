@@ -21,7 +21,7 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 Computed by `aktuari kira` from the stored snapshot (no new call; the one `info?symbol=BTC` call is the PK1 receipt
 `1951c202b85f`). Rule: chain or tag groups of the same year added, active out of every listed asset, n ≥ 500 each,
 Wilson 95% intervals apart, gap ≥ 10 points, largest gap first, one finding per group, at most 5, 2026 left out.
-947 pairs checked; 5 pass:
+947 pairs checked; 5 pass (listed here by gap; the site shows the chain finding first, ADR 0029):
 
 | Year | Groups | Active / listed | Share (95% CI) | Gap | χ² (1 df) |
 |---|---|---|---|---|---|

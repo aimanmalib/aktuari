@@ -21,7 +21,9 @@ with `symbol=BTC` answered 14 assets), and 313 listings added in 2026 with no `p
   `max_per_group` findings, at most `max_count` (5). `year_findings.dimensions` names the dimensions;
   `year_findings.exclude_current_year` leaves the snapshot's year out, because a listing added this year may not
   have market data yet. No threshold was changed after seeing the result. The test is the pooled two-proportion test
-  of ADR 0016 on the active count. Model schema 7, section `year_findings`.
+  of ADR 0016 on the active count. Model schema 7, section `year_findings`. The chosen findings are shown in the
+  order of `year_findings.dimensions` (chain first, then by gap): `platform` is a field of the asset, a tag is
+  CoinMarketCap's editorial label. The order does not change which pairs are chosen.
 - The site leads with these findings: the home page findings band and the first list on `/dapatan/`. The inactive-share
   findings stay, under the heading "Inactive is a label CoinMarketCap used before 2019", with the quarter chart.
   Home section headings state numbers (the census run of years under `site.home_census_below` active, the first year

@@ -112,7 +112,10 @@ def select(groups: dict[str, list[dict]], cfg: dict, skip_year: int | None, skip
             continue
         used.update(keys)
         chosen.append(found)
-    return chosen[: config.get(cfg, "findings.max_count")]
+    chosen = chosen[: config.get(cfg, "findings.max_count")]
+    # Shown in the order of `year_findings.dimensions` (chain first: `platform` is a field, tags are editorial).
+    order = list(config.get(cfg, "year_findings.dimensions"))
+    return sorted(chosen, key=lambda f: order.index(f["dimension"]))
 
 
 def build(assets: list[dict], cfg: dict, grouper: Grouper, snapshot_year: int, skipped: list[dict]) -> dict:
