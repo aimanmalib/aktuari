@@ -29,7 +29,7 @@ class SourcesTest(unittest.TestCase):
         page(r / "kohort" / "b", '<g class="share-mark is-here"><title>b</title><rect class="share-n"/></g>')
         page(r / "dapatan", '<a href="/dapatan/f1/">f</a>')
         rows = [
-            [1, "X", "X one", "untracked", "", "c"],
+            [1, "X", "X one", "untracked", "2021-01-01", "c"],
             [2, "X", "X two", "inactive", "", "c"],
             [3, "Y", "Y", "active", "", "c"],
             [4, "Z", "Z", "inactive", "", "c"],
@@ -48,10 +48,11 @@ class SourcesTest(unittest.TestCase):
     def test_links_keep_page_order_without_repeats_or_the_index_itself(self):
         self.assertEqual(sources.links(sources.Folder(self.root), "kohort"), ["/kohort/b/", "/kohort/a/"])
 
-    def test_pages_pick_drawn_and_undrawn_groups_and_the_three_assets_in_both_languages(self):
+    def test_pages_pick_drawn_and_undrawn_groups_and_the_assets_in_both_languages(self):
         got = sources.pages(sources.Folder(self.root), "X")
         english = sources.FIXED + ["/kohort/a/", "/kohort/b/", "/dapatan/f1/", "/cari/?q=X", "/aset/2/", "/aset/3/"]
-        english.append("/aset/4/")  # an untracked asset has no page; the shared symbol skips it
+        english.append("/aset/4/")  # an untracked asset has no static page; the shared symbol skips it
+        english.append("/aset/?id=1")  # it opens the client-rendered page instead (ADR 0030)
         self.assertEqual(got, english + ["/ms" + p for p in english])
 
     def test_missing_page_reads_as_none(self):
