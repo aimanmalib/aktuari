@@ -16,6 +16,43 @@ Each row points to the section below that holds the measurement. "Not met" rows 
 | H6 | Numbers on finding pages that link to their receipts | 100 % | 136 of 136 measured numbers on 4 pages; the only plain number is the "95%" of "95% CI" (F1) | met |
 | H7 | Findings with n, 95 % CI and exact query; recount from raw responses | ≥ 3 findings, 0 differences | 2 share findings and 1 fate finding; 437 numbers recounted, 0 differences (F1) | recount met; 2 share findings, below the 3 asked for |
 
+## Every asset has a page (PK2, ADR 0030; 2026-12-06, snapshot 2026-12-05T19:00:50Z, 1 API call)
+
+Built on the host from the stored snapshot (`state/bina-semula.sh`, 0 credits) with image `7c96748-202612061634`.
+
+| Measure | Before (`2b0ea47`) | After (`7c96748`) |
+| --- | --- | --- |
+| HTML pages | 19,204 | 19,206 (+ `/aset/` and `/ms/aset/`) |
+| Site size | 375 MB | 390 MB (+4.0%; target ≤ +5%) |
+| Id index | none | 86 files, 3.6 MB (`/indeks/id/<id // 500>.json`) |
+| Untracked assets that open a page | 0 of 29,907 | 29,907 of 29,907 (client-rendered `/aset/?id=<id>`) |
+
+Live checks on https://aktuari.sasateguh.com:
+
+- `GET /aset/?id=1513` and `/ms/aset/?id=1513`: HTTP 200. The page reads BitConnect from `/indeks/id/3.json`
+  (`untracked`, added 2017-01-20) and leads with "144 of the 830 assets CoinMarketCap added in 2017 are active today
+  (17.3%)"; 357 inactive, 329 untracked (model `census.years`).
+- `GET /api/bukti/999999999` (one live call, 0 credits): HTTP 404, reason `unknown_id`; CoinMarketCap answered
+  HTTP 400, receipt `01ce0714a639`, 2026-12-06T16:39:20Z. Before: HTTP 502 `cmc_error`.
+- PEPE (id 24478): "72 other assets share its quarter, primary tag and chain: 61 active, 11 untracked", the ten
+  closest listed with their status, untracked ones linked to the client page.
+- Browser run (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px; pages `/aset/?id=1513`,
+  `/ms/aset/?id=1513`, `/aset/?id=35737`, `/aset/24478/`, `/ms/aset/24478/`; search to an untracked asset in English
+  and Malay): 26 checks, 0 failed (no sideways overflow, no clipped text, no console errors). That run also showed
+  "bitconnect" listing BITCONNECT2.0 (symbol match, id 27420) above BitConnect; search now lists an exact name first
+  (`6ece9a8`) and the journey checks it. Rerun on image `6ece9a8-202612061644`: 26 checks, 0 failed;
+  "bitconnect" lands on `/aset/?id=1513` (BCC, BitConnect) in English and Malay on all three engines.
+
+Unit tests red on the previous code and green now (12): `test_unknown_id_is_a_404_with_its_receipt`,
+`test_id_index_holds_every_row_in_its_id_bucket`, `test_similar_assets_share_all_groups_and_have_the_nearest_births`,
+`test_similar_statuses_come_from_config_not_from_which_assets_have_a_page`,
+`test_untracked_assets_are_counted_per_quarter_and_per_similarity_group`,
+`test_fixture_matches_the_model_and_is_brute_force_similar`, `test_index_shards_are_small`,
+`test_every_asset_page_leads_with_its_year_added`, `test_search_page_points_to_a_versioned_index_that_exists`,
+`test_the_client_page_holds_every_part_it_may_need`,
+`test_the_similar_list_counts_every_status_and_links_untracked_peers_to_the_client_page`,
+`test_untracked_assets_have_no_static_page_but_are_in_the_id_index`.
+
 ## Findings within one year added and shared symbols (PK3, ADR 0029; snapshot 2026-12-05T19:00:50Z, 0 API calls)
 
 Computed by `aktuari kira` from the stored snapshot (no new call; the one `info?symbol=BTC` call is the PK1 receipt
