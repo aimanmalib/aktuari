@@ -167,6 +167,11 @@
     "page_statuses": [
       "active",
       "inactive"
+    ],
+    "similar_statuses": [
+      "active",
+      "inactive",
+      "untracked"
     ]
   },
   "receipts": {
@@ -175,7 +180,9 @@
   },
   "search": {
     "max_results": 40,
-    "index_dir": "indeks"
+    "index_dir": "indeks",
+    "id_dir": "id",
+    "id_bucket": 500
   },
   "share": {
     "birth_field": "date_added",

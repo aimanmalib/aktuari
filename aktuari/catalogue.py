@@ -18,6 +18,8 @@ from aktuari.cohorts import Grouper
 SCHEMA_VERSION = 2  # 2: `birth` is the share birth date (`share.birth_field`), not the first data point
 FIELDS = ("id", "symbol", "name", "status", "birth", "birth_source", "last", "quarter", "tag", "chain")
 OTHER_SHARD = "other"
+# One row of the id index (ADR 0030): what the client-rendered asset page shows, in this order.
+ID_FIELDS = ("id", "symbol", "name", "status", "birth", "last", "quarter", "tag", "chain")
 
 
 def shard_key(text: str) -> str:
@@ -81,8 +83,9 @@ def check(document: dict) -> list[str]:
 
 class Assets:
     """Catalogue rows by id, and each asset's most similar assets: the same birth quarter, primary tag and chain
-    group, the closest start dates first (PRD K10). Only assets the shares count, and that have a page, can be similar
-    to another. Assets whose status is not in `assets.page_statuses` are found by search but get no page (ADR 0015)."""
+    group, the closest start dates first (PRD K10), of any status in `assets.similar_statuses` (ADR 0030). Assets
+    whose status is not in `assets.page_statuses` get no static page (ADR 0015); the one client-rendered asset page
+    reads them from the id index (`id_shards`)."""
 
     def __init__(self, document: dict, cfg: dict):
         self.cfg = cfg
@@ -91,14 +94,18 @@ class Assets:
         self.count = config.get(cfg, "assets.similar_count")
         excluded = set(config.get(cfg, "share.excluded_statuses"))
         self.page_statuses = frozenset(config.get(cfg, "assets.page_statuses"))
+        similar_statuses = set(config.get(cfg, "assets.similar_statuses"))
         peers: dict[tuple, list[tuple[str, int]]] = defaultdict(list)
         self._left_out: Counter = Counter()
+        self._mix: dict[tuple, Counter] = defaultdict(Counter)
         for row in self.rows:
-            if row["birth"] and row["quarter"] and row["status"] in excluded:
+            if not (row["birth"] and row["quarter"]):
+                continue
+            if row["status"] in excluded:
                 self._left_out[("quarter", row["quarter"])] += 1
-                self._left_out[("group", *self._group(row))] += 1
-            elif row["birth"] and row["quarter"] and self.has_page(row):
+            if row["status"] in similar_statuses:
                 peers[self._group(row)].append((row["birth"], row["id"]))
+                self._mix[self._group(row)][row["status"]] += 1
         for members in peers.values():
             members.sort()
         self._peers = peers
@@ -128,11 +135,15 @@ class Assets:
         own, in no share (PRD K6)."""
         return self._left_out[("quarter", quarter)] if quarter else 0
 
-    def left_out_like(self, asset_id: int) -> int:
-        """How many assets of the asset's similarity group (same quarter, primary tag and chain group) are left out of
-        the shares, so cannot be among its similar assets."""
+    def similar_mix(self, asset_id: int) -> dict[str, int]:
+        """The other assets of the asset's similarity group (same quarter, primary tag and chain group), counted by
+        status in `assets.similar_statuses` order; empty when the asset has no date added (ADR 0030)."""
         row = self.by_id[asset_id]
-        return self._left_out[("group", *self._group(row))] if row["birth"] and row["quarter"] else 0
+        if not (row["birth"] and row["quarter"]):
+            return {}
+        mix = Counter(self._mix.get(self._group(row), Counter()))
+        mix[row["status"]] -= row["status"] in mix
+        return {s: mix[s] for s in config.get(self.cfg, "assets.similar_statuses") if mix[s] > 0}
 
     @staticmethod
     def _group(row: dict) -> tuple:
@@ -157,6 +168,15 @@ class Assets:
                 picked.append(candidate)
         picked.sort()
         return [self.by_id[asset_id] for _, asset_id in picked]
+
+    def id_shards(self) -> dict[str, list[list]]:
+        """Every row by id bucket (`id // search.id_bucket`), for the client-rendered asset page (ADR 0030): a link
+        names only the id, so the page needs a file it can find from the id alone."""
+        size = config.get(self.cfg, "search.id_bucket")
+        out: dict[str, list[list]] = defaultdict(list)
+        for row in self.rows:
+            out[str(row["id"] // size)].append([row[f] if row[f] is not None else "" for f in ID_FIELDS])
+        return dict(out)
 
     def shards(self) -> dict[str, list[list]]:
         """Search index rows by shard: an asset is listed under the first character of its symbol and of its name."""

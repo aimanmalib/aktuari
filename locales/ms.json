@@ -263,7 +263,7 @@
   },
   "search": {
     "title": "Cari aset",
-    "lede": "Taip permulaan simbol atau nama. Indeks merangkumi kesemua {n} aset dalam snapshot ini: aktif, tidak aktif dan tidak dijejak; aset aktif dan tidak aktif mempunyai halaman.",
+    "lede": "Taip permulaan simbol atau nama. Indeks merangkumi kesemua {n} aset dalam snapshot ini: aktif, tidak aktif dan tidak dijejak; setiap aset mempunyai halaman.",
     "label": "Simbol atau nama",
     "placeholder": "cth. BTC",
     "submit": "Cari",
@@ -275,8 +275,7 @@
     "loading": "Memuatkan indeks…",
     "failed": "Indeks tidak dapat dimuatkan. Cuba lagi.",
     "born": "ditambah {date}",
-    "no_birth": "tiada tarikh ditambah",
-    "no_page": "tiada halaman: dikecualikan daripada setiap bahagian"
+    "no_birth": "tiada tarikh ditambah"
   },
   "asset": {
     "cmc_id": "id CoinMarketCap {id}",
@@ -319,11 +318,18 @@
     "proof_reason_cmc_error": "API CoinMarketCap memulangkan ralat untuk panggilan ini.",
     "proof_reason_recorded": "salinan ini berjalan tanpa kunci API, jadi ia memaparkan satu jawapan CoinMarketCap yang dirakam.",
     "quarter_untracked": "serta {n} tidak dijejak, tidak dikira",
-    "similar_untracked": "{n} aset tidak dijejak juga berkongsi ketiga-tiga kumpulan dengan aset ini. Tidak dijejak ialah status penyenaraian tersendiri: aset itu tiada dalam mana-mana bahagian dan tidak disenaraikan di sini.",
-    "similar_untracked_none": "Tiada aset tidak dijejak yang berkongsi ketiga-tiga kumpulan dengan aset ini.",
     "symbol_line": "{n} aset tersenarai lain memakai simbol {symbol}, {active} daripadanya aktif: {link}.",
     "symbol_none": "Tiada aset tersenarai lain memakai simbol {symbol}.",
-    "symbol_link": "senaraikan"
+    "symbol_link": "senaraikan",
+    "year_title": "Ditambah pada {year}: di mana aset tahun itu hari ini",
+    "year_title_none": "Tahun ditambah",
+    "year_none": "CoinMarketCap tidak memberi tarikh ditambah bagi aset ini, jadi ia tidak tergolong dalam mana-mana tahun.",
+    "year_line": "{active} daripada {n} aset yang CoinMarketCap tambah pada {year} aktif hari ini ({share}).",
+    "year_line_few": "{active} daripada {n} aset yang CoinMarketCap tambah pada {year} aktif hari ini: terlalu sedikit untuk bahagian.",
+    "year_inactive_note": "{n} daripadanya tidak aktif di CoinMarketCap. Tidak aktif ialah label yang CoinMarketCap guna sebelum {era}; sejak pertengahan tahun itu ia menyenaraikan aset yang tidak dijejaknya sebagai tidak dijejak.",
+    "year_source": "Satu petak mewakili satu peratus aset tahun itu. Kiraan dari {link}.",
+    "similar_mix": "{n} aset lain berkongsi suku tahun, tag utama dan rantainya: {parts}. Yang paling hampir mengikut tarikh ditambah, apa jua status:",
+    "proof_reason_unknown_id": "CoinMarketCap tidak mengenali id ini (HTTP 400 pada panggilan)."
   },
   "share": {
     "value": "{share} (SK 95% {ci})",
@@ -373,5 +379,15 @@
     "search_link": "senaraikan",
     "caption": "Setiap aset tersenarai (aktif, tidak aktif dan tidak dijejak) pada petikan {date}; simbol dibanding tanpa mengira huruf besar atau kecil. Kiraan berubah dari hari ke hari apabila CoinMarketCap menambah dan melabel semula aset. Sumber: {link}.",
     "source_link": "resit"
+  },
+  "client": {
+    "title": "Aset",
+    "loading": "Membaca aset ini dari indeks…",
+    "missing": "Tiada aset dengan id CoinMarketCap {id} dalam snapshot ini.",
+    "failed": "Indeks tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.",
+    "cmc_id": "id CoinMarketCap {id}",
+    "no_birth": "tiada: dikecualikan daripada bahagian",
+    "no_groups": "Aset ini tiada tarikh ditambah, jadi ia tidak tergolong dalam mana-mana kumpulan.",
+    "noscript": "Halaman ini membaca aset dari indeks dalam pelayar anda dan memerlukan JavaScript. {link} juga memerlukannya."
   }
 }

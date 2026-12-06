@@ -2,6 +2,9 @@
 
 Each entry is `[id, symbol, name, status, birth date or "", chain group key]`: what the result list needs to tell
 assets with the same symbol apart, and nothing else from the catalogue.
+
+The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_bucket` ids, each row in
+`catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
 """
 
 from __future__ import annotations
@@ -10,15 +13,20 @@ import hashlib
 import json
 from pathlib import Path
 
+from aktuari import config
 from aktuari.catalogue import Assets
 
 
+def _text(rows: list[list]) -> str:
+    return json.dumps({"rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
 def render(assets: Assets) -> dict[str, str]:
-    """Shard key -> file text."""
-    return {
-        key: json.dumps({"rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
-        for key, rows in assets.shards().items()
-    }
+    """File key (a shard key, or `<id_dir>/<bucket>` for the id index) -> file text."""
+    files = {key: _text(rows) for key, rows in assets.shards().items()}
+    id_dir = config.get(assets.cfg, "search.id_dir")
+    files.update({f"{id_dir}/{bucket}": _text(rows) for bucket, rows in assets.id_shards().items()})
+    return files
 
 
 def version(files: dict[str, str]) -> str:
@@ -32,4 +40,6 @@ def version(files: dict[str, str]) -> str:
 def write(files: dict[str, str], folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for key, text in files.items():
-        (folder / f"{key}.json").write_text(text, encoding="utf-8")
+        path = folder / f"{key}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")

@@ -32,9 +32,9 @@ Aktuari reads that catalogue through the CoinMarketCap API and turns it into a t
 population. The home page opens with the census: every listed asset counted as active, inactive or untracked, by
 the year CoinMarketCap added it. Each asset also belongs to the quarter CoinMarketCap added it, its primary tag and its chain. For every group the
 site shows the share now inactive on CoinMarketCap, with a 95% Wilson interval, and it reports a finding only when two
-groups of at least 500 assets differ by 10 points or more with intervals apart. You can search any asset and see the
-share for its quarter, tag and chain, and the status of the most similar assets. Every number links to the API calls
-behind it.
+groups of at least 500 assets differ by 10 points or more with intervals apart. Every asset has a page, untracked
+ones included: it opens with how many of the assets added the same year are active today, then the share for its
+quarter, tag and chain, and the status of the most similar assets. Every number links to the API calls behind it.
 
 > **Not financial advice.** Aktuari reports what happened to past listings. It makes no price prediction, does not tell
 > anyone to buy or sell, and labels no coin safe or unsafe. "Inactive on CoinMarketCap" is CoinMarketCap's status flag,

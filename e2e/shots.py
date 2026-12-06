@@ -72,7 +72,7 @@ def serve(folder: Path) -> ThreadingHTTPServer:
 
 
 def slug(path: str) -> str:
-    return path.replace("?q=", "-q-").strip("/").replace("/", "-") or "home"
+    return path.replace("?q=", "-q-").replace("?id=", "-id-").strip("/").replace("/", "-") or "home"
 
 
 def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
@@ -95,13 +95,16 @@ def check_page(page, url: str, shot: Path, errors: list[str]) -> dict:
     return result
 
 
-def run(where: str, shots: Path, require_live_proof: bool = False, symbol: str = SHARED_SYMBOL) -> int:
+def run(
+    where: str, shots: Path, require_live_proof: bool = False, symbol: str = SHARED_SYMBOL, untracked: str = ""
+) -> int:
     shots.mkdir(parents=True, exist_ok=True)
     src = sources.source(where)
     server = serve(src.root) if isinstance(src, sources.Folder) else None
     base = f"http://127.0.0.1:{server.server_address[1]}" if server else src.base
     paths_all = sources.pages(src, symbol)
     proof_page = next(p for p in paths_all if p.startswith("/aset/"))
+    untracked = untracked or sources.untracked_row(sources.index_rows(src))[1]
     results = []
     with sync_playwright() as p:
         runs = [
@@ -124,6 +127,7 @@ def run(where: str, shots: Path, require_live_proof: bool = False, symbol: str =
                 results.append(result)
             if not dark:
                 journeys = [functools.partial(flows.search_flow, page, base, prefix, symbol) for prefix in ("", "/ms")]
+                journeys += [functools.partial(flows.client_flow, page, base, p, untracked) for p in ("", "/ms")]
                 journeys.append(functools.partial(flows.lang_flow, page, base, LANG_CHECK_PAGE))
                 journeys += [functools.partial(flows.home_flow, page, base, prefix) for prefix in ("", "/ms")]
                 if server is None:
@@ -155,8 +159,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("shots", type=Path, help="folder for the screenshots")
     parser.add_argument("--require-live-proof", action="store_true", help="the proof button must get HTTP 200")
     parser.add_argument("--symbol", default=SHARED_SYMBOL, help="a symbol several assets share (real data: PEPE)")
+    parser.add_argument(
+        "--untracked", default="", help="a search that finds an untracked asset (real data: bitconnect)"
+    )
     args = parser.parse_args(argv)
-    return run(args.where, args.shots, args.require_live_proof, args.symbol)
+    return run(args.where, args.shots, args.require_live_proof, args.symbol, args.untracked)
 
 
 if __name__ == "__main__":

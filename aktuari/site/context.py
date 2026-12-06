@@ -15,6 +15,7 @@ PATHS = {
     "home": "",
     "search": "cari/",
     "asset": "aset/{slug}/",
+    "asset_client": "aset/",
     "cohorts": "kohort/",
     "cohort": "kohort/{slug}/",
     "fate": "nasib/",
@@ -27,7 +28,7 @@ PATHS = {
 }
 # Pages listed in the navigation; a detail page marks its index page as current.
 NAV = ("home", "search", "cohorts", "fate", "findings", "method", "receipts", "feedback")
-PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search"}
+PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search", "asset_client": "search"}
 DATA_ANCHOR = "data"
 FATE_ANCHOR = "fate-finding"  # the fate finding's row on the fate page (aktuari.fate.finding)
 DOWNLOADS = "data/"

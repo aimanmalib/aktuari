@@ -172,6 +172,54 @@ h1 .sym {
   vertical-align: 0.05em;
 }
 
+/* The year strip every asset page leads with (ADR 0030): the home census at the scale of one year added, one square
+   per percent of that year's assets in status order; untracked squares stay pale. Static: no fill animation here. */
+.year .year-line {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  max-width: var(--measure);
+  margin: 0 0 calc(var(--jarak-unit) * 2);
+}
+.year-field {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 30rem;
+}
+.year-field i,
+.year-keys i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--untracked);
+}
+.year-field i.a,
+.year-keys i.a {
+  background: var(--active);
+}
+.year-field i.x,
+.year-keys i.x {
+  background: var(--inactive);
+}
+.year-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--jarak-unit) * 0.75) calc(var(--jarak-unit) * 2.5);
+  margin: calc(var(--jarak-unit) * 1.5) 0 0;
+  font-size: 0.92rem;
+}
+.year-keys .key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-unit);
+}
+.year-keys i {
+  width: calc(var(--jarak-unit) * 1.5);
+}
+/* The client-rendered page shows nothing of the asset until its row is read. */
+.client[hidden] {
+  display: none;
+}
+
 @media (max-width: 520px) {
   /* The odds table becomes one block per group: label, then each figure under its own heading. */
   .odds thead {

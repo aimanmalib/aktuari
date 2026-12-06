@@ -142,13 +142,19 @@ class ProofTest(unittest.TestCase):
             self.assertEqual((status, doc["reason"]), (503, "no_key"))
             self.assertEqual(fake.requests, [])
 
-    def test_cmc_error_is_reported_with_its_receipt(self):
+    def test_unknown_id_is_a_404_with_its_receipt(self):
         error = (400, envelope(None, error_code=400, error_message='Invalid value for "id": "999999999"'), {})
         with FakeCMC([key_info(400000), error]) as fake:
             status, doc = self.make(fake).lookup("999999999", "v")
-        self.assertEqual((status, doc["reason"]), (502, "cmc_error"))
+        self.assertEqual((status, doc["reason"]), (404, "unknown_id"))
         self.assertEqual((doc["receipt"]["http_status"], doc["receipt"]["error_code"]), (400, 400))
         self.assertNotIn("excerpt", doc)
+
+    def test_cmc_server_error_is_reported_with_its_receipt(self):
+        with FakeCMC([key_info(400000), (500, envelope(None, error_code=500), {})]) as fake:
+            status, doc = self.make(fake).lookup("1", "v")
+        self.assertEqual((status, doc["reason"]), (502, "cmc_error"))
+        self.assertEqual(doc["receipt"]["http_status"], 500)
 
     def test_cmc_error_falls_back_to_last_answer(self):
         with FakeCMC([key_info(400000), info_reply(), (500, envelope(None, error_code=500), {})]) as fake:

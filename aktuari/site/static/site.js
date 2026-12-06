@@ -82,10 +82,11 @@
 
     function item(row) {
       var li = document.createElement("li");
+      // Assets without a static page open the one client-rendered asset page (ADR 0030).
       var paged = data.paged.indexOf(row[3]) !== -1;
-      var link = document.createElement(paged ? "a" : "span");
+      var link = document.createElement("a");
       link.className = "head";
-      if (paged) link.href = data.asset.replace("{id}", row[0]);
+      link.href = (paged ? data.asset : data.client).replace("{id}", row[0]);
       var sym = document.createElement("span");
       sym.className = "sym";
       sym.textContent = row[1];
@@ -99,7 +100,6 @@
       meta.className = "meta";
       var born = row[4] ? data.text.born.replace("{date}", row[4]) : data.text.no_birth;
       var facts = [born, data.chains[row[5]] || row[5], "#" + row[0]];
-      if (!paged) facts.push(data.text.no_page);
       meta.textContent = facts.join(" · ");
       var state = document.createElement("span");
       state.className = "status status-" + (data.status[row[3]] ? row[3] : "unknown");

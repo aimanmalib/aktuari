@@ -27,18 +27,21 @@ from aktuari import cmc, recorded
 from aktuari import config as cfgmod
 
 LIVE, CACHED = "live", "cached"
-FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR = (
+FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR, UNKNOWN_ID = (
     "fresh_cache",
     "rate_limit_ip",
     "rate_limit_global",
     "credit_floor",
     "no_key",
     "cmc_error",
+    "unknown_id",
 )
-REASONS = (FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR)
+REASONS = (FRESH, RATE_IP, RATE_GLOBAL, CREDIT_FLOOR, NO_KEY, CMC_ERROR, UNKNOWN_ID)
 WINDOW_SECONDS = 60.0
 # HTTP status for an error document when nothing is cached for the id.
-STATUS_FOR = {RATE_IP: 429, RATE_GLOBAL: 429, CREDIT_FLOOR: 503, NO_KEY: 503, CMC_ERROR: 502}
+STATUS_FOR = {RATE_IP: 429, RATE_GLOBAL: 429, CREDIT_FLOOR: 503, NO_KEY: 503, CMC_ERROR: 502, UNKNOWN_ID: 404}
+# The only parameter we send is the id, so HTTP 400 from CoinMarketCap means it does not know the id (ADR 0030).
+UNKNOWN_ID_HTTP = 400
 
 
 @dataclass(frozen=True)
@@ -131,7 +134,8 @@ class Proof:
             try:
                 response = self._call(self._endpoint, {"id": asset_id})
             except cmc.CMCError as exc:
-                return self._refused(asset_id, entry, now, CMC_ERROR, exc.receipt)
+                unknown = exc.receipt is not None and exc.receipt.http_status == UNKNOWN_ID_HTTP
+                return self._refused(asset_id, entry, now, UNKNOWN_ID if unknown else CMC_ERROR, exc.receipt)
         document = self._document(asset_id, response)
         with self._lock:
             self._remember(asset_id, Entry(now, document))

@@ -70,12 +70,20 @@ def links(src, section: str) -> list[str]:
 
 def asset_pages(src, symbol: str) -> list[str]:
     """A search with results, one asset with a page that shares the symbol, one active asset with similar assets, one
-    other inactive asset. Untracked assets have no page (ADR 0015)."""
+    other inactive asset, and one untracked asset on the client-rendered page (ADR 0015, 0030)."""
     rows = index_rows(src)
     shared = next(r for r in rows if r[1] == symbol and src.read(f"/aset/{r[0]}/"))
     active = next(r for r in rows if r[3] == "active" and 'class="peers"' in (src.read(f"/aset/{r[0]}/") or ""))
     inactive = next(r for r in rows if r[3] == "inactive" and r is not shared)
-    return [f"/cari/?q={symbol}"] + [f"/aset/{r[0]}/" for r in (shared, active, inactive)]
+    untracked = untracked_row(rows)
+    return (
+        [f"/cari/?q={symbol}"] + [f"/aset/{r[0]}/" for r in (shared, active, inactive)] + [f"/aset/?id={untracked[0]}"]
+    )
+
+
+def untracked_row(rows: list[list]) -> list:
+    """The first untracked asset with a date added: it has no static page, only the client-rendered one (ADR 0030)."""
+    return next(r for r in rows if r[3] == "untracked" and r[4])
 
 
 HERE_MARK = re.compile(r'<g class="share-mark is-here">.*?</g>', re.S)

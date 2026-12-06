@@ -10,14 +10,15 @@ from urllib.parse import quote
 from aktuari import config, recorded
 from aktuari import proof as proofmod
 from aktuari.cohorts import DIMENSIONS
+from aktuari.site import pages_client
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
 
 STATUSES = ("active", "inactive", "untracked")
-SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth", "no_page")
+SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth")
 
 
-def _status(ctx: Context, status: str | None) -> str:
+def status_badge(ctx: Context, status: str | None) -> str:
     key = status if status in STATUSES else "unknown"
     dot = '<span class="dot" aria-hidden="true"></span>'
     return f'<span class="status status-{key}">{dot}{ctx.t(f"asset.status_{key}")}</span>'
@@ -29,6 +30,13 @@ def _asset(ctx: Context) -> dict:
 
 def asset_href(ctx: Context, asset_id: int | str) -> str:
     return ctx.href("asset", slug=str(asset_id))
+
+
+def any_asset_href(ctx: Context, row: dict) -> str:
+    """The static page of an asset that has one, else the client-rendered page for its id (ADR 0030)."""
+    if ctx.assets.has_page(row):
+        return asset_href(ctx, row["id"])
+    return f"{ctx.href('asset_client')}?id={row['id']}"
 
 
 def search_box(ctx: Context, autofocus: bool = False) -> str:
@@ -57,6 +65,7 @@ def search(ctx: Context) -> str:
     setup = {
         "index": f"/{config.get(ctx.cfg, 'search.index_dir')}/{{key}}.json?v={ctx.index_version}",
         "asset": asset_href(ctx, "{id}"),
+        "client": ctx.href("asset_client") + "?id={id}",
         "max": config.get(ctx.cfg, "search.max_results"),
         "paged": sorted(ctx.assets.page_statuses),
         "chains": {k: _plain(v) for k, v in chains.items()},
@@ -91,7 +100,7 @@ def asset_title(ctx: Context) -> str:
 
 def _facts(ctx: Context, row: dict) -> str:
     t = ctx.t
-    items = [(t("asset.fact_status"), _status(ctx, row["status"]))]
+    items = [(t("asset.fact_status"), status_badge(ctx, row["status"]))]
     if row["birth"]:
         source = f' <span class="muted">({esc(row["birth_source"] or "")})</span>' if row["birth_source"] else ""
         items.append((t("asset.fact_birth"), ctx.num(row["birth"]) + source))
@@ -110,7 +119,7 @@ def _facts(ctx: Context, row: dict) -> str:
     return "".join(f"<div><dt>{term}</dt><dd>{value}</dd></div>" for term, value in items)
 
 
-def _odds_row(ctx: Context, dimension: str, key: str | None) -> str:
+def odds_row(ctx: Context, dimension: str, key: str | None) -> str:
     entry = ctx.share_group(dimension, key) if key else None
     if entry is None:
         return ""
@@ -135,10 +144,13 @@ def _odds_row(ctx: Context, dimension: str, key: str | None) -> str:
 
 
 def _odds(ctx: Context, row: dict) -> str:
+    rows = "".join(odds_row(ctx, d, row[d]) for d in DIMENSIONS)
+    return odds_table(ctx, rows) if rows else f"<p>{ctx.t('asset.odds_none')}</p>"
+
+
+def odds_table(ctx: Context, rows: str) -> str:
+    """The group-share table; the client-rendered page fills its body from <template> rows (ADR 0030)."""
     t = ctx.t
-    rows = "".join(_odds_row(ctx, d, row[d]) for d in DIMENSIONS)
-    if not rows:
-        return f"<p>{t('asset.odds_none')}</p>"
     source = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
     return f"""<div class="scroll" tabindex="0" role="region" aria-labelledby="a-odds">
   <table class="groups odds">
@@ -151,28 +163,34 @@ def _odds(ctx: Context, row: dict) -> str:
 def _similar(ctx: Context, row: dict) -> str:
     t = ctx.t
     peers = ctx.assets.similar(row["id"])
-    left_out = ctx.assets.left_out_like(row["id"])
-    note = t("asset.similar_untracked", n=ctx.num(integer(left_out))) if left_out else t("asset.similar_untracked_none")
-    caption = f'<p class="caption">{note}</p>'
     if not peers:
-        return f"<p>{t('asset.similar_none')}</p>{caption}"
+        return f"<p>{t('asset.similar_none')}</p>"
     items = []
     for peer in peers:
         last = f" · {t('asset.last_short', date=esc(peer['last']))}" if peer["last"] else ""
         items.append(
-            f'<li><a href="{asset_href(ctx, peer["id"])}"><span class="sym">{esc(peer["symbol"])}</span> '
+            f'<li><a href="{any_asset_href(ctx, peer)}"><span class="sym">{esc(peer["symbol"])}</span> '
             f'<span class="name">{esc(peer["name"])}</span></a>'
             f'<span class="meta">{t("asset.born_short", date=esc(peer["birth"]))}{last}</span>'
-            f"{_status(ctx, peer['status'])}</li>"
+            f"{status_badge(ctx, peer['status'])}</li>"
         )
-    return f'<ol class="peers">{"".join(items)}</ol>{caption}'
+    return f'<p class="mix">{_mix(ctx, row)}</p><ol class="peers">{"".join(items)}</ol>'
+
+
+def _mix(ctx: Context, row: dict) -> str:
+    """How the whole similarity group stands, every status counted (ADR 0030): «21 assets share its quarter, tag and
+    chain: 10 active, 11 untracked»."""
+    t = ctx.t
+    mix = ctx.assets.similar_mix(row["id"])
+    parts = ", ".join(f"{ctx.num(integer(n))} {t('home.census_' + s)}" for s, n in mix.items())
+    return t("asset.similar_mix", n=ctx.num(integer(sum(mix.values()))), parts=parts)
 
 
 # Why a live call was not made, as the proof endpoint names it.
 PROOF_REASONS = (*proofmod.REASONS, recorded.RECORDED)
 
 
-def _proof(ctx: Context, row: dict) -> str:
+def proof_section(ctx: Context, asset_id: int | str) -> str:
     """The live-call button; site.js states in words whether the reply is live or cached, and why."""
     t = ctx.t
     minutes = config.get(ctx.cfg, "proof.cache_seconds") // 60
@@ -183,7 +201,7 @@ def _proof(ctx: Context, row: dict) -> str:
         name: raw(f"asset.proof_reason_{name}").replace("{minutes}", str(minutes)) for name in PROOF_REASONS
     }
     data = json.dumps(words, ensure_ascii=False).replace("</", "<\\/")
-    return f"""<section class="proof" aria-labelledby="a-proof" data-proof="/api/bukti/{esc(row["id"])}">
+    return f"""<section class="proof" aria-labelledby="a-proof" data-proof="/api/bukti/{esc(asset_id)}">
   <h2 id="a-proof">{t("asset.proof_title")}</h2>
   <p>{t("asset.proof_text", minutes=minutes)}</p>
   <button type="button" class="proof-run">{t("asset.proof_button")}</button>
@@ -216,6 +234,7 @@ def asset(ctx: Context) -> str:
   <h1 id="a-title"><span class="sym">{esc(row["symbol"])}</span> <span class="name">{esc(row["name"])}</span></h1>
   <p class="lede">{t(lede_key)}</p>
 </section>
+{pages_client.year_section(ctx, row["birth"])}
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{_facts(ctx, row)}</dl>
@@ -230,5 +249,5 @@ def asset(ctx: Context) -> str:
   <p>{t("asset.similar_text")}</p>
   {_similar(ctx, row)}
 </section>
-{_proof(ctx, row)}
+{proof_section(ctx, row["id"])}
 """

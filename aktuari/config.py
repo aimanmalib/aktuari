@@ -179,10 +179,13 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "paths.rankings_raw_dir": str,
     "assets.similar_count": int,
     "assets.page_statuses": list,
+    "assets.similar_statuses": list,
     "receipts.open_up_to": int,
     "receipts.rows_per_endpoint": int,
     "search.max_results": int,
     "search.index_dir": str,
+    "search.id_dir": str,
+    "search.id_bucket": int,
 }
 
 TIMESTAMP_KEYS = ("refresh.basic_from", "refresh.uptime_monitor_until")

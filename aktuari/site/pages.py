@@ -6,6 +6,7 @@ from aktuari import config
 from aktuari.catalogue import Assets
 from aktuari.site import (
     pages_assets,
+    pages_client,
     pages_cohorts,
     pages_fate,
     pages_groups,
@@ -106,6 +107,7 @@ PAGES = {
     "home": pages_home.home,
     "search": pages_assets.search,
     "asset": pages_assets.asset,
+    "asset_client": pages_client.page,
     "cohorts": pages_cohorts.cohorts,
     "cohort": pages_cohorts.cohort,
     "fate": pages_fate.fate,
@@ -120,6 +122,7 @@ TITLES = {
     "cohort": pages_cohorts.cohort_title,
     "finding": pages_groups.finding_title,
     "asset": pages_assets.asset_title,
+    "asset_client": lambda ctx: ctx.t("client.title"),
     "home": lambda ctx: pages_home.headline(ctx, linked=False),
     "symbols": lambda ctx: pages_symbols.headline(ctx, linked=False),
 }
@@ -127,11 +130,13 @@ TITLES = {
 
 def instances(document: dict, assets: Assets | None = None) -> list[tuple[str, str]]:
     """Every (page, slug) the model calls for: one page per share group and per finding, one per catalogue asset whose
-    status gets a page (when there is a catalogue), one of each other page."""
+    status gets a page and the client-rendered asset page (when there is a catalogue), one of each other page."""
     out = []
     for page, path in PATHS.items():
         if page == "asset":
             out += [(page, str(row["id"])) for row in (assets.paged() if assets else [])]
+        elif page == "asset_client":
+            out += [(page, "")] if assets else []
         elif page == "cohort":
             out += [(page, slug) for slug in pages_cohorts.instances(document)]
         elif page == "finding":

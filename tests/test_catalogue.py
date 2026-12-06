@@ -84,24 +84,25 @@ class BuildTest(unittest.TestCase):
     def test_similar_assets_share_all_groups_and_have_the_nearest_births(self):
         births = ["2021-01-01", "2021-01-05", "2021-01-09", "2021-02-01", "2021-02-02", "2021-03-30"]
         assets = [asset(i + 1, b) for i, b in enumerate(births)]
-        assets.append(asset(20, "2021-01-06", "untracked"))  # left out of the shares: never listed as similar
+        assets.append(asset(20, "2021-01-06", "untracked"))  # in no share, but a similar asset all the same (ADR 0030)
         assets.append(asset(21, "2021-01-06", chain="c1"))  # another chain group
         assets.append(asset(22, "2021-04-01"))  # another quarter
         assets.append(asset(23, None))
         cfg = {**self.cfg, "assets": {**self.cfg["assets"], "similar_count": 3}}
         found = catalogue.Assets(self.document(assets), cfg)
-        self.assertEqual([r["id"] for r in found.similar(2)], [1, 3, 4])
+        self.assertEqual([r["id"] for r in found.similar(2)], [1, 20, 3])
         self.assertEqual([r["id"] for r in found.similar(6)], [3, 4, 5])
         self.assertEqual([r["id"] for r in found.similar(20)], [1, 2, 3])
         self.assertEqual(found.similar(21), [])
         self.assertEqual(found.similar(23), [])
 
-    def test_only_assets_with_a_page_are_listed_as_similar(self):
-        assets = [asset(1, "2021-01-01"), asset(2, "2021-01-02", "inactive"), asset(3, "2021-01-03")]
-        cfg = {**self.cfg, "assets": {**self.cfg["assets"], "page_statuses": ["active"]}}
-        found = catalogue.Assets(self.document(assets), cfg)
+    def test_similar_statuses_come_from_config_not_from_which_assets_have_a_page(self):
+        assets = [asset(1, "2021-01-01"), asset(2, "2021-01-02", "untracked"), asset(3, "2021-01-03")]
+        found = catalogue.Assets(self.document(assets), self.cfg)
         self.assertEqual([r["id"] for r in found.paged()], [1, 3])
-        self.assertEqual([r["id"] for r in found.similar(1)], [3])
+        self.assertEqual([r["id"] for r in found.similar(1)], [2, 3])
+        cfg = {**self.cfg, "assets": {**self.cfg["assets"], "similar_statuses": ["active"]}}
+        self.assertEqual([r["id"] for r in catalogue.Assets(self.document(assets), cfg).similar(1)], [3])
 
     def test_untracked_assets_are_counted_per_quarter_and_per_similarity_group(self):
         assets = [asset(1, "2021-01-01"), asset(2, "2021-02-01", "inactive")]
@@ -114,10 +115,21 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(found.left_out_in_quarter(quarter), 3)
         self.assertEqual(found.left_out_in_quarter(found.by_id[13]["quarter"]), 1)
         self.assertEqual(found.left_out_in_quarter(None), 0)
-        self.assertEqual(found.left_out_like(1), 2)
-        self.assertEqual(found.left_out_like(2), 2)
-        self.assertEqual(found.left_out_like(12), 1)
-        self.assertEqual(found.left_out_like(14), 0)
+        # The whole similarity group by status, the asset itself left out (ADR 0030).
+        self.assertEqual(found.similar_mix(1), {"inactive": 1, "untracked": 2})
+        self.assertEqual(found.similar_mix(10), {"active": 1, "inactive": 1, "untracked": 1})
+        self.assertEqual(found.similar_mix(12), {})
+        self.assertEqual(found.similar_mix(14), {})
+
+    def test_id_index_holds_every_row_in_its_id_bucket(self):
+        doc = self.document([asset(5, "2021-01-01"), asset(1513, "2017-01-02", "untracked"), asset(1999, None)])
+        cfg = {**self.cfg, "search": {**self.cfg["search"], "id_bucket": 1000}}
+        shards = catalogue.Assets(doc, cfg).id_shards()
+        self.assertEqual(sorted(shards), ["0", "1"])
+        self.assertEqual([r[0] for r in shards["1"]], [1513, 1999])
+        row = dict(zip(catalogue.ID_FIELDS, shards["1"][0], strict=True))
+        self.assertEqual((row["status"], row["birth"], row["quarter"]), ("untracked", "2017-01-02", "2017-q1"))
+        self.assertEqual(shards["1"][1][4:7], ["", "", ""])
 
     def test_search_entries_carry_only_what_the_result_list_shows(self):
         doc = self.document([asset(1, "2021-01-01", symbol="$AB"), asset(2, None, symbol="xy")])
@@ -142,7 +154,7 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(len(doc["rows"]), fixture_model["counts"]["assets"])
         found = catalogue.Assets(doc, self.cfg)
         self.assertGreater(sum(1 for r in found.rows if r["symbol"] == make_site_fixture.SHARED_SYMBOL), 1)
-        excluded = config.get(self.cfg, "share.excluded_statuses")
+        similar_statuses = config.get(self.cfg, "assets.similar_statuses")
         for row in found.rows[:300]:
             if not row["birth"]:
                 continue
@@ -151,7 +163,7 @@ class FixtureTest(unittest.TestCase):
                 for r in found.rows
                 if r["id"] != row["id"]
                 and r["birth"]
-                and r["status"] not in excluded
+                and r["status"] in similar_statuses
                 and (r["quarter"], r["tag"], r["chain"]) == (row["quarter"], row["tag"], row["chain"])
             ]
             born = date.fromisoformat(row["birth"])
@@ -163,5 +175,7 @@ class FixtureTest(unittest.TestCase):
         files = search_index.render(catalogue.Assets(json.loads(self.text), self.cfg))
         sizes = {key: len(text.encode("utf-8")) for key, text in files.items()}
         print(f"\nsearch index: {len(sizes)} shards, largest {max(sizes.values())} bytes", file=sys.stderr)
-        self.assertEqual(set(sizes), set(catalogue.shard_keys()))
+        id_dir = config.get(self.cfg, "search.id_dir") + "/"
+        self.assertEqual({k for k in sizes if not k.startswith(id_dir)}, set(catalogue.shard_keys()))
+        self.assertTrue(any(k.startswith(id_dir) for k in sizes))
         self.assertLess(max(sizes.values()), 64 * 1024)

@@ -263,7 +263,7 @@
   },
   "search": {
     "title": "Find an asset",
-    "lede": "Type the start of a symbol or name. The index covers all {n} assets in this snapshot, active, inactive and untracked; active and inactive assets have a page.",
+    "lede": "Type the start of a symbol or name. The index covers all {n} assets in this snapshot, active, inactive and untracked; every asset has a page.",
     "label": "Symbol or name",
     "placeholder": "e.g. BTC",
     "submit": "Search",
@@ -275,8 +275,7 @@
     "loading": "Loading the index…",
     "failed": "The index could not be loaded. Try again.",
     "born": "added {date}",
-    "no_birth": "no date added",
-    "no_page": "no page: left out of every share"
+    "no_birth": "no date added"
   },
   "asset": {
     "cmc_id": "CoinMarketCap id {id}",
@@ -319,11 +318,18 @@
     "proof_reason_cmc_error": "the CoinMarketCap API returned an error for this call.",
     "proof_reason_recorded": "this copy runs without an API key, so it shows one recorded CoinMarketCap response.",
     "quarter_untracked": "plus {n} untracked, not counted",
-    "similar_untracked": "{n} untracked assets also share all three groups with this one. Untracked is a listing status of its own: those assets are in no share and are not listed here.",
-    "similar_untracked_none": "No untracked asset shares all three groups with this one.",
     "symbol_line": "{n} other listed assets use the symbol {symbol}, {active} of them active: {link}.",
     "symbol_none": "No other listed asset uses the symbol {symbol}.",
-    "symbol_link": "list them"
+    "symbol_link": "list them",
+    "year_title": "Added in {year}: where that year's assets are today",
+    "year_title_none": "Year added",
+    "year_none": "CoinMarketCap gives no date added for this asset, so it belongs to no year.",
+    "year_line": "{active} of the {n} assets CoinMarketCap added in {year} are active today ({share}).",
+    "year_line_few": "{active} of the {n} assets CoinMarketCap added in {year} are active today: too few for a share.",
+    "year_inactive_note": "{n} of them are inactive on CoinMarketCap. Inactive is a label CoinMarketCap used before {era}; it has listed the assets it does not track as untracked since the middle of that year.",
+    "year_source": "One square stands for one percent of the year's assets. Counts from {link}.",
+    "similar_mix": "{n} other assets share its quarter, primary tag and chain: {parts}. The closest by date added, any status:",
+    "proof_reason_unknown_id": "CoinMarketCap does not know this id (HTTP 400 on the call)."
   },
   "share": {
     "value": "{share} (95% CI {ci})",
@@ -373,5 +379,15 @@
     "search_link": "list them",
     "caption": "Every listed asset (active, inactive and untracked) at the snapshot of {date}; symbols compared without regard to case. The counts change from day to day as CoinMarketCap adds and relabels assets. Source: {link}.",
     "source_link": "receipts"
+  },
+  "client": {
+    "title": "Asset",
+    "loading": "Reading this asset from the index…",
+    "missing": "No asset with CoinMarketCap id {id} is in this snapshot.",
+    "failed": "The index could not be loaded. Reload the page to try again.",
+    "cmc_id": "CoinMarketCap id {id}",
+    "no_birth": "none: left out of the shares",
+    "no_groups": "This asset has no date added, so it belongs to no group.",
+    "noscript": "This page reads the asset from the index in your browser and needs JavaScript. {link} also needs it."
   }
 }

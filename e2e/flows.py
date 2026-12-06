@@ -28,6 +28,31 @@ def search_flow(page, base: str, prefix: str, symbol: str) -> dict:
     return result
 
 
+def client_flow(page, base: str, prefix: str, query: str) -> dict:
+    """Search for an asset without a static page, follow the untracked result to /aset/?id=, and read the filled-in
+    page: its symbol, its year strip and no sideways overflow (ADR 0030)."""
+    page.goto(f"{base}{prefix}/cari/", wait_until="networkidle")
+    page.locator(".search input").first.fill(query)
+    result = {"url": f"{prefix}/cari/ type {query} -> untracked", "landed": ""}
+    try:
+        page.wait_for_function("document.querySelector('.results li .status-untracked')", timeout=8000)
+        page.locator(".results li:has(.status-untracked) a").first.click()
+        page.wait_for_url(f"**{prefix}/aset/?id=*", timeout=8000)
+        page.wait_for_selector('[data-isi="body"]:not([hidden]) .year-line', timeout=8000)
+        result["landed"] = page.url.removeprefix(base)
+        result["symbol"] = page.locator("h1 .sym").inner_text()
+        result["year_line"] = page.locator(".year-line").inner_text()
+        result["status"] = page.locator('[data-isi="status"]').inner_text()
+        width = page.evaluate(OVERFLOW_JS)
+        result["overflow"] = width[0] > width[1]
+    except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
+        result["error"] = str(exc).splitlines()[0]
+    result["ok"] = (
+        bool(result.get("year_line")) and result.get("symbol", "").lower() != "" and not result.get("overflow")
+    )
+    return result
+
+
 def lang_flow(page, base: str, other_page: str) -> dict:
     """Choose Malay on the home page, open another English URL and land on its Malay page; then switch back."""
     result = {"url": f"language choice remembered via {other_page}", "steps": []}

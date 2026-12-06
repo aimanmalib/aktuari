@@ -98,18 +98,52 @@ class AssetPagesTest(unittest.TestCase):
             self.assertEqual(data["asset"], f"{prefix}/aset/{{id}}/")
             self.assertTrue({row["chain"] for row in self.assets.rows} <= set(data["chains"]))
             self.assertEqual(data["paged"], sorted(config.get(self.cfg, "assets.page_statuses")))
-            self.assertIn("no page" if not prefix else "tiada halaman", data["text"]["no_page"])
+            self.assertEqual(data["client"], f"{prefix}/aset/?id={{id}}")
+            self.assertNotIn("no_page", data["text"])
         for key, text in files.items():
             self.assertEqual((self.out / "indeks" / f"{key}.json").read_text(encoding="utf-8"), text)
 
-    def test_untracked_assets_are_searchable_but_have_no_page(self):
+    def test_untracked_assets_have_no_static_page_but_are_in_the_id_index(self):
         row = self.pick(lambda r: r["status"] == "untracked")
         self.assertFalse(self.assets.has_page(row))
         self.assertFalse((self.out / "aset" / str(row["id"])).exists())
         files = search_index.render(self.assets)
         listed = {entry[0] for text in files.values() for entry in json.loads(text)["rows"]}
         self.assertIn(row["id"], listed)
-        self.assertNotIn(row["id"], {r["id"] for r in self.assets.paged()})
+        bucket = row["id"] // config.get(self.cfg, "search.id_bucket")
+        by_id = json.loads((self.out / "indeks" / "id" / f"{bucket}.json").read_text(encoding="utf-8"))["rows"]
+        self.assertEqual(next(r for r in by_id if r[0] == row["id"])[3], "untracked")
+
+    def test_the_client_page_holds_every_part_it_may_need(self):
+        years = [str(y["year"]) for y in self.model["census"]["years"]]
+        groups = [f"{d}:{g['key']}" for d, rows in self.model["share"]["groups"].items() for g in rows]
+        for prefix in ("", "/ms"):
+            text = self.read(f"{prefix}/aset/")
+            data = json.loads(re.search(r'class="client-data">(.*?)</script>', text, re.S).group(1))
+            self.assertEqual(data["index"].split("?v=")[0], "/indeks/id/{bucket}.json")
+            self.assertEqual(data["asset"], f"{prefix}/aset/{{id}}/")
+            self.assertEqual(data["dimensions"], ["quarter", "tag", "chain"])
+            self.assertEqual(re.findall(r'<template data-year="(\d+)">', text), years)
+            self.assertEqual(sorted(re.findall(r'<template data-odds="([^"]+)">', text)), sorted(groups))
+            for status in ("active", "inactive", "untracked", "unknown"):
+                self.assertIn(f'<template data-lede="{status}">', text)
+            self.assertRegex(text, r'<script src="/static/asset-client\.js\?v=[0-9a-f]{12}" defer>')
+            self.assertIn('data-proof="/api/bukti/"', text)
+
+    def test_every_asset_page_leads_with_its_year_added(self):
+        row = self.pick(lambda r: r["status"] == "active" and r["birth"])
+        year = next(y for y in self.model["census"]["years"] if str(y["year"]) == row["birth"][:4])
+        text = self.read(f"/aset/{row['id']}/")
+        self.assertLess(text.index('id="a-year"'), text.index('id="a-facts"'))
+        section = text.split('id="a-year"')[1].split("</section>")[0]
+        line = re.sub(r"<[^>]+>", "", section.split('class="year-line">')[1].split("</p>")[0])
+        self.assertIn(f"{year['active']:,} of the {year['n']:,} assets CoinMarketCap added in {year['year']}", line)
+        self.assertEqual(section.count("<i"), 100 + 3)  # one square per percent, plus the three key swatches
+        for status in ("active", "inactive", "untracked"):
+            self.assertIn(f">{year['by_status'][status]:,}</a>", section)
+        self.assertIn("Inactive is a label CoinMarketCap used before", section)
+        no_birth = self.pick(lambda r: r["birth"] is None and self.assets.has_page(r))
+        self.assertIn("belongs to no year", self.read(f"/aset/{no_birth['id']}/"))
 
     def test_home_has_the_search_form(self):
         self.assertIn('<form class="finder" role="search" action="/cari/"', self.read("/"))
@@ -152,11 +186,18 @@ class AssetPagesTest(unittest.TestCase):
             self.assertIn(f'href="{prefix}/kohort/quarter-{row["quarter"]}/"', quarter_row)
             self.assertRegex(quarter_row, rf'class="left-out">[^<]*<a class="num"[^>]*>{n:,}</a> {words}')
 
-    def test_the_similar_list_says_how_many_untracked_assets_share_its_groups(self):
-        row = self.pick(lambda r: r["status"] in ("active", "inactive") and self.assets.left_out_like(r["id"]))
-        n = self.assets.left_out_like(row["id"])
-        text = self.read(f"/aset/{row['id']}/")
-        similar = text.split('id="a-similar"')[1].split("</section>")[0]
-        self.assertRegex(similar, rf'<p class="caption"><a class="num"[^>]*>{n:,}</a> untracked assets also share')
-        lone = self.pick(lambda r: r["status"] in ("active", "inactive") and not self.assets.left_out_like(r["id"]))
-        self.assertIn("No untracked asset shares all three groups", self.read(f"/aset/{lone['id']}/"))
+    def test_the_similar_list_counts_every_status_and_links_untracked_peers_to_the_client_page(self):
+        row = self.pick(
+            lambda r: (
+                self.assets.has_page(r)
+                and "untracked" in self.assets.similar_mix(r["id"])
+                and any(p["status"] == "untracked" for p in self.assets.similar(r["id"]))
+            )
+        )
+        mix = self.assets.similar_mix(row["id"])
+        similar = self.read(f"/aset/{row['id']}/").split('id="a-similar"')[1].split("</section>")[0]
+        caption = re.sub(r"<[^>]+>", "", similar.split('class="mix">')[1].split("</p>")[0])
+        parts = ", ".join(f"{n:,} {'inactive on CoinMarketCap' if s == 'inactive' else s}" for s, n in mix.items())
+        self.assertIn(f"{sum(mix.values()):,} other assets share its quarter, primary tag and chain: {parts}.", caption)
+        peer = next(p for p in self.assets.similar(row["id"]) if p["status"] == "untracked")
+        self.assertIn(f'href="/aset/?id={peer["id"]}"', similar)
