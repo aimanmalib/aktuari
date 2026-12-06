@@ -244,9 +244,10 @@ for any single asset through search, and it keeps a receipt for every call.
 
 ## AI disclosure
 
-I built Aktuari with Claude Code, an AI coding assistant, which the event rules allow. The product itself uses no
-language model: every number is computed by the code in `aktuari/` from CoinMarketCap data. The narration in the demo
-video is an AI clone of my own voice. Each tool and what it did: [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
+I built Aktuari with Claude Code, an AI coding assistant, which the event rules allow.
+Claude Code wrote most of the code and documentation in this repository. The product itself uses no language model:
+every number is computed by the code in `aktuari/` from CoinMarketCap data. The narration in the demo video is an AI
+clone of my own voice. Each tool and what it did: [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Licence
 

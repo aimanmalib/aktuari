@@ -24,6 +24,10 @@ without using the site code; the last run is in [`TEST-RESULTS.md`](TEST-RESULTS
 No image in this repository or the video is AI-generated: the logo is a plain SVG letter mark (`brand/logo.svg`), and every
 screenshot, including the link-preview image (`tools/social_assets.py`), is taken from the running site.
 
+## Not done by a tool
+
+- Supplied the API key and the voice sample.
+
 ## What to check
 
 - The claim "no model in the product": `pyproject.toml` lists no dependencies, and `aktuari/` imports only the

@@ -99,7 +99,8 @@ jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,859 ang
 
 ## Pendedahan AI
 
-Saya membina Aktuari dengan Claude Code, pembantu pengekodan AI, yang dibenarkan oleh peraturan acara. Produk ini
+Saya membina Aktuari dengan Claude Code, pembantu pengekodan AI, yang dibenarkan oleh peraturan acara.
+Claude Code menulis sebahagian besar kod dan dokumentasi dalam repositori ini. Produk ini
 tidak memakai model bahasa: setiap angka dikira oleh kod dalam `aktuari/` daripada data CoinMarketCap. Narasi video
 demo ialah klon AI suara saya sendiri. Setiap alat dan kerjanya (Inggeris):
 [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
