@@ -30,6 +30,14 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v2/cryptocurrency/info?sym
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?symbol=PEPE"
 ```
 
+### Every monthly ranking since 2013
+
+On the Startup plan, `/v1/cryptocurrency/listings/historical` answered for the first day of every month from 2013-05-01 to 2026-12-01: 164 of 164 dates, 243 pages of up to 5,000 rows with `start`, 736,800 rows, all HTTP 200, 7,445 credits in all (receipt of the paging probe `4e64ad25340c`). That is enough to follow each `id` in and out of the ranking month by month, which is how Aktuari builds its life table: of every 1,000 assets that entered the ranking, 398 were still ranked two years later.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/historical?date=2022-01-01&limit=5000&start=5001" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['status']['credit_count'], len(d['data']))"
+```
+
 ### A credit count on every response
 
 Every successful response carried `status.credit_count` (1 for each of the 5 keyless calls that succeeded). With a key, each of the 9 `map` pages of up to 5,000 assets was charged 0 credits and each `info` call for 100 ids 1 credit (receipts `07e7c6cf6712`, `83a0ec6de709`), so reading the whole catalogue costs next to nothing. Aktuari writes it into a receipt for each call, so the cost of a full refresh can be added up from the receipts instead of estimated.
@@ -62,7 +70,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### Inactive or untracked depends on when the asset was added
 
-The changelog introduces untracked on 10 July 2019 (v1.15.0) as a third listing state between active and inactive. The catalogue shows what that means in practice. Of the 1,751 inactive assets, 1,620 were added before 2019. Of the 29,907 untracked assets, 28,475 were added in 2019 or later. The historical rankings show the same split: of the top 100 on 1 January 2020, none is inactive today and 25 are untracked or no longer listed.
+The changelog introduces untracked on 10 July 2019 (v1.15.0) as a third listing state between active and inactive. The catalogue shows what that means in practice. Of the 1,751 inactive assets, 1,620 were added before 2019. Of the 29,913 untracked assets, 28,481 were added in 2019 or later (the `map` snapshot of 6 December 2026). The historical rankings show the same split: of the top 100 on 1 January 2020, none is inactive today and 25 are untracked or no longer listed.
 
 A client that reads only `listing_status=inactive` therefore counts almost nothing added after 2018. Suggestion: say on the `map` endpoint page that most assets that leave active stay untracked, and return the date of the change.
 
@@ -97,7 +105,7 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?limi
 
 ### One symbol, many assets
 
-`/v2/cryptocurrency/info?symbol=BTC` returned 14 assets (receipt `1951c202b85f`), and 9 of them are active in the `map` snapshot of 5 December 2026. Across the catalogue, 5,833 symbols are used by more than one asset, and 1,817 of the 7,761 active assets share their symbol with another active asset. A client that looks an asset up by symbol can get the wrong one. Aktuari uses `id` everywhere and shows every asset that shares a symbol side by side (the symbols page counts them). Suggestion: say on the `info` and `quotes` pages that `symbol` is not unique.
+`/v2/cryptocurrency/info?symbol=BTC` returned 14 assets (receipt `1951c202b85f`), and 9 of them are active in the `map` snapshot of 6 December 2026. Across the catalogue, 5,833 symbols are used by more than one asset, and 1,817 of the 7,756 active assets share their symbol with another active asset. A client that looks an asset up by symbol can get the wrong one. Aktuari uses `id` everywhere and shows every asset that shares a symbol side by side (the symbols page counts them). Suggestion: say on the `info` and `quotes` pages that `symbol` is not unique.
 
 ```sh
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?symbol=BTC" | python3 -c "import json,sys; print(len(json.load(sys.stdin)['data']['BTC']))"
@@ -105,10 +113,18 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### No platform does not mean a native coin
 
-333 listed assets have names that end in "(Derivatives)" and no `platform`: 327 added in 2026 and 6 in 2025, 313 of them active (the `map` snapshot of 5 December 2026). A client that treats a missing platform as a coin with its own chain counts them as native coins. Aktuari now keeps them in their own group and calls the rest "No token platform". Suggestion: a `category` value for these listings.
+333 listed assets have names that end in "(Derivatives)" and no `platform`: 327 added in 2026 and 6 in 2025, 313 of them active (the `map` snapshot of 6 December 2026). A client that treats a missing platform as a coin with its own chain counts them as native coins. Aktuari now keeps them in their own group and calls the rest "No token platform". Suggestion: a `category` value for these listings.
 
 ```sh
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=active&start=1&limit=5000" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(sum(1 for a in d if a['name'].endswith('(Derivatives)') and not a.get('platform')))"
+```
+
+### No row count on `listings/historical`
+
+No `listings/historical` answer carries `status.total_count`, so the only way to know how many rows a date has is to page until a short page. That is not reliable either: for 2023-05-01, 2023-08-01, 2023-09-01 and 2023-11-01, the first page held 4,998 or 4,999 rows although its highest `cmc_rank` was 5,000 and a second page followed, and for 2024-08-01 the ranks run to 10,070 over 9,000 rows. Aktuari ends a date only on an empty page, or on a short page whose highest rank is below the end of the page. Suggestion: return the number of rows for the date in `status`.
+
+```sh
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/historical?date=2023-05-01&limit=5000&start=1" | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted(d['status']), len(d['data']), max(r['cmc_rank'] for r in d['data']))"
 ```
 
 ### A plan limit comes back as a bad request

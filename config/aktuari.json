@@ -23,7 +23,7 @@
       "note": "Real screenshots of the live site in the home page device frames. Made by e2e/frames.py into static/shots (relative to aktuari/site), one per frame and theme, WebP no larger than max_kb.",
       "dir": "static/shots",
       "max_kb": 80,
-      "phone": {"path": "/aset/1/", "device": "iPhone 13", "out_width": 600},
+      "phone": {"path": "/aset/1027/", "device": "iPhone 13", "out_width": 600},
       "browser": {"path": "/kohort/chain-ethereum/", "viewport": [1440, 900], "out_width": 1200}
     }
   },

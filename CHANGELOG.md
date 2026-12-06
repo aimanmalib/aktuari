@@ -5,6 +5,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### Added
+
+- Census: every listed asset counted as active, inactive or untracked, by the year CoinMarketCap added it, with 95%
+  Wilson intervals; it opens the home page and the cohorts page.
+- Monthly rankings: `listings/historical` on the first day of every month from 2013-05-01 to 2026-12-01, read to the
+  last page with `start` and stored apart from the main store, under a credit cap in `config/aktuari.json` (ADR 0028).
+- Life table of time in the monthly ranking: still ranked per 1,000 by year of entry with Greenwood log-log
+  intervals, chain comparisons within one entry year by log-rank, and a line on each asset page (`/jadual-hayat/`,
+  ADR 0031); `tools/recompute_lifetable.py` recounts it from the raw pages.
+- Findings inside one year added, by chain or tag (ADR 0029), a symbols page counting assets that share a symbol,
+  and a separate group for listings named "(Derivatives)" with no platform.
+- A page for every asset, untracked ones included, rendered in the browser from the search index for assets without
+  a static page.
+- After the event closes, the live site keeps running on the Basic plan: a refused live call is answered from the
+  stored receipt, labelled cached.
+
+### Changed
+
+- The home page headline is the life table; the census, the symbols count and the findings follow.
+- The receipts page lists the newest calls per endpoint; every call stays in `/data/receipts.csv`.
+- README, FEEDBACK.md and the page descriptions quote the snapshot of 6 December 2026.
+
 ## [1.0.0] - 2026-12-03
 
 First release, entered in Build with CMC: API Hackathon Round 2.

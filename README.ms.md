@@ -30,31 +30,40 @@ panggilan API di belakangnya.
 
 Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup
 sejak 24 November 2026). Binaan sebenar pertama hidup pada 23 November 2026 dan disegarkan setiap malam pukul 03:00
-waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari snapshot 5 Disember 2026, 19:00 UTC,
+waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari snapshot 6 Disember 2026, 19:00 UTC,
 snapshot yang sama dengan video demo.
 
-- Banci: CoinMarketCap menyenaraikan 39,419 aset: 7,761 aktif, 1,751 tidak aktif dan 29,907 tidak dijejak. 7,761
-  daripada 39,419 aktif hari ini: 19.7% (selang 95% 19.3–20.1%).
+- Jadual hayat: daripada setiap 1,000 aset yang memasuki kedudukan bulanan CoinMarketCap, 398 masih berkedudukan dua
+  tahun kemudian (selang 95% 393–404). 34,314 aset masuk antara Jun 2013 dan Disember 2026; separuh sudah keluar
+  dalam 18 bulan. Dari 164 snapshot bulanan `listings/historical`, 2013-05-01 hingga 2026-12-01, dibaca sepenuhnya
+  (ADR 0028, ADR 0031).
+- Ikut tahun masuk: daripada aset yang masuk pada 2018, 760 setiap 1,000 masih berkedudukan dua tahun kemudian;
+  bagi yang masuk pada 2023, 256. Antara aset yang masuk pada 2021, 473 setiap 1,000 di Ethereum berbanding 278 di
+  BNB (log-rank p < 0.0001); pada 2022, 410 berbanding 228.
+- Banci: CoinMarketCap menyenaraikan 39,420 aset: 7,756 aktif, 1,751 tidak aktif dan 29,913 tidak dijejak. 7,756
+  daripada 39,420 aktif hari ini: 19.7% (selang 95% 19.3–20.1%).
 - Ikut tahun ditambah: bagi setiap tahun 2014 hingga 2023, antara 7.4% dan 17.3% aset yang ditambah tahun itu aktif
-  hari ini. 911 daripada 7,963 aset yang ditambah pada 2021 aktif (11.4%); 1,798 daripada 3,542 yang ditambah pada
-  2026 (50.8%).
+  hari ini. 911 daripada 7,963 aset yang ditambah pada 2021 aktif (11.4%); 1,797 daripada 3,543 yang ditambah pada
+  2026 (50.7%).
 - Tidak aktif atau tidak dijejak: log perubahan API memperkenalkan status tidak dijejak pada 10 Julai 2019 (v1.15.0).
-  1,620 daripada 1,751 aset tidak aktif ditambah sebelum 2019; 28,475 daripada 29,907 aset tidak dijejak ditambah pada
-  2019 atau selepasnya.
-- Bahagian tidak aktif: antara aset yang aktif atau tidak aktif, 1,751 daripada 9,512 kini tidak aktif di
-  CoinMarketCap: 18.4% (selang 95% 17.6–19.2%). Aset tidak dijejak tidak masuk bahagian ini.
+  1,620 daripada 1,751 aset tidak aktif ditambah sebelum 2019; 28,481 daripada 29,913 aset tidak dijejak ditambah pada
+  2019 atau selepasnya. Daripada 29,913 aset tidak dijejak, 24,674 pernah berada dalam kedudukan bulanan dan 5,239
+  tidak pernah.
+- Bahagian tidak aktif: antara aset yang aktif atau tidak aktif, 1,751 daripada 9,507 kini tidak aktif di
+  CoinMarketCap: 18.4% (selang 95% 17.7–19.2%). Aset tidak dijejak tidak masuk bahagian ini.
 - Dapatan: 5 pasangan lulus peraturan (dua kumpulan rantai atau tag yang ditambah dalam tahun yang sama, aktif
-  daripada setiap aset tersenarai; ADR 0029). Daripada aset yang ditambah pada 2022, 14.2% di Ethereum aktif hari ini
-  (169 daripada 1,189) berbanding 4.0% tanpa platform token (20 daripada 505). Empat yang lain membanding tag; tag
+  daripada setiap aset tersenarai; ADR 0029). Daripada aset yang ditambah pada 2022, 14.1% di Ethereum aktif hari ini
+  (168 daripada 1,189) berbanding 4.0% tanpa platform token (20 daripada 505). Empat yang lain membanding tag; tag
   ialah tag CoinMarketCap sendiri. Dua pasangan bahagian tidak aktif yang lama kini di bawah "Tidak aktif ialah label
-  yang CoinMarketCap guna sebelum 2019". Satu dapatan lagi datang daripada jadual nasib (di bawah).
-- Simbol: 18,364 daripada 39,419 aset tersenarai berkongsi simbol dengan aset lain; 9 aset aktif memakai BTC.
-- Satu ambilan penuh: 407 panggilan, 396 kredit pada 5 Disember; segar semula malam itu, dari panggilan pertama
-  hingga laman baharu, mengambil 15 minit.
+  yang CoinMarketCap guna sebelum 2019". Dua dapatan lagi datang daripada jadual hayat (di atas) dan satu daripada
+  jadual nasib (di bawah).
+- Simbol: 18,365 daripada 39,420 aset tersenarai berkongsi simbol dengan aset lain; 9 aset aktif memakai BTC.
+- Satu ambilan penuh: 407 panggilan, 396 kredit pada 6 Disember; segar semula malam itu, dari panggilan pertama
+  hingga laman baharu, mengambil 15 minit. Kedudukan bulanan diambil sekali: 243 panggilan, 7,445 kredit.
 - Nasib 100 teratas, dari 2014: `listings/historical` bagi 37 tarikh dari 2014-01-01 (24 tarikh lama: 24 panggilan,
   24 kredit pada 27 November). Dapatan nasib: daripada 100 teratas 2014-07-01, 100 teratas penuh yang tertua, 47 kini
   tidak aktif di CoinMarketCap, 23 tidak dijejak atau tidak lagi tersenarai dan 30 aktif; 6 masih dalam 100 teratas
-  (katalog 2026-12-05). Daripada 100 teratas 2020-01-01, tiada yang tidak aktif hari ini dan 25 tidak dijejak atau
+  (katalog 2026-12-06). Daripada 100 teratas 2020-01-01, tiada yang tidak aktif hari ini dan 25 tidak dijejak atau
   tidak lagi tersenarai.
 
 ## Cuba sendiri
@@ -69,9 +78,9 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 320 ujian lulus (5 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 378 ujian lulus (6 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
-jawapan mentah (`tools/recompute.py`): 535 angka, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
+jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,859 angka dan 175 angka jadual hayat, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 ## Had
@@ -80,16 +89,19 @@ jawapan mentah (`tools/recompute.py`): 535 angka, 0 percanggahan; setiap angka p
   memakai data CoinMarketCap.
 - Tidak dijejak sejak 2019: kebanyakan aset yang ditambah sejak itu dan tidak lagi aktif berstatus tidak dijejak,
   bukan tidak aktif, jadi bahagian tidak aktif kelihatan rendah bagi suku tahun terkini. Banci mengira ketiga-tiga status.
-- Bahagian, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif.
+- Masa berkedudukan, bukan jangka hayat: CoinMarketCap tidak memberi tarikh bila aset menjadi tidak aktif. Jadual
+  hayat mengukur bulan dalam kedudukan bulanan; aset yang keluar dari kedudukan mungkin masih aktif, dan satu snapshot
+  sebulan terlepas tempoh yang lebih pendek.
 - Tidak aktif bukan bermakna mati; aset yang kembali aktif dikira dan dilapor.
 - Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan). Tarikh lama diambil
-  sekali semasa Startup dan disimpan. CoinMarketCap menyenaraikan 69 aset pada 2014-01-01, jadi dapatan nasib bermula
+  sekali semasa Startup dan disimpan; segar semula malam tidak mengambil kedudukan bulanan, jadi jadual hayat berakhir pada 2026-12-01. CoinMarketCap menyenaraikan 69 aset pada 2014-01-01, jadi dapatan nasib bermula
   pada 2014-07-01.
 
 ## Pendedahan AI
 
-Claude Code menulis kebanyakan kod dan dokumentasi repo ini. Narasi video demo memakai
-klon suara saya sendiri dari ElevenLabs. Produk ini tidak memakai model bahasa. Setiap alat dan kerjanya (Inggeris):
+Saya membina Aktuari dengan Claude Code, pembantu pengekodan AI, yang dibenarkan oleh peraturan acara. Produk ini
+tidak memakai model bahasa: setiap angka dikira oleh kod dalam `aktuari/` daripada data CoinMarketCap. Narasi video
+demo ialah klon AI suara saya sendiri. Setiap alat dan kerjanya (Inggeris):
 [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Lesen

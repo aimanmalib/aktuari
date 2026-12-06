@@ -253,6 +253,35 @@ WebKit (iPhone 13 and 320 px wide, English and Malay). The first click read "Liv
 200; credits charged for this call: 1."; the next three read the cached answer with its reason (same id within 15
 minutes). No horizontal overflow, no script errors.
 
+## README numbers at release 3 (snapshot 2026-12-06T19:00:53Z)
+
+The nightly refresh of 6 December 2026 (19:00 UTC cron, image `298be81`) on the live server, the same snapshot the v3
+demo video shows. Source: the live `model.json` (`census`, `share`, `year_findings`, `symbols`, `fate_finding`),
+`lifetable.json`, `catalogue.json` and the refresh log. README "Where it stands today", README.ms, FEEDBACK.md and the
+test table quote these numbers.
+
+| Measure | Value |
+|---|---|
+| Refresh | first call 19:00:51 UTC, new site live 19:16:17 UTC: 15 min; 19,198 pages |
+| Calls and credits | 407 calls, 396 credits (`/v1/key/info` used today 7,454 → 7,850, the day of the rankings fetch) |
+| `map` | active 7,756 · inactive 1,751 · untracked 29,913 = 39,420 ids |
+| Census, active out of all listed | 7,756 of 39,420 = 19.7 % (95 % Wilson interval 19.3–20.1 %) |
+| By year added | 2014–2023: 7.4 % (2014) to 17.3 % (2017) active; 2021: 911 of 7,963 (11.4 %); 2026: 1,797 of 3,543 (50.7 %) |
+| Era split | 1,620 of 1,751 inactive added before 2019; 28,481 of 29,913 untracked added in 2019 or later |
+| Inactive share, active + inactive | 1,751 of 9,507 = 18.4 % (95 % Wilson interval 17.7–19.2 %) |
+| Groups with a share (n ≥ 100) | 32 of 56 quarters, 9 of 12 tags, 10 of 11 chains |
+| Findings in one year added (ADR 0029) | 5; 2022 Ethereum 14.1 % (168 of 1,189) vs no token platform 4.0 % (20 of 505) |
+| Life table (`lifetable.json` `all`) | 398 per 1,000 still ranked at 2 years (393–404); 34,314 on the curve; median 18 months; 2018 entries 760, 2023 entries 256 |
+| Life table chain findings | 2021 Ethereum 473 vs BNB 278 per 1,000 at 2 years; 2022 410 vs 228; log-rank p < 0.0001 |
+| Untracked, ever ranked | 24,674 of 29,913 in a monthly ranking at least once, 5,239 never |
+| Symbols | 18,365 of 39,420 share a symbol; 5,833 shared symbols; 1,817 of 7,756 active share one with another active asset; `BTC` 14 assets, 9 active; `PEPE` 33, 15 active, 18 untracked |
+| "(Derivatives)" listings with no platform | 333: 327 added in 2026, 6 in 2025; 313 active |
+| Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked; no top 100 from 2019-01-01 on holds an inactive asset |
+| Recount (`tools/recompute.py` on the live store, 20:00 UTC) | 5,963 of 5,963 bodies match their receipts; 1,859 numbers, 8 findings, 0 differences |
+| Life table recount (`tools/recompute_lifetable.py` on the live store) | 243 bodies match their receipts; 175 numbers, 0 differences |
+| Receipt links (`tools/receipt_links.py` on the live site folder) | 4 finding pages, 176 numbers: 168 linked, 8 confidence levels, 0 unlinked; 4 charts, 0 without a receipts link |
+| Unit suite (`make check` in the working tree on the shared build host) | 378 tests, OK; the sample site builds in the same run (first run 377 of 378: the new FEEDBACK.md item lacked its `curl` line, added) |
+
 ## README numbers at release 2 (snapshot 2026-12-05T19:00:50Z)
 
 The nightly refresh of 5 December 2026 (19:00 UTC cron, image `d234670`) on the live server; the site was rebuilt

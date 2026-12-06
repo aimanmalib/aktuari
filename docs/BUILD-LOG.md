@@ -96,3 +96,6 @@ One line per day.
 - 2026-12-06 — Demo video v3 (100 s): the life table, the ranking history of untracked assets, a BitConnect search with
   its first and last ranked month and the live call; the line about assets added this year removed. Numbers from the
   2026-12-06T19:00:53Z snapshot, measured in `docs/TEST-RESULTS.md`.
+- 2026-12-06 — Release notes for 1.1.0: README, README.ms and FEEDBACK.md quote the 2026-12-06T19:00:53Z snapshot and the
+  life table; the monthly rankings fetch is listed as an endpoint use; page descriptions lead with the census; the home
+  page device frames are retaken from the live site.
