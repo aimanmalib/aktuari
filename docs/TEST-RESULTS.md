@@ -60,6 +60,14 @@ All of these equal the count made from the published search index of the same sn
 Recount from the raw responses (`tools/recompute.py`, which now calls `tools/recompute_years.py`): 5,568 of 5,568
 bodies match their receipts; 1,859 numbers compared (year groups, the five year findings, their selection, the symbol
 counts, and everything it compared before), 8 findings; 0 differences.
+The same recount on the model the live site was rebuilt from (image `398cec8`): 0 differences. `tools/receipt_links.py`
+on the live build: 4 finding pages, 176 numbers, 168 linked to receipts, 8 confidence levels, 0 unlinked.
+Live checks: `/` heading "Ethereum 14.2% against No token platform 4.0%: active today, of the assets added in 2022",
+no inactive share in the opening; `/simbol/` and `/ms/simbol/` HTTP 200 with the counts above; `/aset/24478/`
+(PEPE) "32 other listed assets use the symbol PEPE, 14 of them active"; `/kaedah/` without "no lifetime to draw";
+`meta-awam` LULUS. Browser checks (`e2e/shots.py https://aktuari.sasateguh.com --require-live-proof --symbol PEPE`, which
+now includes `/simbol/`): 119 checks, 0 failed, Chromium 1440 light and dark, WebKit iPhone 13 and WebKit 320 px, English
+and Malay; no horizontal overflow, 0 console errors.
 
 
 ## Monthly rankings since 2013 (PK1, 2026-12-06, 13:18–13:31 and 13:46–13:47 UTC, Startup plan key)
