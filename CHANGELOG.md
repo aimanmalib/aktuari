@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.16] - 2026-12-07
+
+### Documentation
+
+- `docs/TEST-RESULTS.md` records release 1.1.15 on the live site.
+
 ## [1.1.15] - 2026-12-07
 
 ### Changed

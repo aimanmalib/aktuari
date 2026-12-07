@@ -2,6 +2,22 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Census counts linked to the map calls (release 1.1.15, 2026-12-07, 21:00–21:30 UTC)
+
+Command: `make check` on the host: 420 tests, OK (two new tests fail on release 1.1.14: the census counts linked to
+`#data`, and the data section listed no endpoint). Deployed `f990531-202612072101`; the live site was then rebuilt from
+the stored snapshot with no network (life table unchanged: 34,314 assets on the curve, 25,779 no longer ranked, median
+18 months).
+
+| Check on the live site | Result |
+| --- | --- |
+| Home page numbers linking to `/resit/#e-v1-cryptocurrency-map` (EN / MS) | 7 / 7 |
+| `/kohort/` census numbers linking there | 4 |
+| `/resit/#data` endpoint lines, each a link to its calls | 4 |
+| Number links on every page whose anchor is missing on its receipts page | 0 of 37,858 |
+| `tools/receipt_links.py` on the live build | 176 numbers, 0 unlinked |
+| A census number opens the map calls; no sideways scroll on `/resit/` (Chromium 1440, WebKit iPhone 13, WebKit 320; EN and MS) | 6 of 6 |
+
 ## Recount of the 7 December snapshot and the gap rounding fix (release 1.1.12, 2026-12-07, 20:10–20:20 UTC)
 
 Snapshot 2026-12-07T19:00:55Z from the nightly refresh (407 calls, 396 credits, 19:00:02 to 19:16:34 UTC).
