@@ -102,4 +102,4 @@ One line per day.
   The README links the uploaded demo video (the 99 s cut of 5 December) and the post on X; tag `v1.1.0`.
 - 2026-12-06 — The `ci` workflow on GitHub Actions is switched back on and can be started by hand; release 1.1.1.
 - 2026-12-07 — The live call reply on asset pages keeps to the reading column and wraps long lines; the browser checks
-  measure it on the static and the client asset page.
+  measure it on the static and the client asset page. Release 1.1.2.

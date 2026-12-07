@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-07
+
 ### Fixed
 
 - The reply shown by "Show the live CoinMarketCap call" on asset pages (static and `/aset/?id=`) keeps to the reading
