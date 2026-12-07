@@ -314,6 +314,7 @@ def _site_errors(cfg: dict) -> list[str]:
     bots = get(cfg, "site.preview_bots")
     if not bots or not all(isinstance(b, str) and b and not any(c.isspace() or c in ":#" for c in b) for b in bots):
         errors.append("site.preview_bots must be a non-empty list of user-agent tokens (no spaces, ':' or '#')")
+    errors += _demo_video_errors(cfg.get("demo_video"))
     video = get(cfg, "site.video_url")
     if video and not video.startswith("https://"):
         errors.append("site.video_url must be empty or an https:// URL")
@@ -325,6 +326,19 @@ def _site_errors(cfg: dict) -> list[str]:
     if len(viewport) != 2 or not all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in viewport):
         errors.append("site.shots.browser.viewport must be [width, height] in pixels")
     return errors
+
+
+def _demo_video_errors(demo: object) -> list[str]:
+    """`demo_video` is optional; when present it is {url: https://..., seconds: whole seconds > 0}."""
+    if demo is None:
+        return []
+    url = demo.get("url") if isinstance(demo, dict) else None
+    seconds = demo.get("seconds") if isinstance(demo, dict) else None
+    if not (isinstance(url, str) and (url == "" or url.startswith("https://"))):
+        return ["demo_video.url must be empty or an https:// URL"]
+    if url and not (isinstance(seconds, int) and not isinstance(seconds, bool) and seconds > 0):
+        return ["demo_video.seconds must be a whole number of seconds above 0"]
+    return []
 
 
 def _kind_name(kind: type | tuple[type, ...]) -> str:

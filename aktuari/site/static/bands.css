@@ -118,6 +118,19 @@
   text-decoration-color: var(--aksen);
   text-decoration-thickness: 2px;
 }
+/* The video step leaves the site: a drawn mark, and the new-tab note for screen readers only. */
+.path .ext {
+  flex: none;
+  margin-inline-start: calc(var(--jarak-unit) * 0.75);
+}
+.path .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* Questions: native disclosure, a drawn plus that turns into a cross. */
 .faq details {

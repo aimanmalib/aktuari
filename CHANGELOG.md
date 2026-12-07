@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.19] - 2026-12-07
+
+### Added
+
+- The home page check opens with a link to the demo video, "Watch the 99-second demo", in English and Malay. The
+  link and the length come from the new `demo_video` key in `config/aktuari.json`; with no url the step is not shown.
+
 ## [1.1.18] - 2026-12-07
 
 ### Added

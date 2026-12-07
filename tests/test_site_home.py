@@ -163,7 +163,7 @@ class HomePageTest(unittest.TestCase):
             self.assertEqual(len(links), len(pages_home.CHECK_STEPS), code)
             self.assertTrue(links[-1].endswith(f"/{proof}/#a-proof"), links[-1])
             intro = re.search(r'id="h-check".*?<p class="intro">(.*?)</p>', html, re.S).group(1)
-            self.assertIn(str(len(links)), intro, code)
+            self.assertIn(str(path.count("<li")), intro, code)
         # Without a page for the proof asset (the sample catalogue's first id), the step is left out and counted out.
         path = re.search(r'<ol class="path">(.*?)</ol>', self.homes["en"], re.S).group(1)
         self.assertNotIn("#a-proof", path)
@@ -219,6 +219,42 @@ class HomePageTest(unittest.TestCase):
         for name in ("home.css", "bands.css"):
             css = (build.STATIC / name).read_text("utf-8")
             self.assertEqual(HEX.findall(css) + COLOUR_FUNCTION.findall(css), [], name)
+
+    def test_the_check_opens_with_the_demo_video_only_when_config_has_one(self):
+        demo = {"url": "https://youtu.be/example", "seconds": 42}
+        for value, shown in ((demo, True), (None, False), ({"url": "", "seconds": 42}, False)):
+            cfg = copy.deepcopy(self.cfg)
+            cfg.pop("demo_video", None)
+            if value is not None:
+                cfg["demo_video"] = value
+            self.assertEqual(config.validate(cfg), [], value)
+            with tempfile.TemporaryDirectory() as tmp:
+                _build(cfg, self.model, Path(tmp) / "s")
+                for code in self.codes:
+                    html = (Path(tmp) / "s" / ("" if code == "en" else code) / "index.html").read_text("utf-8")
+                    path = re.search(r'<ol class="path">(.*?)</ol>', html, re.S).group(1)
+                    intro = re.search(r'id="h-check".*?<p class="intro">(.*?)</p>', html, re.S).group(1)
+                    self.assertIn(str(path.count("<li")), intro, code)
+                    if not shown:
+                        self.assertNotIn('id="demo-video"', html, code)
+                        continue
+                    self.assertTrue(path.startswith('<li id="demo-video"><a href="https://youtu.be/example"'), code)
+                    first = re.search(r'<li id="demo-video">(.*?)</li>', path, re.S).group(1)
+                    self.assertIn('target="_blank" rel="noopener"', first)
+                    words = i18n.load(code)["home.check_video"].replace("{seconds}", "42")
+                    self.assertIn(words, first, code)
+
+    def test_config_rejects_a_bad_demo_video(self):
+        for value in (
+            {"url": "http://youtu.be/x", "seconds": 9},
+            {"url": "https://youtu.be/x", "seconds": 0},
+            {"url": "https://youtu.be/x"},
+            {"url": "https://youtu.be/x", "seconds": True},
+            "https://youtu.be/x",
+        ):
+            cfg = copy.deepcopy(self.cfg)
+            cfg["demo_video"] = value
+            self.assertTrue(config.validate(cfg), f"{value!r} accepted")
 
     def test_config_rejects_a_bad_home_list(self):
         for dotted, value in (

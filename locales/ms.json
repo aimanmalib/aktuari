@@ -97,6 +97,8 @@
     "census_chart_caption": "Kiraan dan bahagian aktif bagi setiap tahun: {link}.",
     "census_chart_link": "jadual banci",
     "check_live": "Tonton panggilan langsung: pelayan bertanya API CoinMarketCap tentang satu syiling sekarang dan memaparkan permintaan, status jawapan dan kredit yang digunakan.",
+    "check_video": "Tonton demo {seconds} saat",
+    "check_video_new_tab": "(membuka YouTube dalam tab baharu)",
     "census_run_title": "Setiap tahun dari {first} hingga {last}, kurang daripada {share} aset yang ditambah CoinMarketCap aktif hari ini",
     "label_title": "Tidak aktif ialah label yang CoinMarketCap guna sebelum {year}: {before} daripada {inactive} aset tidak aktif ditambah lebih awal",
     "label_text": "Sejak pertengahan 2019 CoinMarketCap menyenaraikan aset yang tidak dijejaknya sebagai tidak dijejak, jadi peratus tidak aktif kebanyakannya mengukur bila sesuatu aset ditambah. Perbandingan peratus tidak aktif yang lulus peraturan ada di {link}.",

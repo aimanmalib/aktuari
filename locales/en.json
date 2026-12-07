@@ -97,6 +97,8 @@
     "census_chart_caption": "Counts and the share active for every year: {link}.",
     "census_chart_link": "the census table",
     "check_live": "Watch a live call: the server asks the CoinMarketCap API about one coin now and shows the request, the reply status and the credits it cost.",
+    "check_video": "Watch the {seconds}-second demo",
+    "check_video_new_tab": "(opens YouTube in a new tab)",
     "census_run_title": "Every year from {first} to {last}, fewer than {share} of the assets CoinMarketCap added are active today",
     "label_title": "Inactive is a label CoinMarketCap used before {year}: {before} of the {inactive} inactive assets were added earlier",
     "label_text": "From the middle of 2019 CoinMarketCap lists the assets it does not track as untracked, so the percentage inactive mostly measures when an asset was added. The comparisons of percentages inactive that pass the rule are on {link}.",

@@ -45,6 +45,11 @@
     "name": "Build with CMC: API Hackathon Round 2",
     "track": "Data and Visualisation"
   },
+  "demo_video": {
+    "note": "The demo video linked as the first step of the home page check. Empty url = no link. seconds = length of the uploaded file.",
+    "url": "https://youtu.be/RdXUwBI_8-E",
+    "seconds": 99
+  },
   "api": {
     "base_url": "https://pro-api.coinmarketcap.com",
     "keyless_base_url": "https://pro-api.coinmarketcap.com/public-api",

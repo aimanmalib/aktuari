@@ -194,14 +194,37 @@ def _step_href(ctx: Context, page: str) -> str:
     return ctx.href(page, anchor="headline" if page == "home" else "")
 
 
+# Drawn "opens elsewhere" mark for the one step that leaves the site.
+EXTERNAL_MARK = (
+    '<svg class="ext" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">'
+    '<path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+)
+
+
+def video_step(ctx: Context) -> str:
+    """First step of the check: the demo video from config `demo_video`; no url, no step."""
+    demo = ctx.cfg.get("demo_video") or {}
+    url, seconds = demo.get("url") or "", demo.get("seconds") or 0
+    if not url or not seconds:
+        return ""
+    t = ctx.t
+    return (
+        f'<li id="demo-video"><a href="{esc(url)}" target="_blank" rel="noopener">'
+        f"{t('home.check_video', seconds=integer(seconds))}{EXTERNAL_MARK}"
+        f'<span class="vh">{t("home.check_video_new_tab")}</span></a></li>'
+    )
+
+
 def check(ctx: Context) -> str:
     t = ctx.t
     links = [(key, href) for key, page in CHECK_STEPS if (href := _step_href(ctx, page))]
-    steps = "".join(f'<li><a href="{href}">{t("home." + key)}</a></li>' for key, href in links)
+    video = video_step(ctx)
+    steps = video + "".join(f'<li><a href="{href}">{t("home." + key)}</a></li>' for key, href in links)
+    count = len(links) + bool(video)
     return f"""
 <section class="band" aria-labelledby="h-check">
   <div class="split">
-    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro", n=len(links))}</p></div>
+    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro", n=count)}</p></div>
     <ol class="path">{steps}</ol>
   </div>
 </section>"""
