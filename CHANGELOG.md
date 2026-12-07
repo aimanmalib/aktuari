@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-07
+
+### Fixed
+
+- The browser search journey follows the first result to either kind of asset page: the static page, or the client
+  page (`/aset/?id=`) of an asset without one (ADR 0030). With the live data of 7 December the first PEPE result is
+  such an asset, and the journey had failed on all six runs.
+
 ## [1.1.6] - 2026-12-07
 
 ### Changed

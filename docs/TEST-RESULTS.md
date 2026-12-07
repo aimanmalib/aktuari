@@ -18,6 +18,14 @@ field or its button ends below the viewport.
 No horizontal overflow on the home, method and asset pages at any of these sizes, and no console errors.
 `make check` on the remote runner: 394 tests OK, the sample site builds (9,370 pages).
 
+Live, after deploying `bc11728-202612071634` and rebuilding the site from the stored snapshot (19,198 pages):
+`e2e/shots.py https://aktuari.sasateguh.com --symbol PEPE --untracked bitconnect` ran 134 checks; the home journey
+with the new first-screen check passed on all six runs (Chromium 1440, WebKit iPhone 13, WebKit 320 px; English and
+Malay), no horizontal overflow, no console errors. 6 checks failed, all the search journey: the first PEPE result
+(id 10268) has only a client page, which the journey did not accept. With release 1.1.7 the same journey passes on
+Chromium 1440 and WebKit iPhone 13 in both languages (4 of 4). `meta-awam` LULUS; `rupa banding`: 0 taste findings
+for the live site.
+
 ## Proof button after close (P4, ADR 0032; 2026-12-07, 15:12 UTC)
 
 `python3 tools/measure_floor.py --data data` on the host, in the deployed image with this release's code mounted and the

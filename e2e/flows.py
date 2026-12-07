@@ -6,6 +6,7 @@ Each returns one result row with an `ok` field; `shots.py` prints the rows and f
 from __future__ import annotations
 
 import json
+import re
 
 OVERFLOW_JS = "[document.documentElement.scrollWidth, document.documentElement.clientWidth]"
 
@@ -18,9 +19,12 @@ def search_flow(page, base: str, prefix: str, symbol: str) -> dict:
     try:
         page.wait_for_function("document.querySelectorAll('.results li').length > 1", timeout=8000)
         result["results"] = page.locator(".results li").count()
+        result["href"] = page.locator(".results li a").first.get_attribute("href")
         page.locator(".results li a").first.click()
-        page.wait_for_url(f"**{prefix}/aset/*/", timeout=8000)
+        # The static page of an asset that has one, else its client page (ADR 0030), which fills h1 by script.
+        page.wait_for_url(re.compile(rf"{re.escape(prefix)}/aset/(\d+/|\?id=\d+)$"), timeout=8000)
         result["landed"] = page.url.removeprefix(base)
+        page.wait_for_function("(document.querySelector('h1 .sym')?.textContent || '').length > 0", timeout=8000)
         result["symbol"] = page.locator("h1 .sym").inner_text()
     except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
         result["error"] = str(exc).splitlines()[0]
