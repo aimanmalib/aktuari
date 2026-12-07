@@ -36,6 +36,11 @@ FATE_ANCHOR = "fate-finding"  # the fate finding's row on the fate page (aktuari
 DOWNLOADS = "data/"
 
 
+def list_id(endpoint: str) -> str:
+    """The id of one endpoint's folded list of calls on the receipts page."""
+    return "e-" + "".join(c if c.isalnum() else "-" for c in endpoint).strip("-")
+
+
 @dataclass(frozen=True)
 class Context:
     t: Text
@@ -66,6 +71,18 @@ class Context:
     def num(self, text: str, anchor: str = DATA_ANCHOR) -> str:
         """A published number: always a link to where it comes from (PRD H6)."""
         return f'<a class="num" href="{self.href("receipts", anchor=anchor)}">{esc(text)}</a>'
+
+    def census_num(self, text: str) -> str:
+        """A count of the whole catalogue by listing status. Those come from the map responses alone, so the number
+        links to that endpoint's calls; to the data section when no map response is behind the numbers (a sample)."""
+        return self.num(text, self.endpoint_anchor(config.get(self.cfg, "api.map.path")))
+
+    def endpoint_anchor(self, endpoint: str) -> str:
+        """`endpoint`'s list of calls when a response the numbers were computed from came from it, else `#data`."""
+        used = set(self.model["source"]["data_receipts"])
+        if any(r.get("endpoint") == endpoint and r.get("sha256") in used for r in self.model["receipts"]):
+            return list_id(endpoint)
+        return DATA_ANCHOR
 
     def content(self, name: str) -> str:
         return markdown((self.root / "kandungan" / self.code / f"{name}.md").read_text(encoding="utf-8"))

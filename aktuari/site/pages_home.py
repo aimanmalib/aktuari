@@ -93,7 +93,7 @@ def census(ctx: Context) -> str:
     return f"""<figure class="census" aria-label="{t("home.census_label")}">
   <div class="census-field" aria-hidden="true">{field}</div>
   <figcaption>{keys}
-  <span>{t("home.census_unit", n=ctx.num(integer(overall["n"])))}</span></figcaption>
+  <span>{t("home.census_unit", n=ctx.census_num(integer(overall["n"])))}</span></figcaption>
 </figure>"""
 
 
@@ -130,9 +130,9 @@ def proof_href(ctx: Context) -> str:
 
 def opening(ctx: Context) -> str:
     t, whole = ctx.t, ctx.model["census"]["overall"]
-    counts = {s: ctx.num(integer(v)) for s, v in whole["by_status"].items()}
+    counts = {s: ctx.census_num(integer(v)) for s, v in whole["by_status"].items()}
     rest = whole["n"] - whole["by_status"].get("active", 0)
-    lede = [t("home.lede", rest=ctx.num(integer(rest)), **counts)]
+    lede = [t("home.lede", rest=ctx.census_num(integer(rest)), **counts)]
     if life_leads(ctx):
         lede.insert(0, t("home.lede_census", census=census_headline(ctx)))
     if whole["share"] is not None:
@@ -164,7 +164,7 @@ def live(ctx: Context) -> str:
     snapshot = esc(ctx.model["snapshot_at"][:16].replace("T", " ")) + " UTC"
     rows = [("live_snapshot", "snapshot", f'<time data-medan="snapshot">{snapshot}</time>')]
     for status in ("active", "inactive", "untracked"):
-        number = ctx.num(integer(counts.get(status, 0))).replace("<a ", f'<a data-medan="counts.{status}" ', 1)
+        number = ctx.census_num(integer(counts.get(status, 0))).replace("<a ", f'<a data-medan="counts.{status}" ', 1)
         rows.append((f"live_{status}", status, number))
     tally = "".join(f'<div class="t-{c}"><dt>{t("home." + k)}</dt><dd>{v}</dd></div>' for k, c, v in rows)
     href = proof_href(ctx)

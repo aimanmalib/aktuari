@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import Counter
 
 from aktuari import config
-from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, RANKINGS_ANCHOR, Context
+from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, RANKINGS_ANCHOR, Context, list_id
 from aktuari.site.downloads import RANKINGS_CSV, RECEIPTS_CSV
 from aktuari.site.fmt import Text, esc, integer
 
@@ -19,9 +19,9 @@ def receipts(ctx: Context) -> str:
     t, model = ctx.t, ctx.model
     used = set(model["source"]["data_receipts"])
     if model["source"]["kind"] == "synthetic":
-        data_note = t("receipts.data_synthetic")
+        data_note, data_list = t("receipts.data_synthetic"), ""
     else:
-        data_note = t("receipts.data_store", n=integer(len(used)))
+        data_note, data_list = t("receipts.data_store", n=integer(len(used))), sources(ctx, every=True)
     groups = by_endpoint(model["receipts"])
     body = f"<p>{t('receipts.empty')}</p>"
     if groups:
@@ -43,6 +43,7 @@ def receipts(ctx: Context) -> str:
 <section id="{DATA_ANCHOR}" aria-labelledby="r-data">
   <h2 id="r-data">{t("receipts.data_title")}</h2>
   <p>{data_note}</p>
+  {data_list}
 </section>
 {rankings(ctx)}
 <section aria-labelledby="r-calls">
@@ -151,10 +152,12 @@ def share_endpoints(ctx: Context) -> set[str]:
     return {config.get(ctx.cfg, "api.map.path"), config.get(ctx.cfg, "api.info.path")}
 
 
-def sources(ctx: Context) -> str:
-    """One line per endpoint the share numbers came from, each a link to that endpoint's calls on the receipts page."""
+def sources(ctx: Context, every: bool = False) -> str:
+    """One line per endpoint the share numbers came from (with `every`, each endpoint behind any published number),
+    each a link to that endpoint's calls on the receipts page."""
     items = []
-    for endpoint, calls in used_by_endpoint(ctx.model, share_endpoints(ctx)):
+    chosen = None if every else share_endpoints(ctx)
+    for endpoint, calls in used_by_endpoint(ctx.model, chosen):
         key = "receipts.source_one" if len(calls) == 1 else "receipts.source"
         text = ctx.t(
             key, endpoint=f"<code>{esc(endpoint)}</code>", n=integer(len(calls)), span=_span(calls[0], calls[-1])
@@ -210,10 +213,6 @@ def _summary(t: Text, groups: list[tuple[str, list[dict]]], used: set) -> str:
 <div class="scroll" tabindex="0" role="region" aria-labelledby="r-calls"><table class="ledger endpoints">
   <thead><tr><th scope="col">{t("receipts.col_endpoint")}</th>{heads}</tr></thead>
   <tbody>{"".join(rows)}</tbody></table></div>"""
-
-
-def list_id(endpoint: str) -> str:
-    return "e-" + "".join(c if c.isalnum() else "-" for c in endpoint).strip("-")
 
 
 def _calls(t: Text, endpoint: str, calls: list[dict], shown: list[dict], used: set, opened: bool) -> str:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import io
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -91,6 +92,37 @@ class FindingPagesTest(unittest.TestCase):
         model = {**self.model, "source": {"kind": "store", "data_receipts": [self.model["receipts"][0]["sha256"]]}}
         grouped = pages_receipts.used_by_endpoint(model)
         self.assertEqual([len(calls) for _, calls in grouped], [1])
+
+    def page(self, *parts: str) -> str:
+        return (self.site.joinpath(*parts) / "index.html").read_text(encoding="utf-8")
+
+    def test_census_counts_link_to_the_map_calls(self):
+        """A count by listing status comes from the map responses alone, so it opens that endpoint's calls."""
+        anchor = pages_receipts.list_id(self.cfg["api"]["map"]["path"])
+        statuses = len(self.cfg["api"]["map"]["listing_statuses"])
+        for code, prefix in (("en", ""), ("ms", "ms")):
+            home, cohorts = self.page(prefix), self.page(prefix, "kohort")
+            href = f'class="num" href="/{prefix + "/" if prefix else ""}resit/#{anchor}"'
+            # the opening (the rest, then each status but active), the census caption (n), the live tally (each status)
+            self.assertEqual(home.count(href), 2 * statuses + 1, code)
+            census = cohorts.split('id="c-census"')[1].split("</p>")[0]
+            self.assertEqual(census.count(href), statuses + 1, code)
+
+    def test_the_data_section_links_each_endpoint_behind_the_numbers(self):
+        data = self.page("resit").split('id="data"')[1].split("</section>")[0]
+        for endpoint, _ in pages_receipts.used_by_endpoint(self.model):
+            self.assertIn(f'href="/resit/#{pages_receipts.list_id(endpoint)}"><code>{endpoint}</code>', data)
+
+    def test_every_number_points_at_an_anchor_its_receipts_page_has(self):
+        ids = {}
+        for path in self.site.rglob("index.html"):
+            for href in set(re.findall(r'class="num" href="([^"#]*resit/)#([^"]+)"', path.read_text(encoding="utf-8"))):
+                page, anchor = href
+                if page not in ids:
+                    text = (self.site / page.strip("/") / "index.html").read_text(encoding="utf-8")
+                    ids[page] = set(re.findall(r'id="([^"]+)"', text))
+                self.assertIn(anchor, ids[page], f"{path}: {page}#{anchor}")
+        self.assertTrue(ids)
 
 
 if __name__ == "__main__":

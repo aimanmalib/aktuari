@@ -196,11 +196,11 @@ def census_section(ctx: Context) -> str:
     if not section:
         return ""
     t, overall = ctx.t, section["overall"]
-    counts = {s: ctx.num(integer(v)) for s, v in overall["by_status"].items()}
+    counts = {s: ctx.census_num(integer(v)) for s, v in overall["by_status"].items()}
     return f"""
 <section aria-labelledby="c-census">
   <h2 id="c-census">{t("census.title")}</h2>
-  <p>{t("census.text", n=ctx.num(integer(overall["n"])), **counts, share=share_text(ctx, overall))}</p>
+  <p>{t("census.text", n=ctx.census_num(integer(overall["n"])), **counts, share=share_text(ctx, overall))}</p>
   {census_figure(ctx, "c-census-chart")}
   <p class="caption">{t("census.era", **era(ctx))} {_fate_bridge(ctx)}</p>
   {census_table(ctx)}

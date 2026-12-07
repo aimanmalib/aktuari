@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.15] - 2026-12-07
+
+### Changed
+
+- A count of the whole catalogue by listing status (the home page opening, census caption and live tally, and the
+  census on `/kohort/`) now links to the `/v1/cryptocurrency/map` calls on the receipts page, since those counts come
+  from the map responses alone. Numbers that combine the map and `/v2/cryptocurrency/info` keep linking to
+  "Where the numbers come from", which now lists each endpoint behind the numbers with a link to its calls.
+
 ## [1.1.14] - 2026-12-07
 
 ### Documentation
