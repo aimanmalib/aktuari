@@ -2,7 +2,7 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
-## Census counts linked to the map calls (release 1.1.15, 2026-12-07, 21:00–21:30 UTC)
+## Census counts linked to the map calls (release 1.1.15, 2026-12-07, 21:00–21:10 UTC)
 
 Command: `make check` on the host: 420 tests, OK (two new tests fail on release 1.1.14: the census counts linked to
 `#data`, and the data section listed no endpoint). Deployed `f990531-202612072101`; the live site was then rebuilt from

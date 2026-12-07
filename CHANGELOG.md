@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.17] - 2026-12-07
+
+### Documentation
+
+- The time span of the release 1.1.15 live-site record in `docs/TEST-RESULTS.md` is the measured 21:00–21:10 UTC.
+
 ## [1.1.16] - 2026-12-07
 
 ### Documentation
