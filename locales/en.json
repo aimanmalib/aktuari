@@ -179,7 +179,16 @@
     "list_label": "{n} calls",
     "list_label_one": "1 call",
     "csv_note": "Each endpoint below lists its newest {n} calls, plus any call another page links to. Every call, with the same columns: {link}.",
-    "list_label_some": "{shown} of {n} calls"
+    "list_label_some": "{shown} of {n} calls",
+    "rankings_title": "Life table: {n} calls, {credits} credits",
+    "rankings_none": "This build has no stored ranking calls: the life table here is a synthetic sample.",
+    "rankings_note": "The life table is read from these calls to {endpoint}: the ranking on the first day of each month from {first} to {last}, in pages of {limit} rows. Every number on the life table links here. All of them, with the same columns as the other calls: {link}.",
+    "rank_col_date": "Ranking date",
+    "rank_col_start": "start",
+    "rank_col_limit": "limit",
+    "rank_col_http": "HTTP",
+    "rank_col_credits": "Credits",
+    "rank_col_sha": "SHA-256"
   },
   "cohorts": {
     "title": "Inactive share by group",

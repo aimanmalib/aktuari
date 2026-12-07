@@ -180,7 +180,15 @@ def status_split(spell_by_id: dict[int, Spell], catalogue: dict) -> dict:
     }
 
 
-def build(spell_list: list[Spell], dates: list[str], catalogue: dict, cfg: dict, *, source: list[str]) -> dict:
+def build(
+    spell_list: list[Spell],
+    dates: list[str],
+    catalogue: dict,
+    cfg: dict,
+    *,
+    source: list[str],
+    calls: list | None = None,
+) -> dict:
     """The life-table document (`paths.life_table`)."""
     from aktuari import lifetable_compare
 
@@ -205,7 +213,11 @@ def build(spell_list: list[Spell], dates: list[str], catalogue: dict, cfg: dict,
     return {
         "schema": SCHEMA,
         "dates": [d[:7] for d in dates],
-        "source": {"endpoint": config.get(cfg, "api.rankings.path"), "receipts": sorted(source)},
+        "source": {
+            "endpoint": config.get(cfg, "api.rankings.path"),
+            "receipts": sorted(source),
+            "calls": calls or [],
+        },
         "rules": {
             k: config.get(cfg, f"life_table.{k}")
             for k in ("exit_after_missing", "gap_report_months", "exclude_first_snapshot", "min_cohort", "min_at_risk")
@@ -248,7 +260,20 @@ def compute(store, catalogue: dict, cfg: dict, previous: dict | None = None) -> 
         spell_list = [Spell(*row) for row in previous["assets"]]
     else:
         spell_list = spells(ranked_months(store, cfg, receipts))
-    return build(spell_list, dates, catalogue, cfg, source=source)
+    return build(spell_list, dates, catalogue, cfg, source=source, calls=[call_row(r) for r in receipts])
+
+
+def call_row(receipt) -> dict:
+    """The receipt of one page the life table was read from, as the receipts page lists it (PRD K12): metadata only,
+    never the body and never the key."""
+    return {
+        "fetched_at": receipt.fetched_at,
+        "params": dict(receipt.params),
+        "http_status": receipt.http_status,
+        "credit_count": receipt.credit_count,
+        "mode": receipt.mode,
+        "sha256": receipt.sha256,
+    }
 
 
 def read(path: Path) -> dict | None:

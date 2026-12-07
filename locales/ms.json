@@ -179,7 +179,16 @@
     "list_label": "{n} panggilan",
     "list_label_one": "1 panggilan",
     "csv_note": "Setiap titik akhir di bawah menyenaraikan {n} panggilan terbaharunya, serta mana-mana panggilan yang dipaut dari halaman lain. Semua panggilan, dengan lajur yang sama: {link}.",
-    "list_label_some": "{shown} daripada {n} panggilan"
+    "list_label_some": "{shown} daripada {n} panggilan",
+    "rankings_title": "Jadual hayat: {n} panggilan, {credits} kredit",
+    "rankings_none": "Binaan ini tiada panggilan ranking tersimpan: jadual hayat di sini ialah sampel sintetik.",
+    "rankings_note": "Jadual hayat dibaca daripada panggilan ini ke {endpoint}: ranking pada hari pertama setiap bulan dari {first} hingga {last}, dalam halaman {limit} baris. Setiap angka pada jadual hayat dipaut ke sini. Semuanya, dengan lajur yang sama seperti panggilan lain: {link}.",
+    "rank_col_date": "Tarikh ranking",
+    "rank_col_start": "start",
+    "rank_col_limit": "limit",
+    "rank_col_http": "HTTP",
+    "rank_col_credits": "Kredit",
+    "rank_col_sha": "SHA-256"
   },
   "cohorts": {
     "title": "Bahagian tidak aktif ikut kumpulan",

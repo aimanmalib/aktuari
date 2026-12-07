@@ -8,8 +8,8 @@ from __future__ import annotations
 from collections import Counter
 
 from aktuari import config
-from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, Context
-from aktuari.site.downloads import RECEIPTS_CSV
+from aktuari.site.context import DATA_ANCHOR, DOWNLOADS, RANKINGS_ANCHOR, Context
+from aktuari.site.downloads import RANKINGS_CSV, RECEIPTS_CSV
 from aktuari.site.fmt import Text, esc, integer
 
 SUMMARY_COLUMNS = ("calls", "credits", "http", "used", "span")
@@ -44,11 +44,78 @@ def receipts(ctx: Context) -> str:
   <h2 id="r-data">{t("receipts.data_title")}</h2>
   <p>{data_note}</p>
 </section>
+{rankings(ctx)}
 <section aria-labelledby="r-calls">
   <h2 id="r-calls">{t("receipts.calls_title")}</h2>
   {body}
 </section>
 """
+
+
+RANKING_COLUMNS = ("date", "start", "limit", "http", "credits", "sha")
+
+
+def rankings(ctx: Context) -> str:
+    """The calls the life table was read from (ADR 0031): a count and credit total read from their receipts, every
+    call in one folded compact table, and the CSV. Life-table numbers link here (PRD H6). Empty without a life table."""
+    if ctx.life is None:
+        return ""
+    t, source = ctx.t, ctx.life.doc["source"]
+    calls = sorted(source.get("calls", []), key=_page)
+    title = t("receipts.rankings_title", n=integer(len(calls)), credits=integer(_credits(calls)))
+    if not calls:
+        body = f"<p>{t('receipts.rankings_none')}</p>"
+    else:
+        limit = esc(config.get(ctx.cfg, "api.rankings.limit"))
+        csv_link = f'<a href="/{DOWNLOADS}{RANKINGS_CSV}" download>{RANKINGS_CSV}</a>'
+        note = t(
+            "receipts.rankings_note",
+            endpoint=f"<code>{esc(source['endpoint'])}</code>",
+            limit=f"<code>limit={limit}</code>",
+            first=esc(_date(calls[0])),
+            last=esc(_date(calls[-1])),
+            link=csv_link,
+        )
+        heads = "".join(f'<th scope="col">{t("receipts.rank_col_" + k)}</th>' for k in RANKING_COLUMNS)
+        rows = "".join(_ranking_row(c) for c in calls)
+        label = t("receipts.list_label", n=integer(len(calls)))
+        body = f"""<p>{note}</p>
+<details class="call-list" id="rankings-calls">
+  <summary><code>{esc(source["endpoint"])}</code> <span class="muted">{label}</span></summary>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="r-rankings"><table class="ledger rank-calls">
+  <thead><tr>{heads}</tr></thead>
+  <tbody>{rows}</tbody></table></div>
+</details>"""
+    return f"""<section id="{RANKINGS_ANCHOR}" aria-labelledby="r-rankings">
+  <h2 id="r-rankings">{title}</h2>
+  {body}
+</section>"""
+
+
+def _date(call: dict) -> str:
+    return str((call.get("params") or {}).get("date", ""))
+
+
+def _page(call: dict) -> tuple[str, int]:
+    return _date(call), int((call.get("params") or {}).get("start", 1))
+
+
+def _ranking_row(call: dict) -> str:
+    params, sha = call.get("params") or {}, call.get("sha256") or ""
+    status = call.get("http_status")
+    credits = "–" if call.get("credit_count") is None else integer(call["credit_count"])
+    cells = (
+        esc(_date(call)),
+        esc(params.get("start", 1)),
+        esc(params.get("limit", "")),
+        f'<span class="dot" aria-hidden="true"></span>{esc(status)}',
+        credits,
+        f'<code title="{esc(sha)}">{esc(sha[:12])}</code>',
+    )
+    state = "ok" if status == 200 else "refused"
+    classes = ("date", "", "", f"http {state}", "", "sha")
+    tds = "".join(f'<td class="{c}">{v}</td>' if c else f"<td>{v}</td>" for c, v in zip(classes, cells, strict=True))
+    return f'<tr id="k-{esc(sha[:12])}">{tds}</tr>'
 
 
 def by_endpoint(receipts: list[dict]) -> list[tuple[str, list[dict]]]:

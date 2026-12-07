@@ -151,3 +151,64 @@ class Chart(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RankingReceipts(unittest.TestCase):
+    """The life table's ranking calls on the receipts page (`#rankings`), their CSV, and the life-table numbers
+    linking there rather than to the general `#data` note."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = config.load()
+        cls.cfg["life_table"]["enabled"] = True
+        cls.life = copy.deepcopy(load_life(cls.cfg))
+        limit = str(config.get(cls.cfg, "api.rankings.limit"))
+        pages = [("2013-05-01", "1", 1), ("2022-01-01", "1", 37), ("2022-01-01", "5001", 12)]
+        cls.calls = [
+            {
+                "fetched_at": f"2026-12-06T13:{n:02d}:00Z",
+                "params": {"date": day, "limit": limit, "start": start},
+                "http_status": 200,
+                "credit_count": credits,
+                "mode": "keyed",
+                "sha256": f"{n:x}" * 64,
+            }
+            for n, (day, start, credits) in enumerate(pages, start=10)
+        ]
+        cls.life["source"]["calls"] = cls.calls
+        model = small(build.load_model(config.ROOT / config.get(cls.cfg, "paths.fixture_model")))
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name) / "site"
+        build.build(cls.cfg, model, cls.out, assets_document=small_catalogue(cls.cfg), life_document=cls.life)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, path: str) -> str:
+        return (self.out / path / "index.html").read_text("utf-8")
+
+    def test_receipts_page_counts_and_lists_every_ranking_call(self):
+        page = self.read("resit")
+        section = re.search(r'<section id="rankings".*?</section>', page, re.S).group(0)
+        credits = sum(c["credit_count"] for c in self.calls)
+        self.assertIn(f"Life table: {len(self.calls)} calls, {credits} credits", text(section))
+        self.assertEqual(len(re.findall(r'<tr id="k-[0-9a-f]{12}">', section)), len(self.calls))
+        self.assertIn("limit=5000", section)
+        self.assertIn('href="/data/rankings-receipts.csv"', section)
+        self.assertIn("Jadual hayat: 3 panggilan", text(self.read("ms/resit")))
+
+    def test_csv_holds_every_ranking_call(self):
+        rows = (self.out / "data" / "rankings-receipts.csv").read_text("utf-8").splitlines()
+        self.assertEqual(len(rows), 1 + len(self.calls))
+        self.assertTrue(all(row.endswith(",1") and "limit=5000" in row for row in rows[1:]))
+
+    def test_life_numbers_link_to_the_ranking_calls(self):
+        for path, receipts in (
+            ("jadual-hayat", "/resit/#rankings"),
+            ("", "/resit/#rankings"),
+            ("ms", "/ms/resit/#rankings"),
+        ):
+            h1 = re.search(r"<h1[^>]*>(.*?)</h1>", self.read(path), re.S).group(1)
+            self.assertIn(f'href="{receipts}"', h1)
+            self.assertNotIn("#data", h1)

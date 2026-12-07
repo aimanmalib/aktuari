@@ -232,7 +232,7 @@ def build(
                 target.write_text(render_page(ctx, codes, urls), encoding="utf-8")
                 written.append(out / target.relative_to(staging))
         (staging / DOWNLOADS).mkdir(parents=True, exist_ok=True)
-        for name, text in downloads.files(document).items():
+        for name, text in downloads.files(document, life.doc if life is not None else None).items():
             (staging / DOWNLOADS / name).write_text(text, encoding="utf-8")
         summary = json.dumps(pages_home.summary(document), ensure_ascii=False)
         (staging / DOWNLOADS / pages_home.SUMMARY).write_text(summary + "\n", encoding="utf-8")

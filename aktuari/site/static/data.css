@@ -299,3 +299,17 @@ thead th {
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
 }
+
+/* Receipts: the life table's ranking calls, one compact row per page (stays a table on phones, scrolls inside). */
+.rank-calls {
+  max-width: none;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.rank-calls td {
+  white-space: nowrap;
+}
+.rank-calls .date,
+.rank-calls .sha {
+  text-align: left;
+}

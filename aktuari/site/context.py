@@ -31,6 +31,7 @@ PATHS = {
 NAV = ("search", "lifetable", "cohorts", "fate", "findings", "method", "receipts", "feedback")
 PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search", "asset_client": "search"}
 DATA_ANCHOR = "data"
+RANKINGS_ANCHOR = "rankings"  # the life table's calls on the receipts page (listings/historical)
 FATE_ANCHOR = "fate-finding"  # the fate finding's row on the fate page (aktuari.fate.finding)
 DOWNLOADS = "data/"
 
@@ -62,9 +63,9 @@ class Context:
         """This page in another language."""
         return self.href(self.page, code, slug=self.slug)
 
-    def num(self, text: str) -> str:
+    def num(self, text: str, anchor: str = DATA_ANCHOR) -> str:
         """A published number: always a link to where it comes from (PRD H6)."""
-        return f'<a class="num" href="{self.href("receipts", anchor=DATA_ANCHOR)}">{esc(text)}</a>'
+        return f'<a class="num" href="{self.href("receipts", anchor=anchor)}">{esc(text)}</a>'
 
     def content(self, name: str) -> str:
         return markdown((self.root / "kandungan" / self.code / f"{name}.md").read_text(encoding="utf-8"))

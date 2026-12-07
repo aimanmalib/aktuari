@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-07
+
+### Added
+
+- The receipts page has a "Life table" section (`/resit/#rankings`): the number of `listings/historical` calls the life
+  table was read from and their credits, counted from the stored receipts, and every one of those calls (ranking date,
+  `start`, `limit`, HTTP status, credits, SHA-256) in a folded compact table. The same calls are in
+  `data/rankings-receipts.csv`, with the columns of `receipts.csv`.
+
+### Changed
+
+- Every number on the life table page, the life table headline on the home page and the ranking lines on asset pages
+  link to that section instead of the general "Where the numbers come from" note.
+
 ## [1.1.2] - 2026-12-07
 
 ### Fixed

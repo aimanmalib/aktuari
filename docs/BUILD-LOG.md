@@ -103,3 +103,5 @@ One line per day.
 - 2026-12-06 — The `ci` workflow on GitHub Actions is switched back on and can be started by hand; release 1.1.1.
 - 2026-12-07 — The live call reply on asset pages keeps to the reading column and wraps long lines; the browser checks
   measure it on the static and the client asset page. Release 1.1.2.
+- 2026-12-07 — The receipts page lists the life table's ranking calls (`#rankings`, counted from the receipts) with a
+  CSV, and the life-table numbers link there. Release 1.1.3.

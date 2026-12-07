@@ -10,6 +10,7 @@ import io
 SHARE_COLUMNS = ("dimension", "group", "n", "inactive", "share_inactive", "lower_95", "upper_95")
 FATE_COLUMNS = ("snapshot_date", "top_n", "active", "inactive", "untracked", "unknown", "still_in_top")
 RECEIPTS_CSV = "receipts.csv"
+RANKINGS_CSV = "rankings-receipts.csv"
 RECEIPT_COLUMNS = ("fetched_at", "endpoint", "params", "http_status", "credit_count", "mode", "sha256", "used")
 
 
@@ -52,7 +53,17 @@ def fate(model: dict) -> str | None:
 def receipts(model: dict) -> str:
     """Every stored call in time order: the same columns as the receipts page, which shows only the newest calls of
     each endpoint. Call metadata only, never a response body (PRD K18) and never the key (it is not stored)."""
-    used = set(model["source"]["data_receipts"])
+    return _receipt_rows(model["receipts"], set(model["source"]["data_receipts"]))
+
+
+def rankings(life: dict) -> str:
+    """The calls the life table was read from (ADR 0031), with the same columns as receipts.csv; all are used."""
+    endpoint = life["source"]["endpoint"]
+    calls = [{**c, "endpoint": endpoint} for c in life["source"].get("calls", [])]
+    return _receipt_rows(calls, {c["sha256"] for c in calls})
+
+
+def _receipt_rows(receipts: list[dict], used: set) -> str:
     rows = [
         (
             r.get("fetched_at") or "",
@@ -64,14 +75,16 @@ def receipts(model: dict) -> str:
             r.get("sha256") or "",
             int(r.get("sha256") in used),
         )
-        for r in sorted(model["receipts"], key=lambda r: r.get("fetched_at") or "")
+        for r in sorted(receipts, key=lambda r: r.get("fetched_at") or "")
     ]
     return _write(RECEIPT_COLUMNS, rows)
 
 
-def files(model: dict) -> dict[str, str]:
-    """File name -> CSV text, for the files the model can fill."""
+def files(model: dict, life: dict | None = None) -> dict[str, str]:
+    """File name -> CSV text, for the files the model (and the life table, when it is shown) can fill."""
     out = {"shares.csv": shares(model), RECEIPTS_CSV: receipts(model)}
+    if life is not None:
+        out[RANKINGS_CSV] = rankings(life)
     fate_csv = fate(model)
     if fate_csv is not None:
         out["fate.csv"] = fate_csv

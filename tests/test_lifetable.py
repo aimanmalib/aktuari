@@ -186,6 +186,16 @@ class FromStore(unittest.TestCase):
         self.assertEqual(doc["counts"]["ranked_now"], 2)
         self.assertEqual(len(doc["source"]["receipts"]), 12)
 
+    def test_source_keeps_the_receipt_of_every_page_read(self):
+        """The receipts page lists the life table's calls from the document: one per page read, the newest answer."""
+        doc = lifetable.compute(self.store, self.catalogue, self.cfg)
+        calls = doc["source"]["calls"]
+        self.assertEqual(sorted(c["sha256"] for c in calls), doc["source"]["receipts"])
+        self.assertEqual(set(calls[0]), {"fetched_at", "params", "http_status", "credit_count", "mode", "sha256"})
+        march = [c for c in calls if c["params"]["date"] == "2020-03-01"]
+        self.assertEqual([c["fetched_at"] for c in march], ["2026-12-06T13:00:00Z"])
+        self.assertTrue(all(str(c["params"]["limit"]) == str(self.cfg["api"]["rankings"]["limit"]) for c in calls))
+
     def test_reuses_spells_only_for_the_same_bodies(self):
         first = lifetable.compute(self.store, self.catalogue, self.cfg)
         with mock.patch.object(lifetable, "ranked_months", side_effect=AssertionError("read again")):

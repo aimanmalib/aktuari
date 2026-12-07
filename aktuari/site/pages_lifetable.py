@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from aktuari import config
 from aktuari.site import lifechart
-from aktuari.site.context import DATA_ANCHOR, Context
+from aktuari.site.context import RANKINGS_ANCHOR, Context
 from aktuari.site.fmt import esc, integer
 
 
@@ -55,7 +55,7 @@ def years_text(ctx: Context, months: int) -> str:
 
 def headline(ctx: Context, linked: bool = True) -> str:
     """'Of every 1,000 assets that entered … N were still ranked two years later.'"""
-    num = ctx.num if linked else esc
+    num = (lambda text: _num(ctx, text)) if linked else esc
     months = config.get(ctx.cfg, "life_table.headline_months")
     return ctx.t(
         "life.headline",
@@ -65,8 +65,13 @@ def headline(ctx: Context, linked: bool = True) -> str:
     )
 
 
+def _num(ctx: Context, text: str) -> str:
+    """A life-table number, linked to the ranking calls it was read from."""
+    return ctx.num(text, RANKINGS_ANCHOR)
+
+
 def _source(ctx: Context) -> str:
-    return f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{ctx.t("life.source_link")}</a>'
+    return f'<a href="{ctx.href("receipts", anchor=RANKINGS_ANCHOR)}">{ctx.t("life.source_link")}</a>'
 
 
 def figure(ctx: Context, chart_id: str) -> str:
@@ -178,9 +183,9 @@ def finding_text(ctx: Context, pair: dict) -> str:
         "life.chain_finding",
         year=esc(pair["year"]),
         high=chain_label(ctx, high["group"]),
-        high_per=ctx.num(_per(high["s"], ctx)),
+        high_per=_num(ctx, _per(high["s"], ctx)),
         low=chain_label(ctx, low["group"]),
-        low_per=ctx.num(_per(low["s"], ctx)),
+        low_per=_num(ctx, _per(low["s"], ctx)),
         years=years_text(ctx, pair["months"]),
         p=_p(pair["p"]),
     )
@@ -223,9 +228,9 @@ def status_line(ctx: Context, status: str) -> str:
         return ""
     return ctx.t(
         f"life.status_{status}",
-        listed=ctx.num(integer(row["listed"])),
-        ever=ctx.num(integer(row["ever"])),
-        never=ctx.num(integer(row["never"])),
+        listed=_num(ctx, integer(row["listed"])),
+        ever=_num(ctx, integer(row["ever"])),
+        never=_num(ctx, integer(row["never"])),
     )
 
 
@@ -234,14 +239,14 @@ def page(ctx: Context) -> str:
     counts, median = doc["counts"], doc["all"]["median"]
     lede = t(
         "life.lede",
-        n=ctx.num(integer(counts["on_curve"])),
+        n=_num(ctx, integer(counts["on_curve"])),
         first=esc(doc["dates"][1]),
         last=esc(doc["dates"][-1]),
-        exited=ctx.num(integer(counts["exited"])),
-        still=ctx.num(integer(counts["still_ranked"])),
+        exited=_num(ctx, integer(counts["exited"])),
+        still=_num(ctx, integer(counts["still_ranked"])),
     )
     if median:
-        lede += " " + t("life.lede_median", months=ctx.num(str(median["months"])), lo=median["lo"], hi=median["hi"])
+        lede += " " + t("life.lede_median", months=_num(ctx, str(median["months"])), lo=median["lo"], hi=median["hi"])
     rules = doc["rules"]
     note = t(
         "life.rules",
@@ -249,7 +254,7 @@ def page(ctx: Context) -> str:
         first=esc(doc["dates"][0]),
         before=integer(counts["first_snapshot"]),
         gap=integer(rules["gap_report_months"]),
-        gaps=ctx.num(integer(counts["gap_assets"])),
+        gaps=_num(ctx, integer(counts["gap_assets"])),
         link=f'<a href="{ctx.href("method", anchor="m-life")}">{t("life.method_link")}</a>',
     )
     statuses = "".join(f"<li>{status_line(ctx, s)}</li>" for s in ("untracked", "inactive", "active"))
@@ -291,7 +296,7 @@ def asset_line(ctx: Context, asset_id: int) -> str:
         f"life.asset_{spell['state']}",
         first=first,
         last=esc(spell["last"]),
-        months=ctx.num(integer(spell["months"])),
+        months=_num(ctx, integer(spell["months"])),
         missing=integer(config.get(ctx.cfg, "life_table.exit_after_missing")),
     )
     at = None if spell["before"] else ctx.life.cohort_at(spell["year"], spell["months"])
@@ -300,7 +305,7 @@ def asset_line(ctx: Context, asset_id: int) -> str:
             "life.asset_cohort",
             per=integer(config.get(ctx.cfg, "life_table.per")),
             year=esc(spell["year"]),
-            n=ctx.num(integer(at)),
+            n=_num(ctx, integer(at)),
             months=integer(spell["months"]),
         )
     return text
@@ -345,12 +350,12 @@ def method_terms(ctx: Context) -> list[tuple[str, dict]]:
     return [
         ("ranked", {"endpoint": f"<code>{esc(doc['source']['endpoint'])}</code>", "first": esc(doc["dates"][0])}),
         ("exit", {"missing": integer(rules["exit_after_missing"])}),
-        ("gap", {"gap": integer(rules["gap_report_months"]), "n": ctx.num(integer(doc["counts"]["gap_assets"]))}),
+        ("gap", {"gap": integer(rules["gap_report_months"]), "n": _num(ctx, integer(doc["counts"]["gap_assets"]))}),
         (
             "life_curve",
             {
                 "first": esc(doc["dates"][0]),
-                "before": ctx.num(integer(doc["counts"]["first_snapshot"])),
+                "before": _num(ctx, integer(doc["counts"]["first_snapshot"])),
                 "min": integer(rules["min_cohort"]),
                 "at_risk": integer(rules["min_at_risk"]),
             },
