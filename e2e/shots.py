@@ -104,7 +104,9 @@ def run(
     base = f"http://127.0.0.1:{server.server_address[1]}" if server else src.base
     paths_all = sources.pages(src, symbol)
     proof_page = next(p for p in paths_all if p.startswith("/aset/"))
-    untracked = untracked or sources.untracked_row(sources.index_rows(src))[1]
+    untracked_row = sources.untracked_row(sources.index_rows(src))
+    untracked = untracked or untracked_row[1]
+    untracked_id = untracked_row[0]
     results = []
     with sync_playwright() as p:
         runs = [
@@ -130,8 +132,12 @@ def run(
                 journeys += [functools.partial(flows.client_flow, page, base, p, untracked) for p in ("", "/ms")]
                 journeys.append(functools.partial(flows.lang_flow, page, base, LANG_CHECK_PAGE))
                 journeys += [functools.partial(flows.home_flow, page, base, prefix) for prefix in ("", "/ms")]
-                if server is None:
-                    journeys.append(functools.partial(flows.proof_flow, page, base, proof_page, require_live_proof))
+                # Both asset pages carry the live call: the static page and the client page (/aset/?id=).
+                answer = flows.FIXTURE_ANSWER if server else None
+                for where_to in (proof_page, f"/aset/?id={untracked_id}"):
+                    journeys.append(
+                        functools.partial(flows.proof_flow, page, base, where_to, require_live_proof, answer)
+                    )
                 for journey in journeys:
                     result = journey()
                     # A refused proof call is logged by the browser as a failed resource; the row reports the status.
@@ -140,7 +146,11 @@ def run(
                     errors.clear()
                     results.append(result)
                     if proof:
-                        page.screenshot(path=str(shots / f"{name}-proof.png"), full_page=True, animations="disabled")
+                        page.screenshot(
+                            path=str(shots / f"{name}-proof-{slug(result['url'].split()[0])}.png"),
+                            full_page=True,
+                            animations="disabled",
+                        )
             browser.close()
     if server:
         server.shutdown()

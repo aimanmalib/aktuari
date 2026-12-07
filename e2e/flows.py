@@ -77,20 +77,57 @@ def lang_flow(page, base: str, other_page: str) -> dict:
     return result
 
 
-def proof_flow(page, base: str, path: str, require_live: bool) -> dict:
+# A served answer for a built folder (no server behind /api/bukti/): the shape server.py returns, with a full-length
+# curl line, so the reply block is measured with the longest line it really shows.
+FIXTURE_ANSWER = {
+    "id": "1",
+    "source": "live",
+    "request": {
+        "method": "GET",
+        "endpoint": "/v2/cryptocurrency/quotes/latest",
+        "params": {"id": "1"},
+        "curl": 'curl -sS -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" '
+        "'https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id=1'",
+    },
+    "receipt": {
+        "fetched_at": "2026-12-06T00:00:00Z",
+        "http_status": 200,
+        "credit_count": 1,
+        "error_code": 0,
+        "error_message": None,
+        "sha256": "0" * 64,
+        "bytes": 1234,
+    },
+    "excerpt": {"id": 1, "name": "Bitcoin", "symbol": "BTC", "is_active": 1, "last_updated": "2026-12-06T00:00:00Z"},
+}
+
+# The reply block keeps to the reading column (the width of the paragraph above it) and never scrolls sideways.
+REPLY_JS = """(() => {
+  const out = document.querySelector('.proof-out');
+  const text = out.closest('section').querySelector('p');
+  return [out.scrollWidth, out.clientWidth, out.getBoundingClientRect().right, text.getBoundingClientRect().right];
+})()"""
+
+
+def proof_flow(page, base: str, path: str, require_live: bool, answer: dict | None = None) -> dict:
     """Press "Show the live CoinMarketCap call" and read what the server answered and what the page shows.
 
     With `require_live` the answer must be HTTP 200 with CoinMarketCap's reply; otherwise a clearly reported refusal
-    (the page names the HTTP status) also passes, and the row says so.
+    (the page names the HTTP status) also passes, and the row says so. With `answer` the call is answered with that
+    document instead of reaching a server (a built folder has none).
     """
     result = {"url": f"{path} proof button", "http": None}
     seen: list = []
 
     def relay(route):
+        if answer is not None:
+            seen.append((200, json.dumps(answer)))
+            route.fulfill(status=200, json=answer)
+            return
         # Pass the call through unchanged and keep its answer (reading a response body after the fact can hang).
-        answer = route.fetch()
-        seen.append((answer.status, answer.text()))
-        route.fulfill(response=answer)
+        reply = route.fetch()
+        seen.append((reply.status, reply.text()))
+        route.fulfill(response=reply)
 
     try:
         page.goto(base + path, wait_until="networkidle")
@@ -108,13 +145,17 @@ def proof_flow(page, base: str, path: str, require_live: bool) -> dict:
         result["status_text"] = page.locator(".proof-status").inner_text()
         width = page.evaluate(OVERFLOW_JS)
         result["overflow"] = width[0] > width[1]
+        if result["shown"]:
+            scroll, client, right, column = page.evaluate(REPLY_JS)
+            result["reply_overflow"] = scroll > client or right > column + 1
     except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
         result["error"] = str(exc).splitlines()[0]
     finally:
         page.unroute("**/api/bukti/**")
     live = result["http"] == 200 and result.get("shown") and result.get("source") in ("live", "cached")
     told = result["http"] is not None and f"HTTP {result['http']}" in result.get("status_text", "")
-    result["ok"] = bool(result.get("has_curl")) and not result.get("overflow") and (live or (told and not require_live))
+    result["ok"] = bool(result.get("has_curl")) and not result.get("overflow") and not result.get("reply_overflow")
+    result["ok"] = result["ok"] and (live or (told and not require_live))
     return result
 
 

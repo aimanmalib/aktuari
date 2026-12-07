@@ -2,6 +2,21 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Live call reply block width (P10, 2026-12-07)
+
+The JSON reply under "Show the live CoinMarketCap call" ran wider than the reading column at 1440 px (1,024 px wide
+next to 672 px paragraphs) and scrolled sideways inside itself on the client page (`scrollWidth` 1,056 > `clientWidth`
+1,022). `e2e/flows.py` `proof_flow` now fails when the block's `scrollWidth > clientWidth` or its right edge passes the
+paragraph above it; `e2e/shots.py` runs it on the static asset page and on `/aset/?id=` (a built folder gets a fixed
+answer of the server's shape). Measured with `proof_flow` alone on Chromium 1440×900, WebKit iPhone 13 and WebKit 320 px,
+on the static page, the client page and the Malay static page:
+
+| Where | CSS | Proof checks failed |
+|---|---|---|
+| Live site, before deploy | old | 9 of 9 (reply overflow on every page and width) |
+| Fixture build | old `assets.css` | 9 of 9 |
+| Fixture build | new `assets.css` | 0 of 9; page overflow 0 of 9 |
+
 ## Summary of the PRD measures H1–H7 (2026-11-23; H6 and H7 measured again 2026-11-27)
 
 Each row points to the section below that holds the measurement. "Not met" rows are reported as measured.

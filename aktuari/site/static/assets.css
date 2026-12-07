@@ -286,11 +286,15 @@ h1 .sym {
   color: var(--ink-2);
   font-size: 0.95rem;
 }
+/* The reply keeps to the reading column of the text above it; long lines (the curl line, hashes) wrap in place
+   instead of scrolling the block sideways. */
 .proof-out {
   margin: 0.4rem 0 0;
   padding: 0.9rem 1rem;
-  max-width: 100%;
+  max-width: min(100%, var(--measure));
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--paper-2);
   border-left: 2px solid var(--ink);
   font-family: var(--mono);

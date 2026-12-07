@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The reply shown by "Show the live CoinMarketCap call" on asset pages (static and `/aset/?id=`) keeps to the reading
+  column and wraps long lines (the curl line, hashes) instead of running past the text and scrolling sideways. The
+  browser checks now fail when that block scrolls sideways or runs wider than the paragraph above it.
+
 ## [1.1.1] - 2026-12-06
 
 ### Changed
