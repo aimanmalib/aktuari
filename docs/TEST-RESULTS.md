@@ -18,7 +18,7 @@ Snapshot 2026-12-07T19:00:55Z from the nightly refresh (407 calls, 396 credits, 
 The live model kept 10.08 until the server ran release 1.1.12 (the host had 18 GB free at 20:18 UTC, under the
 20 GB the deploy script requires). Release 1.1.12 went live later the same evening; see the next section.
 
-## Release 1.1.12 on the live site (2026-12-07, 20:40–21:05 UTC)
+## Release 1.1.12 on the live site (2026-12-07, 20:40–20:45 UTC)
 
 The deploy script ran once the host had 22 GB free. It built image `1f0e237-202612072040`, checked the six H4 routes and
 the `/ms/` routes (all HTTP 200, HTML `Cache-Control: no-cache, no-transform`), then the live site was recomputed and
