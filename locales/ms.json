@@ -485,7 +485,7 @@
     "exit": "Daripada aset yang sudah berkedudukan sekurang-kurangnya {months} bulan, {q} keluar daripada kedudukan dalam {window} bulan berikutnya (selang 95% {lo}–{hi}).",
     "exit_few": "Terlalu sedikit aset pernah berkedudukan selama {months} bulan untuk menyatakan berapa yang keluar dalam {window} bulan berikutnya.",
     "chart_title": "Kedudukan bulanan di CoinMarketCap",
-    "chart_desc": "Kedudukan pada hari pertama setiap bulan sejak Mei 2013, skala log dengan #1 di atas. Ruang kosong ialah bulan ia tiada dalam kedudukan.",
+    "chart_desc": "Kedudukan pada hari pertama setiap bulan sejak {start}, skala log dengan #1 di atas. Ruang kosong ialah bulan ia tiada dalam kedudukan.",
     "axis": "Kedudukan, skala log",
     "caption": "Dibaca daripada snapshot kedudukan bulanan ({link}). Bulan ia tiada ialah ruang kosong pada garisan.",
     "source": "panggilan listings/historical"

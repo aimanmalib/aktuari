@@ -141,44 +141,47 @@
       });
       return el;
     }
-    function r1(v) {
-      return Math.round(v * 10) / 10;
+    var svg = section.querySelector("svg.rank");
+    function n(name) {
+      return Number(svg.getAttribute("data-" + name));
     }
-    section.querySelectorAll("svg.rank").forEach(function (svg) {
-      function n(name) {
-        return Number(svg.getAttribute("data-" + name));
+    var x0 = n("x0"), x1 = n("x1"), top = n("top"), bottom = n("bottom"), months = n("months"), max = n("max");
+    function x(i) {
+      return Math.round(x0 + ((x1 - x0) * i) / Math.max(1, months - 1));
+    }
+    function y(v) {
+      return Math.round(top + ((bottom - top) * Math.log10(Math.min(Math.max(v, 1), max))) / Math.log10(max));
+    }
+    var d = "", run = [];
+    series.concat([0]).forEach(function (v, k) {
+      if (v) {
+        run.push([x(first + k), y(v)]);
+        return;
       }
-      var x0 = n("x0"), x1 = n("x1"), top = n("top"), bottom = n("bottom"), months = n("months"), max = n("max");
-      function x(i) {
-        return r1(x0 + ((x1 - x0) * i) / Math.max(1, months - 1));
-      }
-      function y(v) {
-        return r1(top + ((bottom - top) * Math.log10(Math.min(Math.max(v, 1), max))) / Math.log10(max));
-      }
-      var d = "", run = [];
-      series.concat([0]).forEach(function (v, k) {
-        if (v) {
-          run.push([x(first + k), y(v)]);
-          return;
+      if (run.length === 1) d += "M" + (run[0][0] - 2) + " " + run[0][1] + "h4";
+      else if (run.length) {
+        d += "M" + run[0][0] + " " + run[0][1];
+        for (var j = 1; j < run.length; j++) {
+          var dx = run[j][0] - run[j - 1][0], dy = run[j][1] - run[j - 1][1];
+          d += dy ? "l" + dx + " " + dy : "h" + dx;
         }
-        if (run.length === 1) d += "M" + (run[0][0] - 1.5) + " " + run[0][1] + "H" + (run[0][0] + 1.5);
-        else if (run.length) d += run.map(function (p, j) { return (j ? "L" : "M") + p[0] + " " + p[1]; }).join("");
-        run = [];
-      });
-      var group = svg.querySelector(".rank-data");
-      var px = x(at), py = y(peak);
-      group.appendChild(tag("path", { class: "rank-line", d: d }));
-      group.appendChild(tag("circle", { class: "rank-end", cx: x(lastAt), cy: y(series[series.length - 1]), r: 3.5 }));
-      group.appendChild(tag("circle", { class: "life-dot", cx: px, cy: py, r: 4.5 }));
-      // Same placement as rankchart.label_at: above the dot, under it at the top, never past the plot's ends.
-      var font = parseFloat(svg.style.fontSize) || 12;
-      var ly = py - 10 - font >= top - font ? py - 10 : py + font + 8;
-      var near = px < x0 + 2 * font ? "start" : px > x1 - 2 * font ? "end" : "middle";
-      var lx = near === "start" ? px - 4 : near === "end" ? px + 4 : px;
-      var label = tag("text", { class: "life-label", x: r1(lx), y: r1(ly), "text-anchor": near });
-      label.textContent = "#" + peak.toLocaleString("en-US");
-      group.appendChild(label);
+      }
+      run = [];
     });
+    var group = svg.querySelector(".rank-data");
+    var px = x(at), py = y(peak), edge = n("edge");
+    group.appendChild(tag("path", { class: "rank-line", d: d }));
+    group.appendChild(tag("circle", { class: "rank-end", cx: x(lastAt), cy: y(series[series.length - 1]), r: 3.5 }));
+    group.appendChild(tag("circle", { class: "life-dot", cx: px, cy: py, r: 4.5 }));
+    // Same placement as rankchart.label_at: above the dot, under it at the top, anchored near the plot's ends.
+    var above = py - 10 >= top;
+    var near = px < x0 + edge ? "start" : px > x1 - edge ? "end" : "middle";
+    var lx = near === "start" ? px - 4 : near === "end" ? px + 4 : px;
+    var attrs = { class: "life-label", x: lx, y: above ? py - 8 : py + 8, "text-anchor": near };
+    if (!above) attrs.dy = "1em";
+    var label = tag("text", attrs);
+    label.textContent = "#" + peak.toLocaleString("en-US");
+    group.appendChild(label);
     function hash(v) {
       return "#" + v.toLocaleString("en-US");
     }

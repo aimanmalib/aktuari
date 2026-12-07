@@ -485,7 +485,7 @@
     "exit": "Of the assets that had been ranked for at least {months} months, {q} left the ranking within the next {window} months (95% interval {lo}–{hi}).",
     "exit_few": "Too few assets have been ranked for {months} months to say how many leave within the next {window} months.",
     "chart_title": "Monthly rank on CoinMarketCap",
-    "chart_desc": "Rank on the first day of each month since May 2013, on a log scale with #1 at the top. Gaps are months it was missing from the ranking.",
+    "chart_desc": "Rank on the first day of each month since {start}, on a log scale with #1 at the top. Gaps are months it was missing from the ranking.",
     "axis": "Rank, log scale",
     "caption": "Read from the monthly ranking snapshots ({link}). Months it was missing are gaps in the line.",
     "source": "listings/historical calls"

@@ -17,32 +17,33 @@ from aktuari import config
 from aktuari.site.context import RANKINGS_ANCHOR, Context
 from aktuari.site.fmt import esc, integer
 
-SHAPES = {
-    "wide": {"width": 720, "left": 68, "right": 18, "top": 18, "plot": 210, "bottom": 34, "font": 13, "year_step": 2},
-    "narrow": {"width": 360, "left": 58, "right": 12, "top": 16, "plot": 170, "bottom": 32, "font": 12, "year_step": 4},
-}
+SHAPE = {"width": 600, "left": 8, "right": 8, "top": 30, "plot": 230, "bottom": 40, "year_step": 2, "edge": 40}
+"""One shape for every screen: the viewBox scales, and life.css sets the text size (in viewBox units) per screen
+width so labels stay readable on a phone. `edge` is how close to either end of the plot the highest-rank number
+switches from centred to start/end anchored; labels are placed in em so they follow the text size."""
 
 
 class Frame:
-    """Geometry of one chart shape: month index -> x, rank -> y (log scale, #1 at the top)."""
+    """Geometry of the chart: month index -> x, rank -> y (log scale, #1 at the top), whole viewBox units."""
 
-    def __init__(self, kind: str, months: int, max_rank: int):
-        s = SHAPES[kind]
-        self.kind, self.s, self.months, self.max_rank = kind, s, months, max_rank
+    def __init__(self, months: int, max_rank: int):
+        s = SHAPE
+        self.s, self.months, self.max_rank = s, months, max_rank
         self.x0, self.x1 = s["left"], s["width"] - s["right"]
         self.top, self.bottom = s["top"], s["top"] + s["plot"]
         self.height = self.bottom + s["bottom"]
 
-    def x(self, index: int) -> float:
-        return round(self.x0 + (self.x1 - self.x0) * index / max(1, self.months - 1), 1)
+    def x(self, index: int) -> int:
+        return round(self.x0 + (self.x1 - self.x0) * index / max(1, self.months - 1))
 
-    def y(self, rank: int) -> float:
+    def y(self, rank: int) -> int:
         share = math.log10(min(max(rank, 1), self.max_rank)) / math.log10(self.max_rank)
-        return round(self.top + (self.bottom - self.top) * share, 1)
+        return round(self.top + (self.bottom - self.top) * share)
 
 
 def line_path(frame: Frame, first: int, series: list[int]) -> str:
-    """One subpath per run of ranked months; a run of one month is a short tick so it stays visible."""
+    """One subpath per run of ranked months, in relative steps (`l dx dy`, `h dx`) between whole-unit points; a run
+    of one month is a short tick so it stays visible."""
     parts, run = [], []
     for offset, rank in enumerate([*series, 0]):
         if rank:
@@ -50,78 +51,81 @@ def line_path(frame: Frame, first: int, series: list[int]) -> str:
             continue
         if len(run) == 1:
             (x, y) = run[0]
-            parts.append(f"M{x - 1.5:g} {y:g}H{x + 1.5:g}")
+            parts.append(f"M{x - 2} {y}h4")
         elif run:
-            parts.append(f"M{run[0][0]:g} {run[0][1]:g}" + "".join(f"L{x:g} {y:g}" for x, y in run[1:]))
+            steps = [f"M{run[0][0]} {run[0][1]}"]
+            for (ax, ay), (bx, by) in zip(run, run[1:], strict=False):
+                steps.append(f"h{bx - ax}" if by == ay else f"l{bx - ax} {by - ay}")
+            parts.append("".join(steps))
         run = []
     return "".join(parts)
 
 
 def _words(ctx: Context) -> dict:
-    t = ctx.t
-    return {"title": t("rank.chart_title"), "desc": t("rank.chart_desc"), "axis": t("rank.axis")}
+    t, first = ctx.t, ctx.life.doc["dates"][0]
+    return {"title": t("rank.chart_title"), "desc": t("rank.chart_desc", start=esc(first)), "axis": t("rank.axis")}
 
 
-def frame_svg(ctx: Context, kind: str, chart_id: str, inner: str = "") -> str:
-    """The shared frame: rank gridlines (log), year ticks, axis note; `inner` goes in the data group."""
+def _frame(ctx: Context) -> Frame:
+    return Frame(len(ctx.life.doc["dates"]), config.get(ctx.cfg, "rank_chart.max_rank"))
+
+
+def frame_svg(ctx: Context, inner: str = "") -> str:
+    """The frame: rank gridlines (log) with their numbers just above them, year ticks, axis note; `inner` goes in
+    the data group. Text offsets are in em, so they follow the text size life.css sets for the screen."""
     dates = ctx.life.doc["dates"]
-    frame = Frame(kind, len(dates), config.get(ctx.cfg, "rank_chart.max_rank"))
-    s, words, font = frame.s, _words(ctx), frame.s["font"]
+    frame = _frame(ctx)
+    s, words = frame.s, _words(ctx)
     parts = [
-        f'<svg class="rank rank-{kind}" viewBox="0 0 {s["width"]} {frame.height:g}" role="img" '
-        f'aria-labelledby="{chart_id}-t {chart_id}-d" style="font-size:{font}px" data-x0="{frame.x0:g}" '
-        f'data-x1="{frame.x1:g}" data-top="{frame.top:g}" data-bottom="{frame.bottom:g}" '
-        f'data-months="{frame.months}" data-max="{frame.max_rank}">',
-        f'<title id="{chart_id}-t">{words["title"]}</title><desc id="{chart_id}-d">{words["desc"]}</desc>',
+        f'<svg class="rank" viewBox="0 0 {s["width"]} {frame.height}" role="img" aria-labelledby="rank-t rank-d" '
+        f'data-x0="{frame.x0}" data-x1="{frame.x1}" data-top="{frame.top}" data-bottom="{frame.bottom}" '
+        f'data-months="{frame.months}" data-max="{frame.max_rank}" data-edge="{s["edge"]}">',
+        f'<title id="rank-t">{words["title"]}</title><desc id="rank-d">{words["desc"]}</desc>',
     ]
     for rank in config.get(ctx.cfg, "rank_chart.rank_ticks"):
         y = frame.y(rank)
-        parts.append(f'<line class="life-grid" x1="{frame.x0:g}" x2="{frame.x1:g}" y1="{y:g}" y2="{y:g}"/>')
-        parts.append(
-            f'<text class="life-tick" x="{frame.x0 - 6:g}" y="{y + font * 0.35:g}" text-anchor="end">'
-            f"#{integer(rank)}</text>"
-        )
+        parts.append(f'<path class="life-grid" d="M{frame.x0} {y}H{frame.x1}"/>')
+        parts.append(f'<text class="life-tick" x="{frame.x0}" y="{y}" dy="-.35em">#{integer(rank)}</text>')
     years = sorted({d[:4] for d in dates if d.endswith("-01")})
     for year in years[:: s["year_step"]]:
         x = frame.x(dates.index(f"{year}-01"))
-        parts.append(f'<line class="life-axis" x1="{x:g}" x2="{x:g}" y1="{frame.bottom:g}" y2="{frame.bottom + 5:g}"/>')
+        parts.append(f'<path class="life-axis" d="M{x} {frame.bottom}v5"/>')
         parts.append(
-            f'<text class="life-tick" x="{x:g}" y="{frame.bottom + 6 + font:g}" text-anchor="middle">{year}</text>'
+            f'<text class="life-tick" x="{x}" y="{frame.bottom + 6}" dy="1em" text-anchor="middle">{year}</text>'
         )
-    parts.append(
-        f'<line class="life-axis" x1="{frame.x0:g}" x2="{frame.x1:g}" y1="{frame.bottom:g}" y2="{frame.bottom:g}"/>'
-    )
-    parts.append(f'<text class="life-note rank-note" x="{frame.x1:g}" y="{frame.top - 5:g}" text-anchor="end">')
+    parts.append(f'<path class="life-axis" d="M{frame.x0} {frame.bottom}H{frame.x1}"/>')
+    parts.append(f'<text class="life-note rank-note" x="{frame.x1}" y="{frame.top}" dy="-.35em" text-anchor="end">')
     parts.append(f'{words["axis"]}</text><g class="rank-data">{inner}</g></svg>')
     return "".join(parts)
 
 
-def label_at(frame: Frame, px: float, py: float) -> tuple[float, float, str]:
-    """Where the highest-rank number goes: above its dot, or under it when the dot is at the top; never past the
-    plot's ends (the client script places it the same way)."""
-    font = frame.s["font"]
-    y = py - 10 if py - 10 - font >= frame.top - font else py + font + 8
-    if px < frame.x0 + 2 * font:
-        return px - 4, y, "start"
-    if px > frame.x1 - 2 * font:
-        return px + 4, y, "end"
-    return px, y, "middle"
+def label_at(frame: Frame, px: int, py: int) -> tuple[int, int, str, str]:
+    """Where the highest-rank number goes: above its dot, or under it when the dot is at the top; anchored at the
+    start or end near either end of the plot (the client script places it the same way). Returns x, y, dy, anchor."""
+    above = py - 10 >= frame.top
+    y, dy = (py - 8, "0") if above else (py + 8, "1em")
+    edge = frame.s["edge"]
+    if px < frame.x0 + edge:
+        return px - 4, y, dy, "start"
+    if px > frame.x1 - edge:
+        return px + 4, y, dy, "end"
+    return px, y, dy, "middle"
 
 
-def marks(ctx: Context, kind: str, first: int, series: list[int]) -> str:
+def marks(ctx: Context, first: int, series: list[int]) -> str:
     """The line, the dot and number at the highest rank, the dot at the last ranked month."""
-    dates = ctx.life.doc["dates"]
-    frame = Frame(kind, len(dates), config.get(ctx.cfg, "rank_chart.max_rank"))
+    frame = _frame(ctx)
     peak = min(r for r in series if r)
     at = first + series.index(peak)
     px, py = frame.x(at), frame.y(peak)
     lx, ly = frame.x(first + len(series) - 1), frame.y(series[-1])
-    label_x, label_y, anchor = label_at(frame, px, py)
+    label_x, label_y, dy, anchor = label_at(frame, px, py)
+    shift = "" if dy == "0" else f' dy="{dy}"'
     return (
         f'<path class="rank-line" d="{line_path(frame, first, series)}"/>'
-        f'<circle class="rank-end" cx="{lx:g}" cy="{ly:g}" r="3.5"/>'
-        f'<circle class="life-dot" cx="{px:g}" cy="{py:g}" r="4.5"/>'
-        f'<text class="life-label" x="{label_x:g}" y="{label_y:g}" text-anchor="{anchor}">#{integer(peak)}</text>'
+        f'<circle class="rank-end" cx="{lx}" cy="{ly}" r="3.5"/>'
+        f'<circle class="life-dot" cx="{px}" cy="{py}" r="4.5"/>'
+        f'<text class="life-label" x="{label_x}" y="{label_y}"{shift} text-anchor="{anchor}">#{integer(peak)}</text>'
     )
 
 
@@ -166,16 +170,14 @@ def section(ctx: Context, asset_id: int | str) -> str:
     facts = ctx.life.ranks.facts(int(asset_id)) if found else None
     spell = ctx.life.spell(int(asset_id)) if found else None
     exit_line = chance_words(ctx, spell["months"]) if spell and spell["state"] == "now" and not spell["before"] else ""
-    charts = "".join(
-        frame_svg(ctx, kind, f"rank-{kind}", marks(ctx, kind, first, series) if found else "") for kind in SHAPES
-    )
+    chart = frame_svg(ctx, marks(ctx, first, series) if found else "")
     hidden = "" if found else " hidden"
     source = f'<a href="{ctx.href("receipts", anchor=RANKINGS_ANCHOR)}">{t("rank.source")}</a>'
     return f"""
 <section class="rank-history" aria-labelledby="a-rank"{hidden}>
   <h2 id="a-rank">{t("rank.title")}</h2>
   <p class="rank-facts" data-isi="rank-facts">{facts_text(ctx, facts) if facts else ""}</p>
-  <figure class="rank-figure">{charts}</figure>
+  <figure class="rank-figure">{chart}</figure>
   <p class="rank-exit" data-isi="rank-exit">{exit_line}</p>
   <p class="caption">{t("rank.caption", link=source)}</p>
 </section>"""

@@ -133,12 +133,30 @@ class ExitChances(unittest.TestCase):
 
 class Chart(unittest.TestCase):
     def test_missing_months_are_gaps_and_a_lone_month_is_a_tick(self):
-        frame = rankchart.Frame("wide", 12, 20000)
+        frame = rankchart.Frame(12, 20000)
         path = rankchart.line_path(frame, 0, [5, 6, 0, 0, 9, 0, 10, 11])
         self.assertEqual(path.count("M"), 3)
-        self.assertEqual(path.count("H"), 1)  # the lone month (rank 9)
+        self.assertIn(f"M{frame.x(4) - 2} {frame.y(9)}h4", path)  # the lone month (rank 9)
         self.assertLess(frame.y(1), frame.y(10), "rank 1 is at the top")
         self.assertEqual(frame.y(20000), frame.y(50000), "ranks past max_rank sit on the floor")
+
+    def test_relative_steps_land_on_the_frame_points(self):
+        frame = rankchart.Frame(164, 20000)
+        series = [1, 1, 2, 7, 30, 30, 400, 9000, 0, 12]
+        path = rankchart.line_path(frame, 3, series)
+        self.assertNotIn(".", path, "whole units only")
+        points, x, y = [], 0, 0
+        for cmd, args in re.findall(r"([MlhH])([-0-9 ]+)", path):
+            nums = [int(v) for v in args.split()]
+            if cmd == "M":
+                x, y = nums
+            elif cmd == "l":
+                x, y = x + nums[0], y + nums[1]
+            else:
+                x += nums[0]
+            points.append((x, y))
+        expected = [(frame.x(3 + i), frame.y(r)) for i, r in enumerate(series[:8])]
+        self.assertEqual(points[:8], expected)
 
 
 class OnTheSite(unittest.TestCase):
@@ -166,7 +184,8 @@ class OnTheSite(unittest.TestCase):
         asset_id = self.paged_with_ranks()
         page = (self.out / "aset" / str(asset_id) / "index.html").read_text("utf-8")
         facts = self.view.ranks.facts(asset_id)
-        self.assertEqual(page.count('class="rank-line"'), 2)  # wide and narrow
+        self.assertEqual(page.count('class="rank-line"'), 1)
+        self.assertEqual(page.count('<svg class="rank"'), 1, "one chart per page; the viewBox scales")
         self.assertIn(f"#{facts['peak']:,}</a>, in {facts['peak_month']}", page)
         ms = (self.out / "ms" / "aset" / str(asset_id) / "index.html").read_text("utf-8")
         self.assertIn("Kedudukan tertinggi", ms)

@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.9] - 2026-12-07
+
+### Changed
+
+- Asset pages carry one rank chart instead of a wide and a narrow copy: the viewBox scales with the column and the
+  text size steps with the screen width, and the line is written in whole units with relative steps. The rank
+  numbers sit on their gridlines. This keeps the built site within 20% of its size before the rank chart (ADR 0034).
+
 ## [1.1.8] - 2026-12-07
 
 ### Added

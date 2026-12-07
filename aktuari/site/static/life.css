@@ -167,16 +167,30 @@
   height: auto;
   overflow: visible;
 }
-.rank-narrow {
-  display: none;
+/* One chart for every screen: its viewBox scales with the column, so the text size is set here in viewBox units, a
+   step per screen width, to keep the numbers near 11-13 px on the page. Rank numbers sit on their gridlines. */
+.rank {
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .rank {
+    font-size: 14px;
+  }
 }
 @media (max-width: 560px) {
-  .rank-wide {
-    display: none;
+  .rank {
+    font-size: 19px;
   }
-  .rank-narrow {
-    display: block;
+}
+@media (max-width: 400px) {
+  .rank {
+    font-size: 23px;
   }
+}
+.rank .life-tick {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
 }
 .rank-line {
   fill: none;
