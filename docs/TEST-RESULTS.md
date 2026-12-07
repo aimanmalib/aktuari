@@ -16,6 +16,11 @@ on the static page, the client page and the Malay static page:
 | Live site, before deploy | old | 9 of 9 (reply overflow on every page and width) |
 | Fixture build | old `assets.css` | 9 of 9 |
 | Fixture build | new `assets.css` | 0 of 9; page overflow 0 of 9 |
+| Live site after deploy `ca24ee2-202612071309` | new | 0 of 9; every answer HTTP 200 from the server; page overflow 0 of 9 |
+
+The live pages are the real build in the data folder, which `deploy/deploy.sh` does not rebuild: after the image was
+deployed the site was rebuilt with that image (`python -m aktuari bina --out data/site.next`, no network, 0 API calls,
+19,198 pages), swapped in and the container restarted, the same swap `deploy/refresh.sh` makes.
 
 ## Summary of the PRD measures H1–H7 (2026-11-23; H6 and H7 measured again 2026-11-27)
 
