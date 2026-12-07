@@ -22,7 +22,7 @@ from itertools import combinations
 
 from aktuari import config
 from aktuari.cohorts import Grouper
-from aktuari.findings import TestUndefined, qualifies, two_proportion
+from aktuari.findings import TestUndefined, gap_points, qualifies, two_proportion
 from aktuari.share import wilson
 
 SIDE_FIELDS = ("key", "label", "n", "active", "share", "lower", "upper")
@@ -94,7 +94,7 @@ def candidates(groups: dict[str, list[dict]], cfg: dict, skip_year: int | None, 
                         "year": entry["year"],
                         "dimension": dimension,
                         "groups": [{k: a[k] for k in SIDE_FIELDS}, {k: b[k] for k in SIDE_FIELDS}],
-                        "diff_points": round((a["share"] - b["share"]) * 100, 2),
+                        "diff_points": gap_points(a, b, "active"),
                         "test": test,
                     }
                 )

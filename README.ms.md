@@ -91,7 +91,7 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 415 ujian lulus (7 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 417 ujian lulus (7 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
 jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,859 angka dan 175 angka jadual hayat, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).

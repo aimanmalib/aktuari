@@ -2,6 +2,22 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Recount of the 7 December snapshot and the gap rounding fix (release 1.1.12, 2026-12-07, 20:10–20:20 UTC)
+
+Snapshot 2026-12-07T19:00:55Z from the nightly refresh (407 calls, 396 credits, 19:00:02 to 19:16:34 UTC).
+
+| Check | Result |
+| --- | --- |
+| `tools/recompute.py` on the live model | 6,358 of 6,358 stored bodies match their receipts; 1,859 numbers, 8 findings; **1 difference**: `year_findings.2022-chain-ethereum-vs-native.diff_points`, model 10.08, recount 10.09 |
+| Cause | The model took the gap from the two shares after rounding each to 6 decimals: 0.140454 − 0.039604 = 10.085 points, stored as 10.08. From the counts, 167 of 1,189 against 20 of 505 is 10.08502, so 10.09. On 6 December the same pair was 168 of 1,189 and the two roads agreed. The site prints gaps to one decimal (10.1 either way), so no page changed |
+| Fix | `aktuari.findings.gap_points` takes the gap from the counts, for the inactive-share findings and the same-year findings. Two regression tests (`tests/test_groups.py`, `tests/test_year_findings.py`) fail on the old code (10.08) and pass on the new |
+| `aktuari kira` with the fix on a copy of the same stored responses, then `tools/recompute.py` | 6,358 of 6,358 bodies match; 1,859 numbers, 8 findings, 0 differences; only `year_findings` differs from the live model |
+| `tools/recompute_lifetable.py` on the live store | 243 bodies match their receipts; 175 numbers, 0 differences |
+| `make check` on the remote runner | 417 tests, OK; the sample site builds (9,370 pages) |
+
+The live model keeps 10.08 until the server runs release 1.1.12 (the host had 18 GB free at 20:18 UTC, under the
+20 GB the deploy script requires).
+
 ## Demo video (v4, 2026-12-07, live site captured 19:35–19:37 UTC, snapshot 2026-12-07T19:00 UTC)
 
 Built like v3 (browser captures of the live site, Hyperframes, narration, burned-in English captions), with a shorter

@@ -163,6 +163,17 @@ class FindingsRuleTest(unittest.TestCase):
         a, b = found[0]["groups"]
         self.assertEqual((a["key"], b["key"], found[0]["diff_points"]), ("high", "low1", 69.0))
 
+    def test_the_gap_is_counted_from_the_counts_not_the_rounded_shares(self):
+        cfg = copy.deepcopy(self.cfg)
+        cfg["findings"].update(min_n_per_group=1, min_diff_points=0, require_non_overlapping_ci=False)
+
+        def row(key: str, inactive: int, n: int) -> dict:
+            share = round(inactive / n, 6)  # the model's rounding
+            return {"key": key, "label": key, "n": n, "inactive": inactive, "share": share, "lower": 0, "upper": 1}
+
+        found = findings.select({"chain": [row("a", 167, 1189), row("b", 20, 505)]}, cfg)
+        self.assertEqual(found[0]["diff_points"], 10.09)  # 10.08 from the rounded shares
+
     def test_fixture_findings_follow_the_rule(self):
         doc = build.load_model(config.ROOT / config.get(self.cfg, "paths.fixture_model"))
         self.assertTrue(doc["findings"], "the fixture should exercise at least one finding")

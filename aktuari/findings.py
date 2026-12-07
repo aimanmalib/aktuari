@@ -41,6 +41,13 @@ def two_proportion(a: dict, b: dict) -> dict:
     return {"method": "two-proportion", "statistic": round(statistic, 6), "df": 1, "p": round_p(chi2_sf(statistic, 1))}
 
 
+def gap_points(a: dict, b: dict, count: str = "inactive") -> float:
+    """`a`'s share minus `b`'s in percentage points, 2 decimals, from the counts (`count` of `n`), not from the shares
+    the model rounds to 6 decimals: rounding twice can move the last digit (167 of 1,189 against 20 of 505 is 10.085
+    points, 10.09; from the rounded shares it is 10.08)."""
+    return round((a[count] / a["n"] - b[count] / b["n"]) * 100, 2)
+
+
 def qualifies(a: dict, b: dict, cfg: dict) -> bool:
     """`a` and `b` are share rows (see aktuari.share) with a share computed."""
     rule = config.get(cfg, "findings")
@@ -73,7 +80,7 @@ def candidates(groups: dict[str, list[dict]], cfg: dict, skipped: list[dict]) ->
                     "id": pair,
                     "dimension": name,
                     "groups": [{k: a[k] for k in SIDE_FIELDS}, {k: b[k] for k in SIDE_FIELDS}],
-                    "diff_points": round((a["share"] - b["share"]) * 100, 2),
+                    "diff_points": gap_points(a, b),
                     "test": test,
                 }
             )

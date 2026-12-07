@@ -63,6 +63,14 @@ class YearRuleTest(unittest.TestCase):
         self.assertEqual((a["active"], a["n"], b["active"], b["n"]), (169, 1189, 20, 505))
         self.assertEqual(found[0]["diff_points"], 10.25)
 
+    def test_the_gap_is_counted_from_the_counts_not_the_rounded_shares(self):
+        # Live snapshot of 2026-12-07: 167 of 1,189 against 20 of 505 is 10.085 points. The shares rounded to 6
+        # decimals give 10.08; the recount from the raw responses gives 10.09 and must agree with the model.
+        assets = batch(2022, "ethereum", 167, 1022) + batch(2022, None, 20, 485)
+        found = self.section(assets)["findings"]
+        self.assertEqual([f["id"] for f in found], ["2022-chain-ethereum-vs-native"])
+        self.assertEqual(found[0]["diff_points"], 10.09)
+
     def test_a_gap_under_the_threshold_is_not_a_finding(self):
         # 2021: Ethereum 14.8% against BNB 7.7%, a 7.1 point gap.
         assets = batch(2021, "ethereum", 319, 1831) + batch(2021, "bnb", 314, 3755)

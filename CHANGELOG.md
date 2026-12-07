@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.12] - 2026-12-07
+
+### Fixed
+
+- A finding's gap in points is taken from the counts, not from the two shares after rounding them to 6 decimals.
+  The recount of the 7 December snapshot found one gap stored as 10.08 that the counts put at 10.09; the site shows
+  10.1 either way. Two regression tests; the README's test count is the measured 417.
+
 ## [1.1.11] - 2026-12-07
 
 ### Documentation
