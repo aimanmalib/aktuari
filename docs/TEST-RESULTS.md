@@ -2,6 +2,20 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Demo video v4 linked everywhere (release 1.1.20, 2026-12-07, 23:00–23:30 UTC)
+
+The v4 cut (80.0 s, sha256 `e545f0cf55b6…`, measured below) is on YouTube as https://youtu.be/jm8VGsyH4g4 (unlisted).
+The README, the home page check (config `demo_video`, now 80 s), the deck's last slide and the DoraHacks submission link
+it; the 2026-12-05 cut stays online because the X post links it.
+
+| Check | Result |
+| --- | --- |
+| YouTube Data API `videos.list` | `uploadStatus` processed, `privacyStatus` unlisted, not made for kids, 1 min 21 s as shown by YouTube |
+| oEmbed `https://www.youtube.com/oembed?url=https://youtu.be/jm8VGsyH4g4` | HTTP 200 |
+| Numbers spoken and shown in v4 against the live site (398, 393–404, 760, 256, #7, #21, #369, 26,268, 24,680, 1,588) | all present on `/`, `/jadual-hayat/` and `/aset/4195/` at 23:00 UTC |
+| Final file re-measured: loudness, peak, black frames | −16.5 LUFS integrated, true peak −3.1 dBTP, 0 black stretches ≥ 0.1 s (`ffmpeg ebur128`, `blackdetect`) |
+| `make check` on the host | 422 tests, OK |
+
 ## Census counts linked to the map calls (release 1.1.15, 2026-12-07, 21:00–21:10 UTC)
 
 Command: `make check` on the host: 420 tests, OK (two new tests fail on release 1.1.14: the census counts linked to
@@ -760,8 +774,8 @@ Measured on the final file (1920 × 1080, 30 fps, H.264 + AAC):
 | Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names and spelling: "Aktuari" is heard as "Actuary", "PEPE" as "PP", "catalogue" written "catalog" |
 | Render | 5 min 21 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
 
-The 2026-12-05 cut (v2, 99.0 s) is the one uploaded to YouTube and linked from the README and the submission
-(https://youtu.be/RdXUwBI_8-E); it does not show the life table. Both cuts are kept off the repository with their sources.
+The 2026-12-05 cut (v2, 99.0 s, https://youtu.be/RdXUwBI_8-E) was the one linked until release 1.1.20; it does not
+show the life table. Since then the README and the submission link v4. Both cuts are kept off the repository with their sources.
 
 ## F1d: recount from the raw responses (H7) and receipt links on finding pages (H6) (2026-11-23, 16:20–16:40 UTC)
 

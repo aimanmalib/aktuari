@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/aktuari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/aktuari" alt="Licence: MIT"></a></p>
 
 <p align="center"><b>Mortality tables for every coin CoinMarketCap has ever tracked.</b> · <i>Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap.</i><br>
-<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="https://youtu.be/RdXUwBI_8-E"><b>▶ demo video, 99 s</b></a> · <a href="docs/deck.pdf"><b>deck (PDF, 10 slides)</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="https://youtu.be/jm8VGsyH4g4"><b>▶ demo video, 80 s</b></a> · <a href="docs/deck.pdf"><b>deck (PDF, 10 slides)</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Of every 1,000 assets that entered CoinMarketCap's monthly ranking since 2013, 398 were still ranked two years
@@ -19,7 +19,7 @@ Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), 
 |---|---|
 | Public GitHub repository | this repository |
 | Working demo | https://aktuari.sasateguh.com, and `demo/run.sh` from a clean clone |
-| Demo video | [▶ demo video, 99 s](https://youtu.be/RdXUwBI_8-E), recorded on 5 December 2026 |
+| Demo video | [▶ demo video, 80 s](https://youtu.be/jm8VGsyH4g4), recorded on 7 December 2026 |
 | X post with #BuildwithCMC | [post on X](https://x.com/aimanmalib_/status/2129579455962358218), linking the [DoraHacks submission](https://dorahacks.io/buidl/53492) |
 | CoinMarketCap endpoints used, named | [CoinMarketCap endpoints used](#coinmarketcap-endpoints-used) |
 | Evidence of a real API call: code and response | [Evidence of real API calls](#evidence-of-real-api-calls), and the [receipts page](https://aktuari.sasateguh.com/resit/) |
@@ -64,7 +64,7 @@ The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 secon
 The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
 Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live on 23 November 2026; a
 cron job refreshes it every night at 03:00 Malaysia time, so the numbers below move a little each day. They are from
-the snapshot of 6 December 2026, 19:00 UTC. The demo video was recorded a day earlier and does not show the life table.
+the snapshot of 6 December 2026, 19:00 UTC.
 
 - **Life table:** of every 1,000 assets that entered CoinMarketCap's monthly ranking, 398 were still ranked two years
   later (95% interval 393–404). 34,314 assets entered between June 2013 and December 2026; half had left the ranking
@@ -192,7 +192,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 417 tests, OK, and the sample site builds in the same run (7 December) |
+| Unit tests (`make check`, offline) | 422 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (6 December) | 407 calls, 396 credits, 39,420 of 39,420 assets received, 19,198 pages; 15 min from the first call to the new site live |

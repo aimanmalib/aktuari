@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.20] - 2026-12-07
+
+### Changed
+
+- The demo video links point to the 80-second cut that shows the life table (https://youtu.be/jm8VGsyH4g4): README
+  and README.ms.md headers and required-items table, the home page check ("Watch the 80-second demo", config
+  `demo_video`) and the deck's last slide (`docs/deck.pdf` rebuilt). The README test count is the current 422.
+
 ## [1.1.19] - 2026-12-07
 
 ### Added
