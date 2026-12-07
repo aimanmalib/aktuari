@@ -23,9 +23,18 @@ Four named assets on the live site after deploying `83f0d67-202612071735` and re
 the sentences are filled in, no horizontal overflow, no clipped text, no console errors. The same script on the
 first build found the `#10,000` gridline label clipped on the left in all 18 checks; the left margin was widened.
 
-Size of the live site folder: 405 MB before, 537 MB after. A static asset page carries two inline charts (wide and
-narrow): `/aset/4195/` 15,293 bytes before, 22,561 after. The life index (`indeks/hayat`) 2 MB before, 4 MB after,
-with the ranks only for assets without a static page.
+Size of the live site folder: 405 MB before, 537 MB after (+33%). A static asset page carried two inline charts
+(wide and narrow): `/aset/4195/` 15,293 bytes before, 22,561 after. The life index (`indeks/hayat`) 2 MB before,
+4 MB after, with the ranks only for assets without a static page.
+
+That growth was over the 20% limit set for this change, and release 1.1.9 cut it: one chart per page whose viewBox
+scales (the text size steps with the screen width in CSS), coordinates in whole units, the line in relative steps.
+Rebuilt from the same snapshot with `f5a82b0-202612071809`: the site folder is 467 MB on disk (`du -sm`, +15% on
+405 MB) and 378.4 MB of file content (`du -s --apparent-size`, +18.4% on 319.6 MB before the rank chart, 434.5 MB
+with two charts). `/aset/4195/` is 18,537 bytes (+21% on the page before the chart; two charts were +48%),
+`/aset/1/` 16,299. `e2e/ranks.py` on the live site, same four pages, both languages, three browsers: 24 checks,
+0 failed; the screenshots were read (the `#10,000` label, the `#1` peak of Bitcoin in the top margin, 320 px).
+`make check` on the remote runner after 1.1.9: 408 tests OK (two new: relative steps, the #1 label).
 
 `make check` on the remote runner: 406 tests OK, the sample site builds (9,370 pages). `meta-awam` LULUS.
 

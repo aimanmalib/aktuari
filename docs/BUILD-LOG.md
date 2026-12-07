@@ -117,3 +117,5 @@ One line per day.
 - 2026-12-07 — Rank history on asset pages (ADR 0034): monthly `cmc_rank` read from the 243 stored ranking pages into
   the life-table document, a log-scale rank chart on static and client asset pages, highest and latest rank, and the
   chance an asset ranked as long leaves within 12 months (Kaplan–Meier with a Greenwood interval). Release 1.1.8.
+  Release 1.1.9: one rank chart per page instead of two, whole units and relative steps; the site is +15% on disk
+  (+18.4% in file content) over its size before the chart, within the 20% limit.
