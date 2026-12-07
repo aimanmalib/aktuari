@@ -15,8 +15,22 @@ Snapshot 2026-12-07T19:00:55Z from the nightly refresh (407 calls, 396 credits, 
 | `tools/recompute_lifetable.py` on the live store | 243 bodies match their receipts; 175 numbers, 0 differences |
 | `make check` on the remote runner | 417 tests, OK; the sample site builds (9,370 pages) |
 
-The live model keeps 10.08 until the server runs release 1.1.12 (the host had 18 GB free at 20:18 UTC, under the
-20 GB the deploy script requires).
+The live model kept 10.08 until the server ran release 1.1.12 (the host had 18 GB free at 20:18 UTC, under the
+20 GB the deploy script requires). Release 1.1.12 went live later the same evening; see the next section.
+
+## Release 1.1.12 on the live site (2026-12-07, 20:40–21:05 UTC)
+
+The deploy script ran once the host had 22 GB free. It built image `1f0e237-202612072040`, checked the six H4 routes and
+the `/ms/` routes (all HTTP 200, HTML `Cache-Control: no-cache, no-transform`), then the live site was recomputed and
+rebuilt from the stored 7 December snapshot with that image (no API call, no credits).
+
+| Check | Result |
+| --- | --- |
+| `aktuari kira` + `aktuari bina` with the deployed image, snapshot 2026-12-07T19:00:55Z | Life table: 34,314 assets on the curve, 25,779 no longer ranked, median 18 months; 19,194 pages |
+| `tools/recompute.py` on the live model | 6,358 of 6,358 stored bodies match their receipts; 1,859 numbers, 8 findings, **0 differences** (`year_findings.2022-chain-ethereum-vs-native.diff_points` is now 10.09) |
+| `tools/recompute_lifetable.py` on the live store | 243 bodies match their receipts; 175 numbers, 0 differences |
+| Live home page | HTTP 200 three times, 10 s apart; the 2022 Ethereum finding reads 167 of 1,189 (14.0%) against 20 of 505 (4.0%), a gap of 10.1 points, as before |
+| Link preview check on `https://aktuari.sasateguh.com/` | Passed (preview image 110 KB) |
 
 ## Demo video (v4, 2026-12-07, live site captured 19:35–19:37 UTC, snapshot 2026-12-07T19:00 UTC)
 

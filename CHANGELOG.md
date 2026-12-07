@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.13] - 2026-12-07
+
+### Documentation
+
+- `docs/TEST-RESULTS.md` records release 1.1.12 on the live site: the recount of the 7 December snapshot now finds
+  0 differences, and the life table recount still matches.
+
 ## [1.1.12] - 2026-12-07
 
 ### Fixed
