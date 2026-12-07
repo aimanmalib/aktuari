@@ -56,6 +56,20 @@ def _new_terms(ctx: Context, code) -> list[tuple[str, dict]]:
     ]
 
 
+def glossary(ctx: Context) -> str:
+    """The words the site uses, in plain language (config site.glossary lists them, locales hold the text)."""
+    t = ctx.t
+    items = "".join(
+        f"<div><dt>{t(f'glossary.{k}_term')}</dt><dd>{t(f'glossary.{k}_text')}</dd></div>"
+        for k in config.get(ctx.cfg, "site.glossary")
+    )
+    return f"""
+<section id="m-words" aria-labelledby="m-words-title">
+  <h2 id="m-words-title">{t("glossary.title")}</h2>
+  <dl class="defs">{items}</dl>
+</section>"""
+
+
 def method(ctx: Context) -> str:
     t, cfg, counts, share = ctx.t, ctx.cfg, ctx.model["counts"], ctx.model["share"]
     code = lambda text: f"<code>{esc(text)}</code>"  # noqa: E731
@@ -90,6 +104,7 @@ def method(ctx: Context) -> str:
   <h1 id="m-title">{t("method.title")}</h1>
   <p class="lede">{t("method.lede")}</p>
 </section>
+{glossary(ctx)}
 <section aria-labelledby="m-defs">
   <h2 id="m-defs">{t("method.defs_title")}</h2>
   <dl class="defs">{defs}</dl>

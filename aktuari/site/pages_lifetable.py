@@ -87,11 +87,15 @@ def figure(ctx: Context, chart_id: str) -> str:
         "marker": t("life.marker", per="{per}", years=years_text(ctx, months)),
         "years": t("life.tick_years", n="{n}"),
     }
-    svgs = "".join(lifechart.render(doc, kind, words, f"{chart_id}-{kind}", months) for kind in lifechart.SHAPES)
-    legend = (
-        f'<li><span class="swatch swatch-life-all" aria-hidden="true"></span>{t("life.legend_all")}</li>'
-        f'<li><span class="swatch swatch-life-year" aria-hidden="true"></span>{t("life.legend_year")}</li>'
+    rule = config.get(ctx.cfg, "life_table.home_points")
+    marked = tuple(y for y in (rule["recent"], rule["early"]) if y in ctx.life.years)
+    svgs = "".join(
+        lifechart.render(doc, kind, words, f"{chart_id}-{kind}", months, marked) for kind in lifechart.SHAPES
     )
+    keys = [("all", t("life.legend_all")), ("year", t("life.legend_year"))]
+    if len(marked) == 2:
+        keys.insert(1, ("mark", t("life.legend_mark", recent=esc(marked[0]), early=esc(marked[1]))))
+    legend = "".join(f'<li><span class="swatch swatch-life-{k}" aria-hidden="true"></span>{w}</li>' for k, w in keys)
     return f"""
 <figure class="plate life-plate">
   <figcaption>{words["title"]}</figcaption>
@@ -220,6 +224,32 @@ def chains(ctx: Context) -> str:
   <th scope="col">{t("life.col_group")}</th><th scope="col">{at}</th>
   <th scope="col">{t("life.col_group")}</th><th scope="col">{at}</th><th scope="col">{t("life.col_p")}</th>
   <th scope="col">{t("life.col_finding")}</th></tr></thead><tbody>{body}</tbody></table></div>"""
+
+
+def home_points(ctx: Context) -> list[str]:
+    """The two findings the home page states in plain words (config life_table.home_points): two entry years at
+    one age, and how few of the once-ranked assets that are not active today a query for inactive finds."""
+    rule, per = config.get(ctx.cfg, "life_table.home_points"), integer(config.get(ctx.cfg, "life_table.per"))
+    a, b = ctx.life.cohort_at(rule["recent"], rule["months"]), ctx.life.cohort_at(rule["early"], rule["months"])
+    lines = []
+    if a is not None and b is not None and a != b:
+        lines.append(
+            ctx.t(
+                "life.point_faster" if a < b else "life.point_slower",
+                recent=esc(rule["recent"]),
+                early=esc(rule["early"]),
+                a=_num(ctx, integer(a)),
+                b=_num(ctx, integer(b)),
+                per=per,
+                years=years_text(ctx, rule["months"]),
+            )
+        )
+    inactive, untracked = (ctx.life.doc["status"].get(s) for s in ("inactive", "untracked"))
+    if inactive and untracked:
+        gone = inactive["ever"] + untracked["ever"]
+        counts = {"gone": gone, "untracked": untracked["ever"], "inactive": inactive["ever"]}
+        lines.append(ctx.t("life.point_inactive", **{k: _num(ctx, integer(v)) for k, v in counts.items()}))
+    return lines
 
 
 def status_line(ctx: Context, status: str) -> str:

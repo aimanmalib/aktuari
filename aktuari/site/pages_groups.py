@@ -61,11 +61,12 @@ def year_title(ctx: Context, found: dict, marked: bool = False, linked: bool = T
     )
 
 
-def _year_line(ctx: Context, found: dict) -> str:
+def _year_line(ctx: Context, found: dict, plain: bool = False) -> str:
+    """The card text; `plain` (home page) leaves out the intervals and the test, which the findings page states."""
     a, b = found["groups"]
     name_a, name_b = (f"<span data-name>{ctx.group_label(found['dimension'], side)}</span>" for side in (a, b))
     return ctx.t(
-        "findings.year_card",
+        "findings.year_card_plain" if plain else "findings.year_card",
         a=name_a,
         ka=ctx.num(integer(a["active"])),
         na=ctx.num(integer(a["n"])),
@@ -82,13 +83,13 @@ def _year_line(ctx: Context, found: dict) -> str:
     )
 
 
-def year_cards(ctx: Context, limit: int | None = None) -> str:
+def year_cards(ctx: Context, limit: int | None = None, plain: bool = False) -> str:
     """The findings within one year added (ADR 0029) and the fate finding, as cards; the rule while there are none."""
     found = ctx.model["year_findings"]["findings"]
     found = found[:limit] if limit else found
     cards = [
         f'<li class="card" id="y-{f["id"]}"><a href="{ctx.href("findings", anchor="y-" + f["id"])}">'
-        f"{year_title(ctx, f, linked=False)}</a><p>{_year_line(ctx, f)}</p></li>"
+        f"{year_title(ctx, f, linked=False)}</a><p>{_year_line(ctx, f, plain)}</p></li>"
         for f in found
     ]
     fate_card = _fate_card(ctx)

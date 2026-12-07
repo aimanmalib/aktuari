@@ -137,18 +137,20 @@ def opening(ctx: Context) -> str:
         lede.insert(0, t("home.lede_census", census=census_headline(ctx)))
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
-    finder = pages_assets.search_box(ctx) if ctx.assets is not None else ""
+    finder = pages_assets.search_box(ctx, label=t("home.question")) if ctx.assets is not None else ""
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
+    glossary_link = f'<a href="{ctx.href("method", anchor="m-words")}">{t("home.glossary_link")}</a>'
     return f"""
 <section class="hero" id="headline" aria-labelledby="h-title">
   <div class="hero-text">
     <h1 id="h-title">{headline(ctx)}</h1>
+    {finder}
     <p class="tagline">{esc(config.get(ctx.cfg, "site.tagline")[ctx.code])}</p>
     <p class="lede">{" ".join(lede)}</p>
-    {finder}
     <p class="actions"><a class="button" href="{ctx.href("search")}">{t("home.action_search")}</a>
     <a class="button second" href="{ctx.href("method")}">{t("home.action_method")}</a></p>
-    <p class="aside">{t("home.no_end_date", date=esc(ctx.model["snapshot_at"][:10]), link=method_link)}</p>
+    <p class="aside">{t("home.no_end_date", date=esc(ctx.model["snapshot_at"][:10]), link=method_link)}
+    {t("home.glossary_line", link=glossary_link)}</p>
   </div>
   {stage(ctx)}
 </section>
@@ -313,12 +315,14 @@ def life_band(ctx: Context) -> str:
         return ""
     t = ctx.t
     link = f'<a href="{ctx.href("lifetable")}">{t("life.home_link")}</a>'
-    line = pages_lifetable.status_line(ctx, "untracked")
+    points = "".join(f"<li>{line}</li>" for line in pages_lifetable.home_points(ctx))
+    points = f'<ul class="life-points">{points}</ul>' if points else ""
     return f"""
 <section class="band" aria-labelledby="h-life">
   <h2 id="h-life">{t("life.home_title")}</h2>
+  {points}
   {pages_lifetable.figure(ctx, "home-life")}
-  <p class="caption">{line} {link}</p>
+  <p class="caption">{link}</p>
 </section>"""
 
 
@@ -338,7 +342,7 @@ def home(ctx: Context) -> str:
 <section class="band" aria-labelledby="h-findings">
   <div class="split">
     <h2 id="h-findings">{findings_title(ctx)}</h2>
-    {pages_groups.year_cards(ctx, config.get(cfg, "site.home_findings"))}
+    {pages_groups.year_cards(ctx, config.get(cfg, "site.home_findings"), plain=True)}
   </div>
 </section>
 {symbols_band(ctx)}

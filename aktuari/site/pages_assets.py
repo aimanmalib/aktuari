@@ -39,12 +39,13 @@ def any_asset_href(ctx: Context, row: dict) -> str:
     return f"{ctx.href('asset_client')}?id={row['id']}"
 
 
-def search_box(ctx: Context, autofocus: bool = False) -> str:
-    """The search form. Without JavaScript it sends the query to the search page, which then says it needs JS."""
+def search_box(ctx: Context, autofocus: bool = False, label: str = "") -> str:
+    """The search form. Without JavaScript it sends the query to the search page, which then says it needs JS.
+    `label` replaces the short field label (the home page asks its question there)."""
     t = ctx.t
     focus = " autofocus" if autofocus else ""
     return f"""<form class="finder" role="search" action="{ctx.href("search")}" method="get">
-  <label for="q-{ctx.page}">{t("search.label")}</label>
+  <label for="q-{ctx.page}">{label or t("search.label")}</label>
   <div class="finder-row">
     <input id="q-{ctx.page}" name="q" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false"
       enterkeyhint="search" placeholder="{t("search.placeholder")}"{focus}>

@@ -110,3 +110,7 @@ One line per day.
 - 2026-12-07 — Live-call floor measured for the judging weeks (ADR 0032, supersedes 0027): December had used 9,856
   credits, so the floor drops from 7,000 to 1,000 and the Basic refresh budget from 300 to 25 a day; the live call
   keeps about 2,800 credits after close. Release 1.1.5.
+- 2026-12-07 — Plain words on the first screen (ADR 0033): the search moves under the headline with a question as
+  its label (inside 1440×900 and the iPhone 13 screen in both languages), two life-table findings in sentences over
+  the chart, the two compared years marked in the chart, jargon replaced on home and asset pages, a glossary on the
+  method page. Release 1.1.6.

@@ -260,8 +260,19 @@ body:has(.page-home) .colophon {
   color: var(--teks-redup);
   max-width: 46ch !important;
 }
-/* Below the two-column width the product comes straight after the headline, so the frames share the first
-   screen with it; the lede, search and actions follow. */
+/* The question and the search come straight under the headline, inside the first screen at every width. */
+.hero .finder {
+  margin: 0 0 calc(var(--jarak-unit) * 3);
+}
+.hero .finder label {
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: calc(var(--jarak-unit) * 0.5);
+}
+/* Below the two-column width the headline and the search come first, then the product frames; the tagline,
+   lede and actions follow. */
 @media (max-width: 959.98px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -275,7 +286,16 @@ body:has(.page-home) .colophon {
   }
   .hero .stage {
     order: 1;
-    margin: calc(var(--jarak-unit) * 1) 0 calc(var(--jarak-unit) * 4);
+    margin: 0 0 calc(var(--jarak-unit) * 4);
+  }
+  /* Headline, question, search and the top of the frames share the first phone screen, in both languages. */
+  .hero h1 {
+    font-size: min(10vw, var(--saiz-telefon-h1));
+    max-width: none;
+    margin-bottom: 0.3em;
+  }
+  .hero .finder {
+    margin-bottom: calc(var(--jarak-unit) * 2);
   }
 }
 @media (min-width: 960px) {

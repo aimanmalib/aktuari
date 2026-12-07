@@ -87,7 +87,7 @@ class AssetPagesTest(unittest.TestCase):
             self.assertIn(f"status-{status}", text)
             self.assertIn(words, text)
         no_birth = self.pick(lambda r: r["birth"] is None and self.assets.has_page(r))
-        self.assertIn("none: left out of the shares", self.read(f"/aset/{no_birth['id']}/"))
+        self.assertIn("none: not counted in the percentages", self.read(f"/aset/{no_birth['id']}/"))
 
     def test_search_page_points_to_a_versioned_index_that_exists(self):
         files = search_index.render(self.assets)
@@ -178,7 +178,10 @@ class AssetPagesTest(unittest.TestCase):
     def test_the_quarter_row_counts_the_untracked_assets_of_that_quarter(self):
         row = self.pick(lambda r: r["status"] == "active" and self.assets.left_out_in_quarter(r["quarter"]))
         n = self.assets.left_out_in_quarter(row["quarter"])
-        for prefix, words in (("", "untracked, not counted"), ("/ms", "tidak dijejak, tidak dikira")):
+        for prefix, words in (
+            ("", "untracked, which have no market data and are not counted"),
+            ("/ms", "tidak dijejak, tanpa data pasaran dan tidak dikira"),
+        ):
             odds = re.search(
                 r'<table class="groups odds">(.*?)</table>', self.read(f"{prefix}/aset/{row['id']}/"), re.S
             )

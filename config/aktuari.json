@@ -12,6 +12,7 @@
     "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
     "days_per_month": 30.4375,
     "home_findings": 3,
+    "glossary": ["inactive", "untracked", "share", "range", "test", "ranked", "per"],
     "home_census_below": 0.2,
     "share_year_step": {"wide": 2, "narrow": 4},
     "video_url": "",
@@ -275,6 +276,12 @@
     "horizons_months": [12, 24, 36, 60, 96],
     "headline_months": 24,
     "per": 1000,
+    "home_points": {
+      "note": "The home page compares two entry years at one age in plain words: recent and early are entry years, months the age. The sentence says faster or slower from the numbers.",
+      "recent": "2023",
+      "early": "2018",
+      "months": 24
+    },
     "min_cohort": 100,
     "min_at_risk": 10,
     "curve_step_months": 1,

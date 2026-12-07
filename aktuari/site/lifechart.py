@@ -2,7 +2,8 @@
 
 One chart: of every 1,000 assets that entered the monthly ranking, how many are still ranked at each age in months.
 The curve of all entries is drawn with its 95% band; under it, one thin step line per entry year large enough for a
-curve. A dashed rule marks the headline age, with the all-entries value at that age. Each line carries a <title>
+curve; the entry years the page compares in words (`marked`) are drawn stronger, with the year at the end of
+their line. A dashed rule marks the headline age, with the all-entries value at that age. Each line carries a <title>
 with its numbers; the life table under the chart holds the same numbers for reading.
 """
 
@@ -38,7 +39,7 @@ def _band_path(points: list[list[int]], x, y) -> str:
     return "".join(upper) + "".join(lower)
 
 
-def render(life: dict, kind: str, words: dict, chart_id: str, headline_months: int) -> str:
+def render(life: dict, kind: str, words: dict, chart_id: str, headline_months: int, marked: tuple = ()) -> str:
     """`life` is the life-table document; `words` holds escaped text: title, desc, axis_x, axis_y, all (line title
     with {per} and {months}), year (with {year}, {n}, {per}, {months}), marker (with {per}) and years (tick text with
     {n})."""
@@ -76,7 +77,9 @@ def render(life: dict, kind: str, words: dict, chart_id: str, headline_months: i
     parts.append(
         f'<text class="life-note" x="{x1:g}" y="{py0 + 6 + font * 2.2:g}" text-anchor="end">{words["axis_x"]}</text>'
     )
-    for cohort in curves:
+    # Marked years last, so their lines sit over the quiet ones.
+    ends: list[str] = []
+    for cohort in sorted(curves, key=lambda c: c["year"] in marked):
         at = _value(cohort["curve"], headline_months)
         title = (
             words["year"]
@@ -86,7 +89,17 @@ def render(life: dict, kind: str, words: dict, chart_id: str, headline_months: i
             .replace("{months}", str(headline_months))
         )
         path = _step_path(cohort["curve"], x, y)
-        parts.append(f'<g class="life-year"><title>{title}</title><path d="{path}"/></g>')
+        if cohort["year"] not in marked:
+            parts.append(f'<g class="life-year"><title>{title}</title><path d="{path}"/></g>')
+            continue
+        end = cohort["curve"][-1]
+        ex, ey = x(end[0]), y(end[1])
+        anchor, dx = ("start", 6) if x1 - ex > font * 2.6 else ("end", -2)
+        parts.append(f'<g class="life-year life-mark"><title>{title}</title><path d="{path}"/></g>')
+        # The year names go on top of every line, the all-entries curve included.
+        ends.append(
+            f'<text class="life-end" x="{ex + dx:g}" y="{ey - 5:g}" text-anchor="{anchor}">{cohort["year"]}</text>'
+        )
     whole = life["all"]["curve"]
     marker = _value(whole, headline_months)
     title = words["all"].replace("{per}", str(marker)).replace("{months}", str(headline_months))
@@ -103,6 +116,7 @@ def render(life: dict, kind: str, words: dict, chart_id: str, headline_months: i
             f'<text class="life-label" x="{mx + dx:g}" y="{my - 8:g}" text-anchor="{anchor}">'
             f"{words['marker'].replace('{per}', str(marker))}</text>"
         )
+    parts.extend(ends)
     parts.append("</svg>")
     return "".join(parts)
 

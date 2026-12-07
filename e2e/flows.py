@@ -159,12 +159,16 @@ def proof_flow(page, base: str, path: str, require_live: bool, answer: dict | No
     return result
 
 
-# The opening screen at any width: the navigation is one row (no wrapped second block) and the device frames
-# start inside the first viewport, so the product is seen without scrolling.
+# The opening screen at any width: the navigation is one row (no wrapped second block), the search field and its
+# button sit wholly inside the first viewport, and the device frames start inside it, so the question and the
+# product are seen without scrolling.
 FIRST_SCREEN_JS = """(() => {
   const links = [...document.querySelectorAll('.nav li')].map(li => li.offsetTop);
   const stage = document.querySelector('.stage').getBoundingClientRect();
-  return new Set(links).size === 1 && stage.top + 80 < window.innerHeight;
+  const field = document.querySelector('.hero .finder input');
+  const button = document.querySelector('.hero .finder button');
+  const inside = el => el !== null && el.getBoundingClientRect().bottom <= window.innerHeight;
+  return new Set(links).size === 1 && inside(field) && inside(button) && stage.top + 80 < window.innerHeight;
 })()"""
 
 

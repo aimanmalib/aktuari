@@ -48,7 +48,22 @@
   fill: none;
   stroke: var(--ink-3);
   stroke-width: 1;
-  opacity: 0.45;
+  opacity: 0.55;
+}
+/* The two entry years the page compares in words: full ink, thicker, named at the end of the line. */
+.life-mark path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 1;
+}
+.life-end {
+  fill: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .life-year:hover path {
   stroke: var(--ink);
@@ -78,6 +93,9 @@
 .swatch-life-all {
   background: var(--active);
 }
+.swatch-life-mark {
+  background: var(--ink);
+}
 .swatch-life-year {
   background: color-mix(in srgb, var(--ink-3) 55%, transparent);
 }
@@ -86,6 +104,16 @@
 .life-table td {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* The two findings over the home page chart, in plain sentences, at reading size. */
+.life-points {
+  max-width: var(--measure);
+  margin: 0 0 calc(var(--jarak-unit) * 3);
+  padding-left: 1.2rem;
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.2rem);
+}
+.life-points li + li {
+  margin-top: calc(var(--jarak-unit) * 1.25);
 }
 .life-findings {
   max-width: var(--measure);

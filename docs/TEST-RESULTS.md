@@ -2,6 +2,22 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Search on the first screen (P5, ADR 0033; 2026-12-07)
+
+Bottom of the home page search field, in CSS pixels from the top of the viewport (`getBoundingClientRect().bottom`),
+English / Malay. Before: the live site at release 1.1.5. After: a build of this release from the live snapshot
+(model, life table and nine catalogue rows), served locally. The browser check in `e2e/flows.py` now fails when the
+field or its button ends below the viewport.
+
+| Browser and viewport | Viewport height | Before (EN / MS) | After (EN / MS) | Device frames start (after, EN / MS) |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 1440×900 | 900 | 971 / 971 | 783 / 811 | 386 / 388 |
+| WebKit iPhone 13 (390×664) | 664 | 1,020 / 1,133 | 514 / 554 | 532 / 572 |
+| WebKit 320×640 | 640 | 977 / 1,037 | 468 / 523 | 486 / 541 |
+
+No horizontal overflow on the home, method and asset pages at any of these sizes, and no console errors.
+`make check` on the remote runner: 394 tests OK, the sample site builds (9,370 pages).
+
 ## Proof button after close (P4, ADR 0032; 2026-12-07, 15:12 UTC)
 
 `python3 tools/measure_floor.py --data data` on the host, in the deployed image with this release's code mounted and the

@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-07
+
+### Changed
+
+- Home page: the search now sits right under the headline, inside the first screen on a 1440×900 desktop and on an
+  iPhone 13, with a label that says who it is for and what it answers. Two life-table findings in plain sentences
+  open the life-table band: entrants of 2023 against 2018 at two years, and how few of the once-ranked assets that
+  are not active today a query for inactive assets finds. Every number links to the ranking calls.
+- The life-table chart draws the two compared entry years in full ink with the year at the end of each line.
+- Home and asset pages say "percentage inactive", "not counted in any percentage" and "the range the true value falls
+  in with 95% confidence"; the home finding cards leave the test statistics to the findings page (ADR 0033).
+
+### Added
+
+- A glossary of the site's terms at the top of the method page (`#m-words`), in English and Malay.
+
 ## [1.1.5] - 2026-12-07
 
 ### Changed
