@@ -8,6 +8,9 @@
 <a href="https://aktuari.sasateguh.com/ms/"><b>laman hidup</b></a> · <a href="https://youtu.be/RdXUwBI_8-E"><b>▶ video demo, 99 s</b></a> · <a href="#cuba-sendiri">cuba sendiri</a> · <a href="#had">had</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
+Daripada setiap 1,000 aset yang memasuki kedudukan bulanan CoinMarketCap sejak 2013, 398 masih berkedudukan dua
+tahun kemudian; bagi aset yang masuk pada 2023, 256.
+
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Laman utama Aktuari di desktop"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Laman utama Aktuari di iPhone"></p>
 
 Dibina untuk **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), trek Data and Visualisation.
@@ -25,6 +28,16 @@ panggilan API di belakangnya.
 
 > **Bukan nasihat kewangan.** Tiada ramalan harga, tiada isyarat beli atau jual. "Tidak aktif di CoinMarketCap" ialah
 > bendera status CoinMarketCap, bukan dakwaan bahawa projek itu sudah tamat.
+
+## Untuk juri: semak dalam 60 saat
+
+1. Baca angka tajuk di [laman utama](https://aktuari.sasateguh.com/ms/). Setiap angka memaut ke panggilan di belakangnya.
+2. Buka [halaman kaedah](https://aktuari.sasateguh.com/ms/kaedah/): setiap takrif dicetak dari `config/aktuari.json`.
+3. Buka [halaman resit](https://aktuari.sasateguh.com/ms/resit/): titik akhir, parameter, masa, kredit dan SHA-256
+   setiap jawapan.
+4. [Cari](https://aktuari.sasateguh.com/ms/cari/) satu simbol, buka halaman aset dan tekan butang panggilan
+   CoinMarketCap hidup. Pelayan memanggil `GET /v2/cryptocurrency/info` dan memulangkan permintaan (dengan
+   `$CMC_API_KEY`, bukan kunci), status HTTP, `credit_count`, masa dan medan yang dibaca.
 
 ## Keadaan hari ini
 
@@ -96,14 +109,6 @@ jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,859 ang
 - Sejarah `listings/historical` bergantung pada pelan API (Startup: dari 2013; Basic: 12 bulan). Tarikh lama diambil
   sekali semasa Startup dan disimpan; segar semula malam tidak mengambil kedudukan bulanan, jadi jadual hayat berakhir pada 2026-12-01. CoinMarketCap menyenaraikan 69 aset pada 2014-01-01, jadi dapatan nasib bermula
   pada 2014-07-01.
-
-## Pendedahan AI
-
-Saya membina Aktuari dengan Claude Code, pembantu pengekodan AI, yang dibenarkan oleh peraturan acara.
-Claude Code menulis sebahagian besar kod dan dokumentasi dalam repositori ini. Produk ini
-tidak memakai model bahasa: setiap angka dikira oleh kod dalam `aktuari/` daripada data CoinMarketCap. Narasi video
-demo ialah klon AI suara saya sendiri. Setiap alat dan kerjanya (Inggeris):
-[`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Lesen
 

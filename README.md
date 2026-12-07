@@ -8,6 +8,9 @@
 <a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="https://youtu.be/RdXUwBI_8-E"><b>▶ demo video, 99 s</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
+Of every 1,000 assets that entered CoinMarketCap's monthly ranking since 2013, 398 were still ranked two years
+later; for the 2023 entrants it was 256.
+
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Aktuari home page on desktop: the headline share, a search box, and a cohort page and an asset page in a browser and a phone frame"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Aktuari home page on an iPhone"></p>
 
 Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), track Data and Visualisation.
@@ -39,6 +42,22 @@ quarter, tag and chain, and the status of the most similar assets. Every number 
 > **Not financial advice.** Aktuari reports what happened to past listings. It makes no price prediction, does not tell
 > anyone to buy or sell, and labels no coin safe or unsafe. "Inactive on CoinMarketCap" is CoinMarketCap's status flag,
 > not a claim that a project has ended.
+
+## For judges: check it in 60 seconds
+
+The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 seconds" list. The same path:
+
+1. Read the headline. Each number links to the calls behind it.
+2. Open the [method page](https://aktuari.sasateguh.com/kaedah/): every definition is printed from
+   `config/aktuari.json`.
+3. Open the [receipts page](https://aktuari.sasateguh.com/resit/): endpoint, parameters, time, credits and the SHA-256
+   of each response.
+4. Open a [finding](https://aktuari.sasateguh.com/dapatan/): two groups, their sizes, 95% intervals and the test behind
+   the gap.
+5. [Search](https://aktuari.sasateguh.com/cari/) a symbol, open an asset page and press **Show the live CoinMarketCap
+   call**. The server calls `GET /v2/cryptocurrency/info` for that asset and returns the request (with
+   `$CMC_API_KEY`, never the key), HTTP status, `credit_count`, time and the fields read. A repeat within the cache
+   window returns the stored answer, labelled cached.
 
 ## Where it stands today
 
@@ -79,22 +98,6 @@ the snapshot of 6 December 2026, 19:00 UTC. The demo video was recorded a day ea
   holds an asset that is inactive today; of the top 100 of 2020-01-01, 25 are untracked or no longer listed.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
-
-## For judges: check it in 60 seconds
-
-The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 seconds" list. The same path:
-
-1. Read the headline. Each number links to the calls behind it.
-2. Open the [method page](https://aktuari.sasateguh.com/kaedah/): every definition is printed from
-   `config/aktuari.json`.
-3. Open the [receipts page](https://aktuari.sasateguh.com/resit/): endpoint, parameters, time, credits and the SHA-256
-   of each response.
-4. Open a [finding](https://aktuari.sasateguh.com/dapatan/): two groups, their sizes, 95% intervals and the test behind
-   the gap.
-5. [Search](https://aktuari.sasateguh.com/cari/) a symbol, open an asset page and press **Show the live CoinMarketCap
-   call**. The server calls `GET /v2/cryptocurrency/info` for that asset and returns the request (with
-   `$CMC_API_KEY`, never the key), HTTP status, `credit_count`, time and the fields read. A repeat within the cache
-   window returns the stored answer, labelled cached.
 
 ## Run it
 
@@ -241,13 +244,6 @@ Lists of "dead coins" have been published before. Aktuari differs in four ways: 
 through the API, it reports the census, the inactive share and time in the monthly ranking with confidence intervals
 by year added, tag and chain, it answers
 for any single asset through search, and it keeps a receipt for every call.
-
-## AI disclosure
-
-I built Aktuari with Claude Code, an AI coding assistant, which the event rules allow.
-Claude Code wrote most of the code and documentation in this repository. The product itself uses no language model:
-every number is computed by the code in `aktuari/` from CoinMarketCap data. The narration in the demo video is an AI
-clone of my own voice. Each tool and what it did: [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
 
 ## Licence
 

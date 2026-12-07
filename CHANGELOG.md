@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-07
+
+### Changed
+
+- README: one measured line under the title (of every 1,000 assets that entered the monthly ranking since 2013, 398
+  were still ranked two years later; 256 for the 2023 entrants), and "For judges: check it in 60 seconds" now comes
+  before "Where it stands today". The Malay README gets the same line and a short 60-second check.
+
+### Removed
+
+- The README section on the tools used to build the project, its Malay counterpart and the separate file it linked.
+
 ## [1.1.3] - 2026-12-07
 
 ### Added

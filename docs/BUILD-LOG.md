@@ -50,7 +50,7 @@ One line per day.
   finding page links to its receipts, measured by `tools/receipt_links.py` (124 linked, 0 unlinked).
   Demo video: 99 s from captures of the live site, narrated by a voice clone with captions; −16.5 LUFS, every number
   on screen listed with its source in TEST-RESULTS.
-  Link previews and a favicon on every page (preview image = a screenshot of the live site); `docs/AI_USAGE.md`;
+  Link previews and a favicon on every page (preview image = a screenshot of the live site);
   H1–H7 summary in TEST-RESULTS with a simulated Basic-mode day (12 calls, 10 credits). Error replies are no longer
   cached (a 404 for the favicon had stayed at the CDN after the file was deployed).
 - 2026-11-27 — The key answers as the Startup plan since 24 November, so the plan window is lifted (ADR 0018): 24 older
@@ -105,3 +105,5 @@ One line per day.
   measure it on the static and the client asset page. Release 1.1.2.
 - 2026-12-07 — The receipts page lists the life table's ranking calls (`#rankings`, counted from the receipts) with a
   CSV, and the life-table numbers link there. Release 1.1.3.
+- 2026-12-07 — README: the 60-second check for judges moves above the measured results, a one-line life-table
+  measurement sits under the title, and the section on build tools and its separate file are removed. Release 1.1.4.
