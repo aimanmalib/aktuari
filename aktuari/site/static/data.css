@@ -302,11 +302,14 @@ thead th {
 
 /* Receipts: the life table's ranking calls, one compact row per page (stays a table on phones, scrolls inside). */
 .rank-calls {
+  width: auto;
   max-width: none;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
+.rank-calls th,
 .rank-calls td {
+  padding-right: 1.5rem;
   white-space: nowrap;
 }
 .rank-calls .date,
