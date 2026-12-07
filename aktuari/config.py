@@ -149,6 +149,8 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "proof.global_per_minute": int,
     "proof.per_ip_per_minute": int,
     "proof.shutdown_below_monthly_credits": int,
+    "proof.basic_monthly_credits": int,
+    "proof.month_used_at_basic": int,
     "proof.excerpt_fields": list,
     "proof.max_attempts": int,
     "proof.key_info_endpoint": str,

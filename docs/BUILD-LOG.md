@@ -107,3 +107,6 @@ One line per day.
   CSV, and the life-table numbers link there. Release 1.1.3.
 - 2026-12-07 — README: the 60-second check for judges moves above the measured results, a one-line life-table
   measurement sits under the title, and the section on build tools and its separate file are removed. Release 1.1.4.
+- 2026-12-07 — Live-call floor measured for the judging weeks (ADR 0032, supersedes 0027): December had used 9,856
+  credits, so the floor drops from 7,000 to 1,000 and the Basic refresh budget from 300 to 25 a day; the live call
+  keeps about 2,800 credits after close. Release 1.1.5.

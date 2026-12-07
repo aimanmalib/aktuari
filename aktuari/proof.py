@@ -258,3 +258,29 @@ class Proof:
 def _receipt_fields(receipt) -> dict:
     fields = ("fetched_at", "http_status", "credit_count", "error_code", "error_message", "sha256", "bytes")
     return {name: getattr(receipt, name) for name in fields}
+
+
+def basic_refresh_need(cfg: dict) -> dict:
+    """Credits the live call must leave for the rest of the month once the key is on Basic (ADR 0032).
+
+    Refreshes: one a day from `refresh.basic_from` to the monthly reset (the first day of the next month, 00:00 UTC),
+    rounded up, each spending at most `refresh.basic_daily_credit_budget`. Live calls: what they can spend between two
+    `/v1/key/info` checks at `proof.global_per_minute` (1 credit a call). `room` = what the live call has on the first
+    day of Basic, from `proof.basic_monthly_credits - proof.month_used_at_basic - floor`.
+    """
+    start = cfgmod.parse_utc(cfgmod.get(cfg, "refresh.basic_from"))
+    reset = datetime(start.year + start.month // 12, start.month % 12 + 1, 1, tzinfo=start.tzinfo)
+    runs = -(-int((reset - start).total_seconds()) // 86400)
+    refresh = runs * cfgmod.get(cfg, "refresh.basic_daily_credit_budget")
+    checks = cfgmod.get(cfg, "proof.global_per_minute") * cfgmod.get(cfg, "proof.key_info_seconds") // 60
+    floor = cfgmod.get(cfg, "proof.shutdown_below_monthly_credits")
+    left = cfgmod.get(cfg, "proof.basic_monthly_credits") - cfgmod.get(cfg, "proof.month_used_at_basic")
+    return {
+        "runs": runs,
+        "refresh": refresh,
+        "between_checks": checks,
+        "need": refresh + checks,
+        "floor": floor,
+        "left_at_basic": left,
+        "room": left - floor,
+    }

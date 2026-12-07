@@ -225,7 +225,7 @@
     "daily_time_local": "03:00",
     "timezone": "Asia/Kuala_Lumpur",
     "basic_from": "2026-12-09T23:59:00Z",
-    "basic_daily_credit_budget": 300,
+    "basic_daily_credit_budget": 25,
     "uptime_monitor_until": "2026-12-30T23:59:00Z"
   },
   "proof": {
@@ -233,7 +233,10 @@
     "cache_seconds": 900,
     "global_per_minute": 6,
     "per_ip_per_minute": 2,
-    "shutdown_below_monthly_credits": 7000,
+    "shutdown_below_monthly_credits": 1000,
+    "floor_note": "ADR 0032. The floor must cover the Basic refreshes left in the month (aktuari.proof.basic_refresh_need: daily runs from refresh.basic_from to the monthly reset at refresh.basic_daily_credit_budget each) plus what the live call can spend between two key/info checks (global_per_minute x key_info_seconds / 60, 1 credit a call), and stay below basic_monthly_credits - month_used_at_basic so the live call is on when Basic starts. month_used_at_basic = /v1/key/info credits_used measured 2026-12-07T15:05Z (9,856) + three event refreshes at 397 + 150 live calls, rounded up.",
+    "basic_monthly_credits": 15000,
+    "month_used_at_basic": 11200,
     "excerpt_fields": ["name", "symbol", "date_added", "tags", "platform"],
     "max_attempts": 1,
     "key_info_endpoint": "/v1/key/info",

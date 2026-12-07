@@ -7,9 +7,12 @@ import time
 import unittest
 from pathlib import Path
 
+from aktuari import config
 from aktuari import proof as proofmod
 from aktuari.store import Store
 from tests.cmc_fake import FAKE_KEY, FakeCMC, envelope, fake_config
+
+FLOOR = config.get(config.load(), "proof.shutdown_below_monthly_credits")
 
 INFO = {
     "1": {
@@ -121,7 +124,7 @@ class ProofTest(unittest.TestCase):
             self.assertEqual(len(fake.requests), 4)
 
     def test_credit_floor_stops_live_calls(self):
-        with FakeCMC([key_info(1999)]) as fake:
+        with FakeCMC([key_info(FLOOR - 1)]) as fake:
             proof = self.make(fake)
             status, doc = proof.lookup("1", "v")
             self.assertEqual((status, doc["reason"]), (503, "credit_floor"))
@@ -182,7 +185,7 @@ class ProofTest(unittest.TestCase):
             return self.make(fake).lookup("1", "v")
 
     def test_credit_floor_after_restart_answers_from_the_store(self):
-        status, doc = self.restarted([key_info(1999)])
+        status, doc = self.restarted([key_info(FLOOR - 1)])
         self.assertEqual((status, doc["source"], doc["reason"]), (200, "cached", "credit_floor"))
         self.assertEqual(doc["excerpt"]["symbol"], "S1")
         self.assertEqual((doc["receipt"]["http_status"], doc["receipt"]["credit_count"]), (200, 1))
@@ -197,14 +200,14 @@ class ProofTest(unittest.TestCase):
     def test_other_ids_and_altered_bodies_are_not_answered(self):
         with FakeCMC([key_info(400000), info_reply()]) as fake:
             self.make(fake).lookup("1", "v")
-        with FakeCMC([key_info(1999)]) as fake:
+        with FakeCMC([key_info(FLOOR - 1)]) as fake:
             self.assertEqual(self.make(fake).lookup("2", "v")[0], 503)
         receipts, _ = self.stored()
         raw = (
             Path(self.tmp.name) / "raw" / next(r for r in receipts if r.endpoint == "/v2/cryptocurrency/info").raw_path
         )
         raw.write_bytes(gzip.compress(b'{"data": {"1": {"symbol": "EDITED"}}}'))
-        with FakeCMC([key_info(1999)]) as fake:
+        with FakeCMC([key_info(FLOOR - 1)]) as fake:
             self.assertEqual(self.make(fake).lookup("1", "v")[0], 503)
 
 

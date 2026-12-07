@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-07
+
+### Changed
+
+- The live CoinMarketCap call on asset pages stays on after submissions close. Measured on 7 December, the month had
+  used 9,856 credits, which leaves about 3,800 of the Basic month at close; the old floor of 7,000 remaining credits
+  would have refused every live call during judging. The floor is now 1,000 and the Basic daily refresh budget 25
+  credits, sized by `aktuari.proof.basic_refresh_need` and checked by a test (ADR 0032, which supersedes ADR 0027).
+
+### Added
+
+- `tools/measure_floor.py`: the month's credits from `/v1/key/info` (receipted, 0 credits), the ids a Basic refresh
+  would want from the stored `map` bodies, and the floor arithmetic.
+
 ## [1.1.4] - 2026-12-07
 
 ### Changed

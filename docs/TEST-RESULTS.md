@@ -2,6 +2,39 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Proof button after close (P4, ADR 0032; 2026-12-07, 15:12 UTC)
+
+`python3 tools/measure_floor.py --data data` on the host, in the deployed image with this release's code mounted and the
+API key from the environment (the key is in neither output). `/v1/key/info` went through the receipted client. A first
+`/v1/key/info` seven minutes earlier (15:05 UTC, 0 credits, same 9,856) was sent outside it and has no receipt.
+
+| Measure | Value |
+|---|---|
+| `/v1/key/info` | HTTP 200, `credit_count` 0, receipt SHA-256 `cdf7b562ab9b…`, fetched 2026-12-07T15:12:03Z |
+| Month used · monthly limit · reset | 9,856 · 450,000 (event plan) · 2027-01-01T00:00:00Z |
+| Live calls in December so far | 40 calls, 33 credits (live-call store) |
+| One event refresh (6 Dec) | 396 calls, 396 credits: `info` 395, `listings/latest` 1, `map` 9 pages at 0, `key/info` 2 at 0 |
+| `ambil --mode basic --dry-run` | 12 calls, 10 credits simulated; info ids wanted 0 (the snapshot compared with itself) |
+| Ids a Basic refresh wants, from the stored `map` bodies | 7,765–7,900 a day over 13 day pairs (24 Nov – 6 Dec); new ids 0–31 a day |
+| Ids a Basic refresh can ask for at a budget of 25 | 1,500 (highest ids first, so every new id) |
+
+A Basic refresh therefore spends its whole budget every day. Projection and floor, from
+`aktuari.proof.basic_refresh_need` with the config of this release:
+
+| Item | Credits |
+|---|---|
+| Used at close: 9,856 + 3 event refreshes at 397 + about 150 live calls, rounded up (`proof.month_used_at_basic`) | 11,200 |
+| Left on the Basic month of 15,000 | 3,800 |
+| Basic refreshes to the reset: 23 days (rounded up) × `refresh.basic_daily_credit_budget` 25 | 575 |
+| Live calls between two `/v1/key/info` checks: 6 a minute × 60 minutes | 360 |
+| Need | 935 |
+| `proof.shutdown_below_monthly_credits` (was 7,000) | 1,000 |
+| Credits for live calls on the first Basic day | 2,800 |
+
+With the previous values (budget 300, floor 7,000) the need was 7,260 and the floor was above the 3,800 left, so the
+live call would have answered only from the cache for the whole judging period. `tests/test_proof_floor.py` fails on
+those values and passes on these.
+
 ## Ranking calls on the receipts page (2026-12-07, release 1.1.3)
 
 Measured on the live site after deploying `27c1d63` and rebuilding the site from the stored data with no network (0 API
