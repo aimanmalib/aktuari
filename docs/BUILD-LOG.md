@@ -118,4 +118,4 @@ One line per day.
   the life-table document, a log-scale rank chart on static and client asset pages, highest and latest rank, and the
   chance an asset ranked as long leaves within 12 months (Kaplan–Meier with a Greenwood interval). Release 1.1.8.
   Release 1.1.9: one rank chart per page instead of two, whole units and relative steps; the site is +15% on disk
-  (+18.4% in file content) over its size before the chart, within the 20% limit. Release 1.1.10: a walk-forward test of the life table on its page (ADR 0035): the rate from earlier years missed its 95% band in 9 of 9 entry years.
+  (+18.4% in file content) over its size before the chart, within the 20% limit. Release 1.1.10: a walk-forward test of the life table on its page (ADR 0035): the rate from earlier years missed its 95% band in 9 of 9 entry years. Release 1.1.11: demo video v4 (80 s) measured and its numbers listed against the live site.

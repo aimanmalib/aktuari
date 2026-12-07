@@ -2,6 +2,35 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Demo video (v4, 2026-12-07, live site captured 19:35–19:37 UTC, snapshot 2026-12-07T19:00 UTC)
+
+Built like v3 (browser captures of the live site, Hyperframes, narration, burned-in English captions), with a shorter
+storyboard: the life table first, then two entry years, BitConnect searched on a phone (WebKit, iPhone 13) with its
+rank chart, FTX Token (active, rank fallen), the two status labels, and a number followed to its receipt and the live
+call. Desktop captures: Chromium 1920 × 1080 at device scale 2, reduced motion; 0 console errors. Every number shown
+or spoken:
+
+| On screen | Value | Source |
+|---|---|---|
+| Life table | of every 1,000 assets that entered the monthly ranking, 398 still ranked 2 years later (95% CI 393–404) | `/jadual-hayat/` heading and table |
+| Two entry years | 2018: 760 per 1,000 at 2 years; 2023: 256 | `/jadual-hayat/` table, 2-year column; home page |
+| BitConnect (id 1513), phone | search "bitconnect": 4 assets; highest rank #7 in 2017-11; last ranked #671 in 2018-08; untracked today | `/aset/?id=1513`, as captured |
+| FTX Token (id 4195) | active; highest rank #21 in 2022-07; #369 in the 2026-12 ranking | `/aset/4195/`, as captured |
+| Status labels | inactive is a label used before 2019 (1,620 of the 1,751 inactive assets added earlier); untracked from the middle of 2019; 26,268 assets once ranked and not active today: 24,680 untracked, 1,588 inactive | home page, as captured |
+| Receipts | `/resit/#rankings`: 243 ranking calls, 7,445 credits; per-call rows with endpoint, parameters, HTTP status, credits and SHA-256 | `/resit/`, as captured |
+| Live call for id 4195 | HTTP 200, 1 credit, `/v2/cryptocurrency/info`, source `live`, fetched 2026-12-07T19:36:44Z | the asset page's proof button, as captured |
+
+Measured on the final file (1920 × 1080, H.264 + AAC):
+
+| Measure | Value |
+|---|---|
+| Length | 80.0 s video, 80.0 s audio; storyboard target 75–85 s |
+| Loudness | −16.5 LUFS integrated, true peak −3.1 dBTP; before the loudness pass −14.4 LUFS |
+| Frame 0 | the life table page heading "Of every 1,000 assets that entered CoinMarketCap's monthly ranking, 398 were still ranked 2 years later" |
+| Captions | 28 burned-in caption groups (the end card is on screen as text) and a matching `.srt` of 31 entries |
+| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except "Aktuari", heard as "Actuary" |
+| Render | 3 min 12 s in a remote sandbox; loudness pass on the build host |
+
 ## Walk-forward: did the earlier years predict the next one? (P8, ADR 0035; 2026-12-07)
 
 Read from the life-table document built from the 243 stored monthly ranking pages (2013-05..2026-12); no API call.

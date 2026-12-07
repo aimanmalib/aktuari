@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.11] - 2026-12-07
+
+### Documentation
+
+- `docs/TEST-RESULTS.md` records demo video v4 (80 s): every number it shows or says, with its page on the live site,
+  and the loudness, length and transcript measured on the final file. The README's test count is the measured 415.
+
 ## [1.1.10] - 2026-12-07
 
 ### Added
