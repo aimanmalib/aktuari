@@ -26,9 +26,11 @@ PATHS = {
     "lifetable": "jadual-hayat/",
     "receipts": "resit/",
     "feedback": "maklum-balas/",
+    "notfound": "404/",  # served with status 404 for any address without a file (aktuari.server)
 }
 # Pages listed in the navigation (the brand mark links home); a detail page marks its index page as current.
 NAV = ("search", "lifetable", "cohorts", "fate", "findings", "method", "receipts", "feedback")
+NOT_FOUND = "notfound"  # the page aktuari.server sends with status 404
 PARENT = {"cohort": "cohorts", "finding": "findings", "asset": "search", "asset_client": "search"}
 DATA_ANCHOR = "data"
 RANKINGS_ANCHOR = "rankings"  # the life table's calls on the receipts page (listings/historical)

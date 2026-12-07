@@ -12,6 +12,7 @@ from aktuari.site import (
     pages_groups,
     pages_home,
     pages_lifetable,
+    pages_notfound,
     pages_receipts,
     pages_symbols,
 )
@@ -136,6 +137,7 @@ PAGES = {
     "lifetable": pages_lifetable.page,
     "receipts": pages_receipts.receipts,
     "feedback": pages_fate.feedback,
+    "notfound": pages_notfound.page,
 }
 TITLES = {
     "cohort": pages_cohorts.cohort_title,

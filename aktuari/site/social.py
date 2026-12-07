@@ -12,6 +12,7 @@ import shutil
 from pathlib import Path
 
 from aktuari import config
+from aktuari.site.context import NOT_FOUND
 from aktuari.site.fmt import esc
 
 ICON_TARGET = "static/icon.svg"
@@ -45,6 +46,8 @@ def head(ctx, title: str, description: str) -> str:
         f'<meta name="twitter:image" content="{image}">',
         f'<meta name="twitter:image:alt" content="{t("meta.image_alt")}">',
     ]
+    if ctx.page == NOT_FOUND:
+        tags.append('<meta name="robots" content="noindex">')
     return "\n".join(tags)
 
 

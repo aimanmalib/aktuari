@@ -19,6 +19,7 @@ from pathlib import Path
 from aktuari import config as cfgmod
 from aktuari.clientip import ClientAddress
 from aktuari.proof import Proof
+from aktuari.site.context import NOT_FOUND, PATHS
 
 log = logging.getLogger("aktuari.server")
 
@@ -55,6 +56,8 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith(API_PREFIX) or path.rstrip("/") == API_PREFIX.rstrip("/"):
             self._proof(path[len(API_PREFIX) :])
             return
+        if self._redirect_unbuilt_asset():
+            return
         self._serve_folder_in_place()
         super().do_GET()
 
@@ -62,8 +65,41 @@ class Handler(SimpleHTTPRequestHandler):
         if urllib.parse.urlsplit(self.path).path.startswith(API_PREFIX):
             self.send_error(405)
             return
+        if self._redirect_unbuilt_asset():
+            return
         self._serve_folder_in_place()
         super().do_HEAD()
+
+    def _redirect_unbuilt_asset(self) -> bool:
+        """`/aset/<id>/` with no static page: 302 to the client page `/aset/?id=<id>`, which answers for every id in
+        the catalogue (ADR 0015). Static pages exist only for some statuses, so a guessed or shared id link still
+        works."""
+        path = urllib.parse.urlsplit(self.path).path
+        match = self.app.asset_path.fullmatch(path)
+        if not match or not self.app.id_pattern.fullmatch(match["id"]):
+            return False
+        if Path(self.translate_path(path.rstrip("/") + "/"), "index.html").is_file():
+            return False
+        self.send_response(302)
+        self.send_header("Location", f"/{match['lang'] or ''}{PATHS['asset_client']}?id={int(match['id'])}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
+    def send_error(self, code, message=None, explain=None):
+        """A missing file gets the site's own not-found page (in the address's language) with status 404, not the
+        stock "Error response" page. Other errors, and a site built without that page, keep the stock reply."""
+        page = self.app.not_found_page(urllib.parse.urlsplit(self.path).path) if code == 404 else None
+        if page is None:
+            super().send_error(code, message, explain)
+            return
+        body = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _serve_folder_in_place(self) -> None:
         """Answer `/cari` with `/cari/index.html` directly instead of the stock 301 to `/cari/` (PRD H4).
@@ -140,6 +176,16 @@ class App:
         self.asset_cache = cfgmod.get(cfg, "server.asset_cache_control")
         self.error_cache = cfgmod.get(cfg, "server.error_cache_control")
         self.api_cache = cfgmod.get(cfg, "server.api_cache_control")
+        default = cfgmod.get(cfg, "site.default_locale")
+        self.prefixes = tuple(c for c in cfgmod.get(cfg, "site.locales") if c != default)
+        langs = "|".join(re.escape(c) for c in self.prefixes) or "(?!)"
+        self.asset_path = re.compile(rf"/(?:(?P<lang>(?:{langs})/))?{re.escape(PATHS['asset_client'])}(?P<id>[0-9]+)/?")
+
+    def not_found_page(self, path: str) -> Path | None:
+        first = path.lstrip("/").split("/", 1)[0]
+        prefix = first if first in self.prefixes else ""
+        page = self.site_dir / prefix / PATHS[NOT_FOUND] / "index.html"
+        return page if page.is_file() else None
 
 
 def make_server(cfg: dict, site_dir: Path, proof: Proof, host: str, port: int) -> ThreadingHTTPServer:

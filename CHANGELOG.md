@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.21] - 2026-12-08
+
+### Added
+
+- `/aset/<id>/` for an asset with no static page now redirects (302) to the page that answers for every id,
+  `/aset/?id=<id>`, in the same language (ADR 0036).
+- Addresses with no page get the site's own not-found page with status 404, in English or Malay: the snapshot date,
+  the search box and links to the main pages, kept out of search indexes. It replaces the bare server error page.
+- An id that is not in the snapshot now says so with the snapshot date and opens the search box.
+
 ## [1.1.20] - 2026-12-07
 
 ### Changed

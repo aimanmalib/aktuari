@@ -33,9 +33,14 @@
   }
 
   var lede = slot("lede");
+  // An id that is not in the snapshot: say so with the snapshot date and open the search box under it.
+  function missing(id) {
+    lede.textContent = fill(data.text.missing, { id: id, date: data.date });
+    slot("miss").hidden = false;
+  }
   var raw = (new URLSearchParams(location.search).get("id") || "").trim();
   if (!/^[0-9]{1,9}$/.test(raw)) {
-    lede.textContent = fill(data.text.missing, { id: raw || "?" });
+    missing(raw || "?");
     return;
   }
   var id = Number(raw);
@@ -216,7 +221,7 @@
         return r[0] === id;
       })[0];
       if (row) show(row);
-      else lede.textContent = fill(data.text.missing, { id: id });
+      else missing(id);
     })
     .catch(function () {
       lede.textContent = data.text.failed;

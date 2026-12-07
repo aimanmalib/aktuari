@@ -13,7 +13,7 @@ from string import Template
 
 from aktuari import catalogue, config, i18n, model
 from aktuari.site import downloads, pages, pages_home, pages_lifetable, search_index, social
-from aktuari.site.context import DOWNLOADS, NAV, PARENT
+from aktuari.site.context import DOWNLOADS, NAV, NOT_FOUND, PARENT
 from aktuari.site.fmt import Text, esc
 
 HERE = Path(__file__).resolve().parent
@@ -131,23 +131,26 @@ def render_page(ctx: pages.Context, codes: list[str], urls: dict[str, str]) -> s
         n = f"{ctx.model['counts']['assets']:,}"
         notice = f'<aside class="notice" role="note"><p>{t("sample.notice", n=n)}</p></aside>'
     title = f"{pages.title(ctx)} · {esc(site_name)}"
+    # The not-found page is sent for addresses that do not exist: it must not move the reader to another address
+    # (its language twin is a real file, so that would answer 200), and its language link leads to the home page.
+    lost = page == NOT_FOUND
     values = {
         "lang": ctx.code,
         "title": title,
         "description": t("meta.description"),
         "social": social.head(ctx, title, t("meta.description")),
-        "alternates": _alternates(ctx, codes),
+        "alternates": "" if lost else _alternates(ctx, codes),
         "font_url": urls["font"],
         "stylesheets": urls["css"],
         "js_url": urls["js"],
         "theme_init": _theme_init() + ";",
-        "lang_redirect": _lang_redirect(ctx, codes).replace("</", "<\\/"),
+        "lang_redirect": "" if lost else _lang_redirect(ctx, codes).replace("</", "<\\/"),
         "skip": t("skip"),
         "home_url": ctx.href("home"),
         "site_name": esc(site_name),
         "nav_label": t("nav.label"),
         "nav": _nav(ctx, page),
-        "other_url": ctx.here(other),
+        "other_url": ctx.href("home", other) if lost else ctx.here(other),
         "other_lang": other,
         "lang_label": t("lang.label"),
         "lang_switch": t("lang.switch"),

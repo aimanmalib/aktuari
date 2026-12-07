@@ -409,7 +409,7 @@
   "client": {
     "title": "Aset",
     "loading": "Membaca aset ini dari indeks…",
-    "missing": "Tiada aset dengan id CoinMarketCap {id} dalam snapshot ini.",
+    "missing": "Id CoinMarketCap {id} tiada dalam snapshot {date}. Cari ikut simbol atau nama.",
     "failed": "Indeks tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.",
     "cmc_id": "id CoinMarketCap {id}",
     "no_birth": "tiada: dikecualikan daripada bahagian",
@@ -524,5 +524,9 @@
     "ranked_text": "Berada dalam kedudukan bulanan CoinMarketCap: id aset itu ada dalam senarai sejarah bagi hari pertama bulan itu.",
     "per_term": "Masih berkedudukan, setiap 1,000",
     "per_text": "Daripada setiap 1,000 aset yang masuk kedudukan pada tahun yang sama, berapa yang masih di dalamnya pada umur tertentu. Ia menerangkan aset lalu, bukan ramalan untuk mana-mana syiling."
+  },
+  "notfound": {
+    "title": "Tiada halaman di alamat ini",
+    "lede": "Aktuari tiada apa-apa di sini. Laman ini memaparkan snapshot {date}: cari aset ikut simbol atau nama, atau mula dari salah satu halaman di bawah."
   }
 }

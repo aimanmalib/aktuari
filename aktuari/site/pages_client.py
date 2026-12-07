@@ -106,6 +106,7 @@ def _setup(ctx: Context) -> str:
         "dimensions": list(DIMENSIONS),
         "site": config.get(ctx.cfg, "site.name"),
         "text": {k: t.raw(f"client.{k}") for k in ("loading", "missing", "failed", "cmc_id", "no_birth", "no_groups")},
+        "date": ctx.model["snapshot_at"][:10],
         "life": pages_lifetable.client_data(ctx),
         "rank": rankchart.client_data(ctx),
     }
@@ -138,6 +139,7 @@ def page(ctx: Context) -> str:
     <span class="name" data-isi="name"></span></h1>
   <p class="lede" data-isi="lede" role="status">{t("client.loading")}</p>
   <noscript><p>{t("client.noscript", link=f'<a href="{ctx.href("search")}">{t("search.title")}</a>')}</p></noscript>
+  <div data-isi="miss" hidden>{pages_assets.search_box(ctx)}</div>
 </section>
 <div class="client" data-isi="body" hidden>
 <div data-isi="year"></div>

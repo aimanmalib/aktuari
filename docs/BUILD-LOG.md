@@ -119,3 +119,5 @@ One line per day.
   chance an asset ranked as long leaves within 12 months (Kaplan–Meier with a Greenwood interval). Release 1.1.8.
   Release 1.1.9: one rank chart per page instead of two, whole units and relative steps; the site is +15% on disk
   (+18.4% in file content) over its size before the chart, within the 20% limit. Release 1.1.10: a walk-forward test of the life table on its page (ADR 0035): the rate from earlier years missed its 95% band in 9 of 9 entry years. Release 1.1.11: demo video v4 (80 s) measured and its numbers listed against the live site. Release 1.1.15: census counts link to the map calls they come from; the receipts data section lists each endpoint behind the numbers.
+- 2026-12-08 — Release 1.1.21 (ADR 0036): `/aset/<id>/` without a static page redirects to `/aset/?id=<id>`; any
+  other missing address gets a designed 404 page (EN + MS, snapshot date, search box, `noindex`).

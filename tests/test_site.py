@@ -213,7 +213,8 @@ class SiteBuildTest(unittest.TestCase):
 
     def test_language_switch_points_to_the_same_page(self):
         for key, slug in self.instances:
-            path = pages.PATHS[key].replace("{slug}", slug)
+            # The not-found page links the other language's home page (tests/test_not_found.py).
+            path = "" if key == "notfound" else pages.PATHS[key].replace("{slug}", slug)
             self.assertIn(f'href="/ms/{path}" hreflang="ms"', self.page("en", key, slug))
             self.assertIn(f'href="/{path}" hreflang="en"', self.page("ms", key, slug))
 

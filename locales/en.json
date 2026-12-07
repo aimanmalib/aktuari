@@ -409,7 +409,7 @@
   "client": {
     "title": "Asset",
     "loading": "Reading this asset from the index…",
-    "missing": "No asset with CoinMarketCap id {id} is in this snapshot.",
+    "missing": "CoinMarketCap id {id} is not in the snapshot of {date}. Search by symbol or name instead.",
     "failed": "The index could not be loaded. Reload the page to try again.",
     "cmc_id": "CoinMarketCap id {id}",
     "no_birth": "none: left out of the shares",
@@ -524,5 +524,9 @@
     "ranked_text": "In CoinMarketCap's monthly ranking: the asset's id is in the historical listings for the first day of that month.",
     "per_term": "Still ranked, per 1,000",
     "per_text": "Of every 1,000 assets that entered the ranking in the same year, how many were still in it at a given age. It describes past assets, not a forecast for any coin."
+  },
+  "notfound": {
+    "title": "No page at this address",
+    "lede": "Aktuari has nothing here. The site shows the snapshot of {date}: search for an asset by symbol or name, or start from one of the pages below."
   }
 }
