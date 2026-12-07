@@ -2,6 +2,33 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Rank history on asset pages (P2, ADR 0034; 2026-12-07)
+
+Read from the 243 stored monthly ranking pages; no API call. `aktuari kira` on the host read `cmc_rank` for 34,321
+assets in 62 s (first run; later runs reuse the part while the bodies are the same). The life-table document grew
+from about 0.7 MB to 4.8 MB.
+
+Four named assets on the live site after deploying `83f0d67-202612071735` and rebuilding from the stored snapshot
+(19,198 pages):
+
+| Asset (id) | Page | Highest rank | Latest or last rank | Chance of leaving within 12 months, assets ranked as long |
+| --- | --- | --- | --- | --- |
+| Bitcoin (1) | static | #1, 2013-05 | #1, 2026-12 | not given: in the first snapshot |
+| FTX Token (4195) | static | #21, 2022-07 | #369, 2026-12 | 89 months: 15% (95% interval 13–18%) |
+| Terra (20314) | static | #88, 2023-02 | #638, 2026-12 | 55 months: 23% (22–25%) |
+| BitConnect (1513) | client (`/aset/?id=1513`) | #7, 2017-11 | last ranked #671, 2018-08 | not given: no longer ranked |
+
+`e2e/ranks.py https://aktuari.sasateguh.com /aset/1/ /aset/4195/ /aset/20314/ "/aset/?id=1513"`: 24 checks
+(Chromium 1440, WebKit iPhone 13, WebKit 320 px; English and Malay), 0 failed: the visible chart has a drawn line,
+the sentences are filled in, no horizontal overflow, no clipped text, no console errors. The same script on the
+first build found the `#10,000` gridline label clipped on the left in all 18 checks; the left margin was widened.
+
+Size of the live site folder: 405 MB before, 537 MB after. A static asset page carries two inline charts (wide and
+narrow): `/aset/4195/` 15,293 bytes before, 22,561 after. The life index (`indeks/hayat`) 2 MB before, 4 MB after,
+with the ranks only for assets without a static page.
+
+`make check` on the remote runner: 406 tests OK, the sample site builds (9,370 pages). `meta-awam` LULUS.
+
 ## Search on the first screen (P5, ADR 0033; 2026-12-07)
 
 Bottom of the home page search field, in CSS pixels from the top of the viewport (`getBoundingClientRect().bottom`),

@@ -40,9 +40,10 @@ May 2013. Reading them takes about a minute (62 s measured on the host for 34,32
 
 ## Consequences
 
-- The life-table document grows by about 4 MB on the live data (34,321 rank series); the fixture keeps one series in
-  four to stay small.
-- Each static asset page carries two inline SVGs (wide and narrow).
+- The life-table document grows by about 4 MB on the live data (34,321 rank series, 4.8 MB in all); the fixture
+  keeps one series in four to stay small.
+- Each static asset page carries two inline SVGs (wide and narrow), about 7 KB: the live site folder went from
+  405 MB to 537 MB (measured 2026-12-07, docs/TEST-RESULTS.md).
 
 ## Rollback
 
