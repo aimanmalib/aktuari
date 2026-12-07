@@ -1,0 +1,8 @@
+/* Deck theme: maps the deck engine's token names to the site's own tokens (aktuari/site/static/token.css, base.css).
+   The accent is darkened for text: the site's amber (#E8A23A) is a fill colour and is below 3:1 as text on paper. */
+:root {
+  --muted: var(--ink-3);
+  --font-text: var(--fon-paparan);
+  --font-display: var(--fon-paparan);
+  --accent: #a3600b;
+}

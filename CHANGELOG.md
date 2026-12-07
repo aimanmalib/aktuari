@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.18] - 2026-12-07
+
+### Added
+
+- A 10-slide judge deck, `docs/deck.pdf`, generated from `deck/kandungan.json` with the site's own colours and fonts
+  (`deck/theme.css`); every number on a slide is checked against README.md, `docs/TEST-RESULTS.md` or FEEDBACK.md.
+  The README header links it next to the demo video.
+
 ## [1.1.17] - 2026-12-07
 
 ### Documentation

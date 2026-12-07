@@ -1,0 +1,72 @@
+[
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nAktuari\n\nMortality tables for every coin CoinMarketCap has ever tracked.\n\nhttps://aktuari.sasateguh.com\n\nAiman Malib (Malaysia), solo. Track: Data and Visualisation.",
+  "links": [
+   {
+    "href": "https://aktuari.sasateguh.com/",
+    "x": 128,
+    "y": 890.8125,
+    "w": 327,
+    "h": 31
+   }
+  ]
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nThe problem\nA new coin has no base rate\nA buyer sees a price chart, never the base rate: how long do coins like this one usually stay listed?\nCoinMarketCap's catalogue already holds the answer, spread across status flags and dates.\nA symbol does not help: 33 different assets in the catalogue use the symbol PEPE.\nAn asset page on an iPhone: ETH, CoinMarketCap id 1027",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nLife table\nOf every 1,000 coins that entered the ranking, 398 were still ranked two years later\n398\nper 1,000 still ranked at 2 years, all entries (95% CI 393–404)\n760\nper 1,000 for the 2018 entrants\n256\nper 1,000 for the 2023 entrants\n\nKaplan–Meier over 34,314 assets, from 164 monthly listings/historical snapshots, 2013-05-01 to 2026-12-01.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nFinding\nThe chain mattered in 2021 and 2022\n473\nper 1,000 Ethereum tokens of 2021 still ranked at 2 years\n278\nper 1,000 BNB tokens of 2021\n410 / 228\nEthereum against BNB, 2022 entrants\n\nLog-rank p < 0.0001 for both years. In 2023 the gap was 4.81 points, p 0.7905: no finding.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nForward test\nThe past did not predict the next year\nEach entry year was forecast from the years before it, then compared with what happened.\nOutside the forecast's 95% band in 9 of 9 scored years: lower than forecast 6 times, higher 3 times.\nAktuari therefore shows each entry year's own table next to the pooled one.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nNon-obvious\nInactive is a label, untracked is where coins go\n26,268 assets were once ranked and are not active today.\n24,680 of them are untracked; only 1,588 are inactive.\n1,620 of the 1,751 inactive assets were added before 2019. A client that reads only listing_status=inactive misses almost every later exit.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nHow to use it\nLook up one coin\nTry: BitConnect · FTX Token · PEPE.\nFTX Token: highest rank #21 in 2022-07, #369 in the 2026-12 ranking.\nBitConnect: highest rank #7 in 2017-11, last ranked #671 in 2018-08, untracked today.\nEvery asset page links to the API calls behind its numbers.\nThe live home page",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nAPI use\nFive CoinMarketCap endpoints, a receipt for every call\nmap (active, inactive, untracked) · v2 info · listings/historical for the top 100 and for full monthly rankings · v3 listings/latest · key/info.\nEach response is stored with endpoint, parameters, time, credits and SHA-256: 243 ranking calls, 7,445 credits on /resit/#rankings.\nAn asset page has a button that calls v2 info live and shows $CMC_API_KEY, never the key.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nBuild and tests\nBuilt to be checked\nPython standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.\nmake check: 420 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.\nStatic site in English and Malay, rebuilt every night from a fresh fetch.",
+  "links": []
+ },
+ {
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nLinks\nSee it\nLive site: https://aktuari.sasateguh.com\nCode: https://github.com/aimanmalib/aktuari\nDemo video: https://youtu.be/RdXUwBI_8-E\nNot financial advice: no price prediction, no buy or sell signal, no coin labelled safe or unsafe.",
+  "links": [
+   {
+    "href": "https://aktuari.sasateguh.com/",
+    "x": 307,
+    "y": 232.078125,
+    "w": 452,
+    "h": 43
+   },
+   {
+    "href": "https://github.com/aimanmalib/aktuari",
+    "x": 265,
+    "y": 299.96875,
+    "w": 580,
+    "h": 43
+   },
+   {
+    "href": "https://youtu.be/RdXUwBI_8-E",
+    "x": 362,
+    "y": 367.859375,
+    "w": 474,
+    "h": 43
+   }
+  ]
+ }
+]
