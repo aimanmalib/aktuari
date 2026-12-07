@@ -99,17 +99,19 @@ def frame_svg(ctx: Context, inner: str = "") -> str:
     return "".join(parts)
 
 
-def label_at(frame: Frame, px: int, py: int) -> tuple[int, int, str, str]:
-    """Where the highest-rank number goes: above its dot, or under it when the dot is at the top; anchored at the
-    start or end near either end of the plot (the client script places it the same way). Returns x, y, dy, anchor."""
-    above = py - 10 >= frame.top
-    y, dy = (py - 8, "0") if above else (py + 8, "1em")
+def label_at(frame: Frame, px: int, py: int) -> tuple[int, int, str]:
+    """Where the highest-rank number goes, as x, y and the rest of its attributes. Above its dot; a dot on the top
+    line (#1) has no room above, so its number sits in the top margin to the right, past the gridline's own "#1".
+    Near either end of the plot the number is anchored at the start or the end. The client script does the same."""
     edge = frame.s["edge"]
+    if py - 10 < frame.top:
+        shift = ' dx="2em"' if px < frame.x0 + edge else ""
+        return px + 8, frame.top, f'dy="-.35em"{shift} text-anchor="start"'
     if px < frame.x0 + edge:
-        return px - 4, y, dy, "start"
+        return px - 4, py - 8, 'text-anchor="start"'
     if px > frame.x1 - edge:
-        return px + 4, y, dy, "end"
-    return px, y, dy, "middle"
+        return px + 4, py - 8, 'text-anchor="end"'
+    return px, py - 8, 'text-anchor="middle"'
 
 
 def marks(ctx: Context, first: int, series: list[int]) -> str:
@@ -119,13 +121,12 @@ def marks(ctx: Context, first: int, series: list[int]) -> str:
     at = first + series.index(peak)
     px, py = frame.x(at), frame.y(peak)
     lx, ly = frame.x(first + len(series) - 1), frame.y(series[-1])
-    label_x, label_y, dy, anchor = label_at(frame, px, py)
-    shift = "" if dy == "0" else f' dy="{dy}"'
+    label_x, label_y, rest = label_at(frame, px, py)
     return (
         f'<path class="rank-line" d="{line_path(frame, first, series)}"/>'
         f'<circle class="rank-end" cx="{lx}" cy="{ly}" r="3.5"/>'
         f'<circle class="life-dot" cx="{px}" cy="{py}" r="4.5"/>'
-        f'<text class="life-label" x="{label_x}" y="{label_y}"{shift} text-anchor="{anchor}">#{integer(peak)}</text>'
+        f'<text class="life-label" x="{label_x}" y="{label_y}" {rest}>#{integer(peak)}</text>'
     )
 
 

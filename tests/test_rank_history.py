@@ -140,6 +140,15 @@ class Chart(unittest.TestCase):
         self.assertLess(frame.y(1), frame.y(10), "rank 1 is at the top")
         self.assertEqual(frame.y(20000), frame.y(50000), "ranks past max_rank sit on the floor")
 
+    def test_a_peak_on_the_top_line_is_labelled_in_the_top_margin(self):
+        frame = rankchart.Frame(164, 20000)
+        x, y, rest = rankchart.label_at(frame, frame.x(0), frame.y(1))
+        self.assertEqual(y, frame.top, "on the top line, raised by dy into the margin, not under the dot")
+        self.assertIn('dx="2em"', rest, "past the gridline's own #1 at the left end")
+        x, y, rest = rankchart.label_at(frame, frame.x(80), frame.y(40))
+        self.assertEqual((x, y), (frame.x(80), frame.y(40) - 8))
+        self.assertIn('text-anchor="middle"', rest)
+
     def test_relative_steps_land_on_the_frame_points(self):
         frame = rankchart.Frame(164, 20000)
         series = [1, 1, 2, 7, 30, 30, 400, 9000, 0, 12]

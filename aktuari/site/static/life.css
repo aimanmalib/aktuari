@@ -170,21 +170,26 @@
 /* One chart for every screen: its viewBox scales with the column, so the text size is set here in viewBox units, a
    step per screen width, to keep the numbers near 11-13 px on the page. Rank numbers sit on their gridlines. */
 .rank {
-  font-size: 11px;
+  font-size: 8px;
+}
+@media (max-width: 1000px) {
+  .rank {
+    font-size: 9px;
+  }
 }
 @media (max-width: 760px) {
   .rank {
-    font-size: 14px;
+    font-size: 12px;
   }
 }
 @media (max-width: 560px) {
   .rank {
-    font-size: 19px;
+    font-size: 16px;
   }
 }
 @media (max-width: 400px) {
   .rank {
-    font-size: 23px;
+    font-size: 21px;
   }
 }
 .rank .life-tick {

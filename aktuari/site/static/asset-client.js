@@ -173,12 +173,19 @@
     group.appendChild(tag("path", { class: "rank-line", d: d }));
     group.appendChild(tag("circle", { class: "rank-end", cx: x(lastAt), cy: y(series[series.length - 1]), r: 3.5 }));
     group.appendChild(tag("circle", { class: "life-dot", cx: px, cy: py, r: 4.5 }));
-    // Same placement as rankchart.label_at: above the dot, under it at the top, anchored near the plot's ends.
-    var above = py - 10 >= top;
-    var near = px < x0 + edge ? "start" : px > x1 - edge ? "end" : "middle";
-    var lx = near === "start" ? px - 4 : near === "end" ? px + 4 : px;
-    var attrs = { class: "life-label", x: lx, y: above ? py - 8 : py + 8, "text-anchor": near };
-    if (!above) attrs.dy = "1em";
+    // Same placement as rankchart.label_at: above the dot; a dot on the top line gets its number in the top margin
+    // to the right; anchored at the start or the end near the plot's ends.
+    var attrs = { class: "life-label", x: px, y: py - 8, "text-anchor": "middle" };
+    if (py - 10 < top) {
+      attrs = { class: "life-label", x: px + 8, y: top, dy: "-.35em", "text-anchor": "start" };
+      if (px < x0 + edge) attrs.dx = "2em";
+    } else if (px < x0 + edge) {
+      attrs.x = px - 4;
+      attrs["text-anchor"] = "start";
+    } else if (px > x1 - edge) {
+      attrs.x = px + 4;
+      attrs["text-anchor"] = "end";
+    }
     var label = tag("text", attrs);
     label.textContent = "#" + peak.toLocaleString("en-US");
     group.appendChild(label);
