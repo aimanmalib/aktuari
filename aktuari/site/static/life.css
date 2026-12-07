@@ -155,3 +155,42 @@
     opacity: 0;
   }
 }
+
+/* Asset rank by month (ADR 0034): one shared timeline for every asset, rank on a log scale with #1 at the top.
+   The line is ink; the highest rank takes the active dot and its number; the last ranked month a hollow dot. */
+.rank-figure {
+  margin: calc(var(--jarak-unit) * 2) 0 calc(var(--jarak-unit) * 1.5);
+}
+.rank {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.rank-narrow {
+  display: none;
+}
+@media (max-width: 560px) {
+  .rank-wide {
+    display: none;
+  }
+  .rank-narrow {
+    display: block;
+  }
+}
+.rank-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rank-end {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.rank-facts,
+.rank-exit {
+  max-width: var(--measure);
+}

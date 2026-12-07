@@ -7,7 +7,7 @@ age, chains compared within an entry year, and how many assets of each status to
 
 from __future__ import annotations
 
-from aktuari import config
+from aktuari import config, rank_history
 from aktuari.site import lifechart
 from aktuari.site.context import RANKINGS_ANCHOR, Context
 from aktuari.site.fmt import esc, integer
@@ -23,6 +23,7 @@ class Life:
         self.by_id = {row[0]: dict(zip(self.fields, row, strict=True)) for row in document["assets"]}
         self.years = {y["year"]: y for y in document["years"] if y.get("curve")}
         self.last = len(document["dates"]) - 1
+        self.ranks = rank_history.History(document, cfg)  # monthly ranks and exit chances (ADR 0034)
 
     def spell(self, asset_id: int) -> dict | None:
         """{first, last (YYYY-MM), months, state: now | recent | gone, year, before (in the first snapshot)}."""

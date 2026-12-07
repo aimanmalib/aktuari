@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-07
+
+### Added
+
+- Every asset page draws the asset's monthly rank on CoinMarketCap since it was first ranked, on one shared timeline
+  from May 2013 with the rank on a log scale (#1 at the top); months it was missing are gaps. Under the heading: its
+  highest rank and month, and its rank in the latest monthly ranking or its last ranked month. For an asset ranked
+  now, the share of assets ranked as long that left the ranking within the next 12 months, with its 95% interval,
+  from the life table's own curve (ADR 0034). Read from the stored monthly rankings; no new API call.
+
 ## [1.1.7] - 2026-12-07
 
 ### Fixed

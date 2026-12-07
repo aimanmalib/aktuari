@@ -71,12 +71,12 @@ def load_catalogue(path: Path) -> dict:
 def load_life(path: Path) -> dict | None:
     """The life table (ADR 0031), or None when `aktuari kira` has not written one; refuses a table that fails its
     own checks."""
-    from aktuari import lifetable
+    from aktuari import lifetable, rank_history
 
     if not path.exists():
         return None
     document = lifetable.read(path)
-    problems = ["not JSON"] if document is None else lifetable.check(document)
+    problems = ["not JSON"] if document is None else lifetable.check(document) + rank_history.check(document)
     if problems:
         raise BuildError(f"life table at {path}: " + "; ".join(problems))
     return document

@@ -16,10 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from aktuari import config, lifetable, rankings  # noqa: E402
+from aktuari import config, lifetable, rank_history, rankings  # noqa: E402
 
 SEED = 20261206
 RANKED = 0.85  # share of catalogue assets given a spell
+RANKS_EVERY = 4  # one spell in RANKS_EVERY gets a monthly rank series (ADR 0034), to keep the fixture small
 
 
 def spells(catalogue: dict, months: int, rng: random.Random) -> list[lifetable.Spell]:
@@ -42,7 +43,27 @@ def make(cfg: dict) -> dict:
     catalogue = json.loads((ROOT / config.get(cfg, "paths.fixture_catalogue")).read_text("utf-8"))
     dates = rankings.month_dates(cfg)
     rng = random.Random(SEED)  # noqa: S311 - reproducible test data, not security
-    return lifetable.build(spells(catalogue, len(dates), rng), dates, catalogue, cfg, source=[])
+    spell_list = spells(catalogue, len(dates), rng)
+    document = lifetable.build(spell_list, dates, catalogue, cfg, source=[])
+    document["ranks"] = rank_history.part(rank_rows(spell_list, rng))
+    return document
+
+
+def rank_rows(spell_list: list[lifetable.Spell], rng: random.Random) -> list[list]:
+    """A random-walk rank (log scale) for every RANKS_EVERY-th spell, 0 in the months of its gap."""
+    out = []
+    for spell in spell_list[::RANKS_EVERY]:
+        level = rng.uniform(1.5, 3.6)  # log10 of the starting rank
+        series = []
+        for _ in range(spell.last - spell.first + 1):
+            level = min(4.0, max(0.0, level + rng.gauss(0.02, 0.12)))
+            series.append(max(1, round(10**level)))
+        if spell.gap:
+            start = len(series) // 2 - spell.gap // 2
+            for i in range(max(1, start), min(len(series) - 1, start + spell.gap)):
+                series[i] = 0
+        out.append([spell.asset_id, spell.first, series])
+    return out
 
 
 def text(document: dict) -> str:

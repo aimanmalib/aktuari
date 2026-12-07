@@ -115,10 +115,84 @@
             });
         }
         target.textContent = text;
+        if (s[6]) drawRank(s);
       })
       .catch(function () {
         target.closest("section").hidden = true;
       });
+  }
+
+  // Rank chart (ADR 0034): life row s[6] holds the monthly ranks from the first ranked month, 0 where missing. The
+  // arithmetic is the same as aktuari.site.rankchart (Frame.x, Frame.y, line_path, marks); the frame comes built.
+  function drawRank(s) {
+    var rank = data.rank;
+    var section = document.querySelector("section.rank-history");
+    var series = s[6];
+    var first = rank ? rank.dates.indexOf(s[1]) : -1;
+    if (!section || first < 0 || !series.length) return;
+    var NS = "http://www.w3.org/2000/svg";
+    var peak = Math.min.apply(null, series.filter(Boolean));
+    var at = first + series.indexOf(peak);
+    var lastAt = first + series.length - 1;
+    function tag(name, attrs) {
+      var el = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function (k) {
+        el.setAttribute(k, attrs[k]);
+      });
+      return el;
+    }
+    function r1(v) {
+      return Math.round(v * 10) / 10;
+    }
+    section.querySelectorAll("svg.rank").forEach(function (svg) {
+      function n(name) {
+        return Number(svg.getAttribute("data-" + name));
+      }
+      var x0 = n("x0"), x1 = n("x1"), top = n("top"), bottom = n("bottom"), months = n("months"), max = n("max");
+      function x(i) {
+        return r1(x0 + ((x1 - x0) * i) / Math.max(1, months - 1));
+      }
+      function y(v) {
+        return r1(top + ((bottom - top) * Math.log10(Math.min(Math.max(v, 1), max))) / Math.log10(max));
+      }
+      var d = "", run = [];
+      series.concat([0]).forEach(function (v, k) {
+        if (v) {
+          run.push([x(first + k), y(v)]);
+          return;
+        }
+        if (run.length === 1) d += "M" + (run[0][0] - 1.5) + " " + run[0][1] + "H" + (run[0][0] + 1.5);
+        else if (run.length) d += run.map(function (p, j) { return (j ? "L" : "M") + p[0] + " " + p[1]; }).join("");
+        run = [];
+      });
+      var group = svg.querySelector(".rank-data");
+      var px = x(at), py = y(peak);
+      group.appendChild(tag("path", { class: "rank-line", d: d }));
+      group.appendChild(tag("circle", { class: "rank-end", cx: x(lastAt), cy: y(series[series.length - 1]), r: 3.5 }));
+      group.appendChild(tag("circle", { class: "life-dot", cx: px, cy: py, r: 4.5 }));
+      // Same placement as rankchart.label_at: above the dot, under it at the top, never past the plot's ends.
+      var font = parseFloat(svg.style.fontSize) || 12;
+      var ly = py - 10 - font >= top - font ? py - 10 : py + font + 8;
+      var near = px < x0 + 2 * font ? "start" : px > x1 - 2 * font ? "end" : "middle";
+      var lx = near === "start" ? px - 4 : near === "end" ? px + 4 : px;
+      var label = tag("text", { class: "life-label", x: r1(lx), y: r1(ly), "text-anchor": near });
+      label.textContent = "#" + peak.toLocaleString("en-US");
+      group.appendChild(label);
+    });
+    function hash(v) {
+      return "#" + v.toLocaleString("en-US");
+    }
+    var text = fill(rank.text.peak, { rank: hash(peak), month: rank.dates[at] });
+    var now = lastAt === rank.dates.length - 1;
+    text += " " + fill(rank.text[now ? "now" : "last"], { rank: hash(series[series.length - 1]), month: rank.dates[lastAt] });
+    slot("rank-facts").textContent = text;
+    if (s[4] === "now" && !s[5]) {
+      var c = rank.chances[String(s[3])];
+      slot("rank-exit").textContent = c
+        ? fill(rank.text.exit, { months: s[3], window: rank.window, q: c[0] + "%", lo: c[1], hi: c[2] + "%" })
+        : fill(rank.text.exit_few, { months: s[3], window: rank.window });
+    }
+    section.hidden = false;
   }
 
   fetch(data.index.replace("{bucket}", Math.floor(id / data.bucket)))

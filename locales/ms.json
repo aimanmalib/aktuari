@@ -477,6 +477,19 @@
     "point_inactive": "{gone} aset pernah berada dalam kedudukan dan tidak aktif hari ini. CoinMarketCap kini menyenaraikan {untracked} daripadanya sebagai tidak dijejak, jadi pertanyaan untuk aset tidak aktif hanya menemui {inactive}.",
     "legend_mark": "Masuk pada {recent} dan pada {early}"
   },
+  "rank": {
+    "title": "Kedudukan, bulan demi bulan",
+    "peak": "Kedudukan tertinggi {rank}, pada {month}.",
+    "now": "Kedudukan {rank} dalam kedudukan bulanan terkini, {month}.",
+    "last": "Kali terakhir berkedudukan {rank}, pada {month}.",
+    "exit": "Daripada aset yang sudah berkedudukan sekurang-kurangnya {months} bulan, {q} keluar daripada kedudukan dalam {window} bulan berikutnya (selang 95% {lo}–{hi}).",
+    "exit_few": "Terlalu sedikit aset pernah berkedudukan selama {months} bulan untuk menyatakan berapa yang keluar dalam {window} bulan berikutnya.",
+    "chart_title": "Kedudukan bulanan di CoinMarketCap",
+    "chart_desc": "Kedudukan pada hari pertama setiap bulan sejak Mei 2013, skala log dengan #1 di atas. Ruang kosong ialah bulan ia tiada dalam kedudukan.",
+    "axis": "Kedudukan, skala log",
+    "caption": "Dibaca daripada snapshot kedudukan bulanan ({link}). Bulan ia tiada ialah ruang kosong pada garisan.",
+    "source": "panggilan listings/historical"
+  },
   "glossary": {
     "title": "Istilah di laman ini",
     "inactive_term": "Tidak aktif di CoinMarketCap",

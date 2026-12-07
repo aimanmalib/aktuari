@@ -104,8 +104,9 @@ class On(unittest.TestCase):
         rows = json.loads((self.out / "indeks" / "hayat" / "0.json").read_text("utf-8"))["rows"]
         first = rows[0]
         spell = self.view.spell(first[0])
+        # A seventh field (monthly ranks, ADR 0034) follows for assets without a static page: tests/test_rank_history.
         self.assertEqual(
-            first, [first[0], spell["first"], spell["last"], spell["months"], spell["state"], int(spell["before"])]
+            first[:6], [first[0], spell["first"], spell["last"], spell["months"], spell["state"], int(spell["before"])]
         )
         self.assertIn('data-isi="life"', page)
 

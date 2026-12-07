@@ -10,7 +10,7 @@ from urllib.parse import quote
 from aktuari import config, recorded
 from aktuari import proof as proofmod
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import pages_client, pages_lifetable
+from aktuari.site import pages_client, pages_lifetable, rankchart
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
 
@@ -237,6 +237,7 @@ def asset(ctx: Context) -> str:
 </section>
 {pages_client.year_section(ctx, row["birth"])}
 {pages_lifetable.asset_section(ctx, row["id"])}
+{rankchart.section(ctx, row["id"])}
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{_facts(ctx, row)}</dl>

@@ -114,3 +114,6 @@ One line per day.
   its label (inside 1440×900 and the iPhone 13 screen in both languages), two life-table findings in sentences over
   the chart, the two compared years marked in the chart, jargon replaced on home and asset pages, a glossary on the
   method page. Release 1.1.6.
+- 2026-12-07 — Rank history on asset pages (ADR 0034): monthly `cmc_rank` read from the 243 stored ranking pages into
+  the life-table document, a log-scale rank chart on static and client asset pages, highest and latest rank, and the
+  chance an asset ranked as long leaves within 12 months (Kaplan–Meier with a Greenwood interval). Release 1.1.8.

@@ -7,7 +7,9 @@ The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_
 `catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
 
 The life index (`life_table.index_dir`, ADR 0031), built only with the life table, has the same blocks; each row is
-`[id, first ranked YYYY-MM, last ranked YYYY-MM, months, state (now | recent | gone), 1 if in the first snapshot]`.
+`[id, first ranked YYYY-MM, last ranked YYYY-MM, months, state (now | recent | gone), 1 if in the first snapshot]`,
+followed, for an asset without a static page, by its monthly ranks from its first to its last ranked month (0 where
+missing, ADR 0034): the client page draws its rank chart from them. Static pages draw theirs at build time.
 """
 
 from __future__ import annotations
@@ -35,6 +37,10 @@ def render(assets: Assets, life=None) -> dict[str, str]:
         for asset_id in sorted(life.by_id):
             s = life.spell(asset_id)
             row = [asset_id, s["first"], s["last"], s["months"], s["state"], int(s["before"])]
+            ranks = life.ranks.series(asset_id)
+            listed = assets.by_id.get(asset_id)
+            if ranks and not (listed and assets.has_page(listed)):
+                row.append(ranks[1])
             buckets.setdefault(asset_id // size, []).append(row)
         files.update({f"{life_dir}/{bucket}": _text(rows) for bucket, rows in buckets.items()})
     return files
