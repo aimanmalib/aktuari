@@ -2,6 +2,27 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Ranking calls on the receipts page (2026-12-07, release 1.1.3)
+
+Measured on the live site after deploying `27c1d63` and rebuilding the site from the stored data with no network (0 API
+calls). The life table document was recomputed from the rankings store; its numbers did not change (34,314 assets on
+the curve, 25,779 no longer ranked, median 18 months).
+
+| Check | Before | After |
+|---|---|---|
+| `/resit/` has `id="rankings"` | no | yes |
+| Ranking calls listed (`<tr id="k-…">`) | 0 | 243 (= stored `listings/historical` receipts the life table read) |
+| Heading | none | "Life table: 243 calls, 7,445 credits" (sum of the stored receipts' credits) |
+| `grep -c 'limit=5000'` on `/resit/` | 1 | 2 |
+| `data/rankings-receipts.csv` lines | missing | 244 (header + 243) |
+| `/resit/` size | 75,143 bytes | 145,851 bytes (1.94×) |
+| Life-table number links (`/jadual-hayat/`) | `/resit/#data` | 22 × `/resit/#rankings` |
+| `tools/receipt_links.py` on the built site | — | 176 numbers, 0 unlinked; 0 missing anchors (EN, MS) |
+| Sideways scroll with the calls open, Chromium 1440 / WebKit iPhone 13 / WebKit 320 px × EN, MS | — | 0 of 6 |
+
+New tests fail on the previous code and pass now: `tests.test_site_lifetable.RankingReceipts` (3) and
+`tests.test_lifetable.FromStore.test_source_keeps_the_receipt_of_every_page_read`. `make check`: 382 tests OK.
+
 ## Live call reply block width (P10, 2026-12-07)
 
 The JSON reply under "Show the live CoinMarketCap call" ran wider than the reading column at 1440 px (1,024 px wide
