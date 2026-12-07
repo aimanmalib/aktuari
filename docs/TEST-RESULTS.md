@@ -2,6 +2,35 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Walk-forward: did the earlier years predict the next one? (P8, ADR 0035; 2026-12-07)
+
+Read from the life-table document built from the 243 stored monthly ranking pages (2013-05..2026-12); no API call.
+For each entry year, the share still ranked 24 months after entering, forecast only from the assets that entered
+before that year, each watched up to the last snapshot before it, then compared with what happened. The "Happened"
+column equals the life table's own 2-year value for that year. Computed in 0.7 s on the host.
+
+| Entered | Assets | Watched up to | Earlier assets | Forecast per 1,000 (95%) | Happened per 1,000 | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2016 | 342 | 2015-12 | 1,088 | 561 (528–593) | 474 | below |
+| 2017 | 761 | 2016-12 | 1,430 | 452 (421–483) | 539 | above |
+| 2018 | 1,244 | 2017-12 | 2,191 | 526 (499–552) | 760 | above |
+| 2019 | 694 | 2018-12 | 3,435 | 544 (521–567) | 735 | above |
+| 2020 | 1,878 | 2019-12 | 4,129 | 607 (589–624) | 559 | below |
+| 2021 | 6,136 | 2020-12 | 6,007 | 635 (620–650) | 387 | below |
+| 2022 | 6,068 | 2021-12 | 12,143 | 667 (654–679) | 321 | below |
+| 2023 | 4,895 | 2022-12 | 18,211 | 513 (503–522) | 256 | below |
+| 2024 | 5,173 | 2023-12 | 23,106 | 424 (417–431) | 358 | below |
+
+Outside the forecast's 95% band in 9 of 9 scored years: lower than forecast 6 times, higher 3 times; every forecast
+from 2020 on was too high. Brier score per asset over 27,191 assets (lower is better): walk-forward 0.2778, today's
+overall rate (uses the future) 0.2372, each year's own rate (the floor for one rate per year) 0.2206; one in two for
+every asset scores 0.25. 2014 and 2015 are not scored (nothing earlier reached 24 months on their cut; 2013 has 56
+assets), 2025 and 2026 are not (outcomes at 24 months not known yet).
+
+Unit tests (`tests/test_lifetable_backtest.py`, 7): the leak test fails when the fit watches to the end of the data
+instead of the cut (5 of 7 tests fail on that change), and the "exit seen only later" test fails when months after
+the cut are read. `make check` on the remote runner after 1.1.10: 415 tests OK, the sample site builds (9,370 pages).
+
 ## Rank history on asset pages (P2, ADR 0034; 2026-12-07)
 
 Read from the 243 stored monthly ranking pages; no API call. `aktuari kira` on the host read `cmc_rank` for 34,321

@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-07
+
+### Added
+
+- The life table page tests its own base rate: for each entry year from 2016 to 2024, the share still ranked two
+  years later is forecast only from the years before it (each watched up to the month before), then compared with
+  what happened, with Brier scores against today's overall rate and each year's own rate (ADR 0035). The result is
+  printed as measured: the earlier rate missed its 95% band in all nine years. No new API call.
+
 ## [1.1.9] - 2026-12-07
 
 ### Changed

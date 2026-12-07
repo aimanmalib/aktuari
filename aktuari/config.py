@@ -197,6 +197,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "life_table.compare.min_gap_points": (int, float),
     "life_table.compare.p_max": float,
     "life_table.compare.skip_groups": list,
+    "life_table.backtest.months": int,
     "rank_chart.max_rank": int,
     "rank_chart.rank_ticks": list,
     "rank_chart.exit_window_months": int,

@@ -292,6 +292,10 @@
       "min_gap_points": 10,
       "p_max": 0.05,
       "skip_groups": ["other", "derivatives"]
+    },
+    "backtest": {
+      "note": "Walk-forward test (ADR 0035): for each entry year, the share still ranked months after entering is forecast only from the assets that entered before that year, watched up to the last snapshot before it; then compared with what happened. Scored only for years where every asset's outcome at that age is known.",
+      "months": 24
     }
   },
   "rank_chart": {
