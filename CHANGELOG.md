@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.32] - 2026-12-08
+
+### Added
+
+- `docs/decisions/0040-search-order-by-latest-rank.md` records the 1.1.30 search order (exact match, then the
+  latest monthly rank, then prefixes and id), the result label, and how to roll it back. The 1.1.30 entry and
+  `aktuari/site/search_index.py` cite it.
+
 ## [1.1.31] - 2026-12-08
 
 ### Fixed
