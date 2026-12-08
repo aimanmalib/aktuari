@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.34] - 2026-12-08
+
+### Fixed
+
+- The "Coins like this one" card on asset pages ends at its text width on desktop instead of the page width, so
+  its border no longer leaves an empty band on the right; the whole card fits the first screen at 1440×900.
+
 ## [1.1.33] - 2026-12-08
 
 ### Added
