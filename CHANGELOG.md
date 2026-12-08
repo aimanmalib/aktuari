@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.39] - 2026-12-08
+
+### Changed
+
+- `docs/TEST-RESULTS.md` records the CI `demo` job result on release 1.1.38 (commit `723b068`): `demo: OK`, 18 s.
+
 ## [1.1.38] - 2026-12-08
 
 ### Added

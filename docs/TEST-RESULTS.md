@@ -42,6 +42,7 @@ same command runs as the `demo` job of the CI workflow on every push.
 | `--check` | `demo: OK`, exit 0 |
 | Wall time, including the first pull of the pinned `python:3.12-slim` image | 182 s |
 | Calls to CoinMarketCap | 0 |
+| CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
 ## Hero first screen (release 1.1.37, 2026-12-08, ADR 0043)
 
