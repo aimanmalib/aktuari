@@ -557,7 +557,19 @@
     "none_gone": "No rate for this one: it is not in the latest monthly ranking ({month}), so it has no rank band today. Last ranked {rank} in {last}.",
     "none_before": "No rate for this one: it was already ranked in the first monthly ranking ({first}), so how long it has been ranked is not known.",
     "none_few": "No rate for this one: fewer than {min} different assets have held a rank in {ranks} after being ranked for {ages}."
+  },  "surv": {
+    "title": "Counting only the survivors",
+    "text": "A life table drawn from a list of coins that exist today sees almost no exits, because most assets that left the ranking are no longer listed as active. Aktuari counts every asset that has been in a monthly ranking since {first}, including those that left.",
+    "line": "Count only the assets active on CoinMarketCap today: {s} per 1,000 still ranked at {months} months ({lo}–{hi}). Count every asset, including those that left: {a} per 1,000 ({alo}–{ahi}).",
+    "bars_label": "Per 1,000 still ranked at {months} months",
+    "bar_survivors": "Only assets active today ({n} assets)",
+    "bar_every": "Every asset, including those that left ({n} assets)",
+    "exits": "Of the {n} assets active today, {e} left the ranking; of all {all}, {left} did.",
+    "caption": "Per 1,000 with 95% intervals (Greenwood log-log). Same rules as the table above; listing status as of the latest catalogue. Read from {link}.",
+    "card": "Counted over every asset ranked since {first}, including those that left ({link}).",
+    "card_link": "why that matters"
   },
+
   "bands": {
     "title": "Leaving the ranking within {window} months, by rank and age",
     "text": "Each cell takes every month in which an asset held a rank in that band and had been ranked for that long, and counts how often it left the ranking within the next {window} months: missing from the last {missing} monthly rankings of that window, the exit rule of the table above. The 95% interval counts each asset once, not each month, so it is wider than the number of months alone would give.",

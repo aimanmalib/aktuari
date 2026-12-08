@@ -49,6 +49,9 @@ waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari 
   tahun kemudian (selang 95% 393–404). 34,314 aset masuk antara Jun 2013 dan Disember 2026; separuh sudah keluar
   dalam 18 bulan. Dari 164 snapshot bulanan `listings/historical`, 2013-05-01 hingga 2026-12-01, dibaca sepenuhnya
   (ADR 0028, ADR 0031).
+- Bias survivorship, diukur: dikira atas 7,736 aset yang aktif di CoinMarketCap hari ini sahaja, jadual hayat yang
+  sama memberi 999 per 1,000 masih berkedudukan dua tahun kemudian; dikira atas setiap aset, termasuk 25,779 yang
+  sudah keluar, 398 (`/jadual-hayat/#survivorship`, ADR 0042).
 - Ikut tahun masuk: daripada aset yang masuk pada 2018, 760 setiap 1,000 masih berkedudukan dua tahun kemudian;
   bagi yang masuk pada 2023, 256. Antara aset yang masuk pada 2021, 473 setiap 1,000 di Ethereum berbanding 278 di
   BNB (log-rank p < 0.0001); pada 2022, 410 berbanding 228.
@@ -97,7 +100,7 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 471 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 481 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
 jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,861 angka dan 175 angka jadual hayat, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).

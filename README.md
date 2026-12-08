@@ -70,6 +70,9 @@ the snapshot of 7 December 2026, 19:00 UTC.
   later (95% interval 393–404). 34,314 assets entered between June 2013 and December 2026; half had left the ranking
   within 18 months. From 164 monthly `listings/historical` snapshots, 2013-05-01 to 2026-12-01, read at full depth
   (ADR 0028, ADR 0031).
+- **Survivorship bias, measured:** counted over only the 7,736 assets active on CoinMarketCap today, the same life
+  table says 999 per 1,000 were still ranked two years later; counted over every asset, including the 25,779 that
+  left, it is 398 (`/jadual-hayat/#survivorship`, ADR 0042).
 - **By year of entry:** of the assets that entered in 2018, 760 per 1,000 were still ranked two years later; of those
   that entered in 2023, 256. Among assets that entered in 2021, 473 per 1,000 on Ethereum against 278 on BNB
   (log-rank p < 0.0001); in 2022, 410 against 228.
@@ -200,7 +203,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 471 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 481 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |

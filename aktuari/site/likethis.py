@@ -111,7 +111,7 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "") -> st
   <span class="like-what">{t("like.what", window=window)}</span></p>
   <ul class="like-bars">{bars}</ul>
   <p class="rank-band" data-isi="rank-band">{line}</p>
-  <p class="like-note">{t("like.note")} {t("like.bars_note")}</p>
+  <p class="like-note">{t("like.note")} {t("like.bars_note")} {pages_rankbands.survivorship_link(ctx)}</p>
 </section>"""
 
 
@@ -139,7 +139,8 @@ def client_shell(ctx: Context) -> str:
   <p class="like-why" data-isi="like-why"></p>
   <p class="like-year" data-isi="like-year" hidden></p>
   <p class="rank-band" data-isi="rank-band"></p>
-  <p class="like-note">{t("like.note")} <span data-isi="like-bars-note" hidden>{t("like.bars_note")}</span></p>
+  <p class="like-note">{t("like.note")} <span data-isi="like-bars-note" hidden>{t("like.bars_note")}</span>
+  {pages_rankbands.survivorship_link(ctx)}</p>
 </section>"""
 
 

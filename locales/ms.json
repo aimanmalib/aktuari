@@ -557,7 +557,19 @@
     "none_gone": "Tiada kadar untuk aset ini: ia tiada dalam kedudukan bulanan terkini ({month}), jadi tiada jalur kedudukan hari ini. Kali terakhir berkedudukan {rank} pada {last}.",
     "none_before": "Tiada kadar untuk aset ini: ia sudah berkedudukan dalam kedudukan bulanan pertama ({first}), jadi tempoh ia berkedudukan tidak diketahui.",
     "none_few": "Tiada kadar untuk aset ini: kurang daripada {min} aset berbeza pernah berkedudukan {ranks} selepas berkedudukan selama {ages}."
+  },  "surv": {
+    "title": "Mengira yang masih hidup sahaja",
+    "text": "Jadual hayat yang dilukis daripada senarai syiling yang wujud hari ini hampir tidak melihat sebarang keluar, kerana kebanyakan aset yang keluar daripada kedudukan tidak lagi tersenarai aktif. Aktuari mengira setiap aset yang pernah berada dalam kedudukan bulanan sejak {first}, termasuk yang sudah keluar.",
+    "line": "Kira hanya aset yang aktif di CoinMarketCap hari ini: {s} per 1,000 masih berkedudukan pada {months} bulan ({lo}–{hi}). Kira setiap aset, termasuk yang sudah keluar: {a} per 1,000 ({alo}–{ahi}).",
+    "bars_label": "Per 1,000 masih berkedudukan pada {months} bulan",
+    "bar_survivors": "Hanya aset yang aktif hari ini ({n} aset)",
+    "bar_every": "Setiap aset, termasuk yang sudah keluar ({n} aset)",
+    "exits": "Daripada {n} aset yang aktif hari ini, {e} keluar daripada kedudukan; daripada semua {all}, {left} keluar.",
+    "caption": "Per 1,000 dengan selang 95% (Greenwood log-log). Peraturan sama dengan jadual di atas; status penyenaraian mengikut katalog terkini. Dibaca daripada {link}.",
+    "card": "Dikira atas setiap aset yang berkedudukan sejak {first}, termasuk yang sudah keluar ({link}).",
+    "card_link": "kenapa itu penting"
   },
+
   "bands": {
     "title": "Keluar daripada kedudukan dalam {window} bulan, ikut kedudukan dan umur",
     "text": "Setiap sel mengambil setiap bulan aset memegang kedudukan dalam jalur itu dan sudah berkedudukan selama tempoh itu, lalu mengira berapa kerap ia keluar daripada kedudukan dalam {window} bulan berikutnya: tiada dalam {missing} kedudukan bulanan terakhir tetingkap itu, peraturan keluar jadual di atas. Selang 95% mengira setiap aset sekali, bukan setiap bulan, jadi ia lebih lebar daripada yang diberi bilangan bulan sahaja.",

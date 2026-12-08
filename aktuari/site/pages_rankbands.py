@@ -157,3 +157,75 @@ def client_data(ctx) -> dict | None:
             k: t.raw(f"bands.{k}") for k in ("asset", "asset_link", "rank_range", "rank_open", "age_range", "age_open")
         },
     }
+
+
+SURVIVORSHIP = "survivorship"
+
+
+def survivorship_found(ctx) -> dict | None:
+    """Survivorship bias, measured (`aktuari.survivorship`, ADR 0042), once per build; None without a life table or
+    without a share for the assets active today."""
+    life = ctx.life
+    if life is None or ctx.assets is None:  # the status today comes from the catalogue
+        return None
+    if not hasattr(life, "survivorship"):
+        from aktuari import survivorship
+
+        statuses = {i: row["status"] for i, row in ctx.assets.by_id.items()}
+        result = survivorship.compute(life.doc, statuses, ctx.cfg)
+        life.survivorship = result if result and result["survivors"]["per"] is not None else None
+    return life.survivorship
+
+
+def _surv_bar(label: str, row: dict, per: int, this: bool) -> str:
+    width = max(row["per"] / per * 100, 0.6)
+    cls = ' class="this"' if this else ""
+    return (
+        f'<li{cls}><span class="like-label">{label}</span>'
+        f'<span class="like-track" aria-hidden="true"><i style="width:{width:.1f}%"></i></span>'
+        f'<span class="like-value">{integer(row["per"])}</span></li>'
+    )
+
+
+def survivorship(ctx) -> str:
+    """The section `id="survivorship"` of `/jadual-hayat/`: the share still ranked at one age, counted over the assets
+    active today and over every asset; empty without it."""
+    from aktuari.site.pages_lifetable import _num, _source
+
+    found_ = survivorship_found(ctx)
+    if found_ is None:
+        return ""
+    t, s, a = ctx.t, found_["survivors"], found_["every"]
+    per = config.get(ctx.cfg, "life_table.per")
+    months = integer(found_["months"])
+    bars = _surv_bar(t("surv.bar_survivors", n=integer(s["n"])), s, per, False) + _surv_bar(
+        t("surv.bar_every", n=integer(a["n"])), a, per, True
+    )
+    line = t(
+        "surv.line",
+        s=_num(ctx, integer(s["per"])),
+        lo=integer(s["lo"]),
+        hi=integer(s["hi"]),
+        a=_num(ctx, integer(a["per"])),
+        alo=integer(a["lo"]),
+        ahi=integer(a["hi"]),
+        months=months,
+    )
+    exits = t("surv.exits", n=integer(s["n"]), e=integer(s["exited"]), all=integer(a["n"]), left=integer(a["exited"]))
+    return f"""
+<section aria-labelledby="{SURVIVORSHIP}">
+  <h2 id="{SURVIVORSHIP}">{t("surv.title")}</h2>
+  <p>{t("surv.text", first=esc(ctx.life.doc["dates"][0]))}</p>
+  <p class="surv-line">{line}</p>
+  <ul class="like-bars surv-bars" aria-label="{esc(t("surv.bars_label", months=months))}">{bars}</ul>
+  <p>{exits}</p>
+  <p class="caption">{t("surv.caption", link=_source(ctx))}</p>
+</section>"""
+
+
+def survivorship_link(ctx) -> str:
+    """One sentence for the "Coins like this one" card that links to the section; empty without it."""
+    if survivorship_found(ctx) is None:
+        return ""
+    link = f'<a href="{ctx.href("lifetable", anchor=SURVIVORSHIP)}">{ctx.t("surv.card_link")}</a>'
+    return ctx.t("surv.card", first=esc(ctx.life.doc["dates"][0]), link=link)

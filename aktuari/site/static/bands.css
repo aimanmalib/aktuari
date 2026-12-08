@@ -208,3 +208,7 @@
     transition: none;
   }
 }
+.surv-bars {
+  max-width: 40rem;
+  margin-top: calc(var(--jarak-unit) * 2);
+}

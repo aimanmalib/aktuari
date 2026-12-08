@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.36] - 2026-12-08
+
+### Added
+
+- Survivorship bias, measured (`aktuari/survivorship.py`, ADR 0042): `/jadual-hayat/` has a section
+  `id="survivorship"` that counts the life table twice at 24 months with the same rules. Only the assets active
+  on CoinMarketCap today: 999 per 1,000 still ranked (998–1,000; 7,736 assets, 5 left). Every asset, including
+  those that left: 398 per 1,000 (393–404; 34,314 assets, 25,779 left), the life table's own number. Read from
+  the stored rankings and the catalogue; no API call. The "Coins like this one" card links to the section.
+- `tests/test_survivorship.py`: hand-counted fixture (survivors only 1,000 against 600 for every asset) and the
+  section in both languages; 481 tests.
+
 ## [1.1.35] - 2026-12-08
 
 ### Changed

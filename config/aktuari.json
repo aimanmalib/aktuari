@@ -317,6 +317,11 @@
     "age_bands_months": [0, 12, 24, 48],
     "min_assets": 30
   },
+  "survivorship": {
+    "note": "Survivorship bias, measured (ADR 0042): the life table's share still ranked at months, counted once over the assets whose listing status today is in statuses and once over every asset ever ranked (that one equals the life table's own). Read from the life-table document and the catalogue; no API call.",
+    "statuses": ["active"],
+    "months": 24
+  },
   "rank_chart": {
     "note": "Each asset page draws its monthly rank (ADR 0034) on one shared timeline, from the first to the last monthly snapshot, with the rank on a log scale from 1 (top) to max_rank (no rank in the stored snapshots is above it). rank_ticks are the gridlines. exit_window_months is the window of the chance that an asset ranked as long leaves the ranking. Read from the life-table document's ranks part; no API call.",
     "max_rank": 20000,

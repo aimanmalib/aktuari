@@ -29,6 +29,23 @@ README.ms, FEEDBACK.md and the test table quote these numbers. 0 API calls.
 | Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked |
 | Recount (`tools/recompute.py`, release 1.1.24 section above) | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 0 differences |
 
+## Survivorship: the life table counted over today's survivors (release 1.1.36, 2026-12-08, ADR 0042)
+
+Command: `aktuari.survivorship.compute` on the live `lifetable.json` (164 monthly rankings, 2013-05..2026-12) and
+`catalogue.json` (listing status of 2026-12-07); the same as the `/jadual-hayat/#survivorship` section prints. 0 API
+calls. Share still ranked 24 months after entering, per 1,000, 95% Greenwood log-log interval:
+
+| Counted over | Assets on the curve | Left the ranking | Still ranked at 24 months |
+|---|---|---|---|
+| Only assets active today (`survivorship.statuses` = active) | 7,736 | 5 | 999 (998–1,000) |
+| Every asset, including those that left | 34,314 | 25,779 | 398 (393–404) = the life table's `all` |
+| (for reference) inactive today | 1,587 | 1,584 | 199 (180–219) |
+| (for reference) untracked today | 24,680 | 23,880 | 271 (266–277) |
+
+A table built from today's active list would say almost every coin is still ranked two years on; counting the
+assets that left gives 398. `tests/test_survivorship.py`: 10 tests; with the every-asset count filtered to active
+assets (sabotage) 3 of them fail. `make check`: 481 tests.
+
 ## Coins like this one card (release 1.1.33, 2026-12-08, ADR 0041)
 
 Command: `python3 -m aktuari bina` from the stored data (model, life table) with a catalogue cut to 105 assets, then
@@ -46,7 +63,7 @@ card starts inside the first screen (Pepe on iPhone 13: top 386 px of a 664 px v
 | `/aset/?id=9` (client page, untracked) | no rate: not in the latest ranking, last ranked #1,392 in 2020-02; year-added line |
 | `/` home hero | the Pepe card, titled "Coins like Pepe" |
 
-`make check`: 471 tests, OK, and the sample site builds in the same run.
+`make check`: 471 tests, OK, and the sample site builds in the same run (release 1.1.33).
 
 ## Rank-band table labels on phones (release 1.1.27, 2026-12-08)
 

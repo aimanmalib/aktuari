@@ -306,7 +306,7 @@ def page(ctx: Context) -> str:
   <h2 id="l-table">{t("life.table_title")}</h2>
   {table(ctx)}
 </section>
-<section aria-labelledby="l-status">
+{pages_rankbands.survivorship(ctx)}<section aria-labelledby="l-status">
   <h2 id="l-status">{t("life.status_title")}</h2>
   <ul class="life-status">{statuses}</ul>
 </section>
