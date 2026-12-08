@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.49] - 2026-12-08
+
+### Changed
+
+- The deck shows the site's own charts: slide 3 the life table curves, slide 4 the 2021–2023 rows of the chain
+  table, slide 6 the status today of each past top 100. Each picture is an element screenshot of the live site taken
+  by `e2e/deck_charts.py` (`docs/images/deck-*.png`); `docs/deck.pdf` regenerated. No numbers changed.
+
 ## [1.1.48] - 2026-12-08
 
 ### Added
