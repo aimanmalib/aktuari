@@ -313,7 +313,9 @@
     "loading": "Loading the index…",
     "failed": "The index could not be loaded. Try again.",
     "born": "added {date}",
-    "no_birth": "no date added"
+    "no_birth": "no date added",
+    "rank": "rank\u00a0#{rank}\u00a0({month})",
+    "id": "id\u00a0{id}"
   },
   "asset": {
     "cmc_id": "CoinMarketCap id {id}",

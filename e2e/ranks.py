@@ -14,9 +14,9 @@ import json
 import sys
 from pathlib import Path
 
-import sources
+import runs
 from playwright.sync_api import sync_playwright
-from shots import CLIPPED_JS, serve, slug
+from shots import CLIPPED_JS, slug
 
 CHART_JS = """() => {
   const section = document.querySelector('section.rank-history');
@@ -34,22 +34,11 @@ CHART_JS = """() => {
 
 def run(where: str, shots: Path, paths: list[str]) -> int:
     shots.mkdir(parents=True, exist_ok=True)
-    src = sources.source(where)
-    server = serve(src.root) if isinstance(src, sources.Folder) else None
-    base = f"http://127.0.0.1:{server.server_address[1]}" if server else src.base
+    server, base = runs.site(where)
     results = []
     with sync_playwright() as p:
-        runs = [
-            ("chromium-1440", p.chromium, {"viewport": {"width": 1440, "height": 900}}),
-            ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
-            ("webkit-320", p.webkit, {**p.devices["iPhone SE"], "viewport": {"width": 320, "height": 640}}),
-        ]
-        for name, engine, options in runs:
-            browser = engine.launch()
-            page = browser.new_context(**options).new_page()
-            errors: list[str] = []
-            page.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
-            page.on("pageerror", lambda exc, e=errors: e.append(str(exc)))
+        for name, engine, options in runs.engines(p):
+            browser, page, errors = runs.open_page(engine, options)
             for path in [prefix + p for prefix in ("", "/ms") for p in paths]:
                 page.goto(base + path, wait_until="networkidle")
                 page.wait_for_timeout(800)

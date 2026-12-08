@@ -74,13 +74,30 @@
       return shards[key];
     }
 
-    // An exact symbol or an exact name first ("bitconnect" finds BitConnect before BITCONNECT2.0), then symbols
-    // that start with the query, then names that do.
-    function rank(row, q) {
-      var symbol = row[1].toLowerCase();
-      if (symbol === q || row[2].toLowerCase() === q) return 0;
-      return symbol.indexOf(q) === 0 ? 1 : 2;
+    // Result order (search-order:begin). Row: [id, symbol, name, status, added, chain, rank now, ranked month].
+    // An exact symbol or name first; then active assets; then by the latest monthly rank (unranked last); then
+    // symbols that start with the query, then names that do; then by id. "pepe" finds the ranked Pepe first,
+    // not the oldest of the many tokens that share its symbol.
+    function order(a, b, q) {
+      function exact(row) {
+        return row[1].toLowerCase() === q || row[2].toLowerCase() === q ? 0 : 1;
+      }
+      function prefix(row) {
+        return row[1].toLowerCase().indexOf(q) === 0 ? 0 : 1;
+      }
+      function ranked(row) {
+        return row[6] > 0 ? row[6] : Infinity;
+      }
+      var byRank = ranked(a) === ranked(b) ? 0 : ranked(a) < ranked(b) ? -1 : 1;
+      return (
+        exact(a) - exact(b) ||
+        (a[3] === "active" ? 0 : 1) - (b[3] === "active" ? 0 : 1) ||
+        byRank ||
+        prefix(a) - prefix(b) ||
+        a[0] - b[0]
+      );
     }
+    // search-order:end
 
     function item(row) {
       var li = document.createElement("li");
@@ -101,7 +118,8 @@
       var meta = document.createElement("span");
       meta.className = "meta";
       var born = row[4] ? data.text.born.replace("{date}", row[4]) : data.text.no_birth;
-      var facts = [born, data.chains[row[5]] || row[5], "#" + row[0]];
+      var where = row[6] > 0 ? data.text.rank.replace("{rank}", row[6]).replace("{month}", row[7]) : data.text.id;
+      var facts = [born, data.chains[row[5]] || row[5], where.replace("{id}", row[0])];
       meta.textContent = facts.join(" · ");
       var state = document.createElement("span");
       state.className = "status status-" + (data.status[row[3]] ? row[3] : "unknown");
@@ -121,7 +139,7 @@
         return row[1].toLowerCase().indexOf(q) === 0 || row[2].toLowerCase().indexOf(q) === 0;
       });
       found.sort(function (a, b) {
-        return rank(a, q) - rank(b, q) || (a[4] || "9").localeCompare(b[4] || "9") || a[0] - b[0];
+        return order(a, b, q);
       });
       list.textContent = "";
       found.slice(0, data.max).forEach(function (row) {

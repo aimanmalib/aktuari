@@ -313,7 +313,9 @@
     "loading": "Memuatkan indeks…",
     "failed": "Indeks tidak dapat dimuatkan. Cuba lagi.",
     "born": "ditambah {date}",
-    "no_birth": "tiada tarikh ditambah"
+    "no_birth": "tiada tarikh ditambah",
+    "rank": "kedudukan\u00a0#{rank}\u00a0({month})",
+    "id": "id\u00a0{id}"
   },
   "asset": {
     "cmc_id": "id CoinMarketCap {id}",

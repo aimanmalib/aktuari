@@ -15,7 +15,7 @@ from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
 
 STATUSES = ("active", "inactive", "untracked")
-SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth")
+SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth", "rank", "id")
 
 
 def status_badge(ctx: Context, status: str | None) -> str:

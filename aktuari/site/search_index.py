@@ -1,7 +1,9 @@
 """The client search index (PRD K10): one small JSON file per first character, fetched only when the reader types.
 
 Each entry is `[id, symbol, name, status, birth date or "", chain group key]`: what the result list needs to tell
-assets with the same symbol apart, and nothing else from the catalogue.
+assets with the same symbol apart, and nothing else from the catalogue. With the life table, two more fields follow:
+the asset's rank in the latest monthly ranking and that month (`YYYY-MM`), or `0, ""` when it is not ranked in that
+month (never ranked, or no longer). The client orders results by them (ADR 0040).
 
 The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_bucket` ids, each row in
 `catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
@@ -26,9 +28,20 @@ def _text(rows: list[list]) -> str:
     return json.dumps({"rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
+def _rank_now(life, asset_id: int) -> list:
+    """[rank, YYYY-MM] in the latest ranked month, or [0, ""] when the asset is not in that month's ranking."""
+    facts = life.ranks.facts(asset_id)
+    if facts is None or not facts["ranked_now"] or not facts["last_rank"]:
+        return [0, ""]
+    return [facts["last_rank"], facts["last_month"]]
+
+
 def render(assets: Assets, life=None) -> dict[str, str]:
     """File key (a shard key, or `<id_dir>/<bucket>` for the id index) -> file text."""
-    files = {key: _text(rows) for key, rows in assets.shards().items()}
+    shards = assets.shards()
+    if life is not None:
+        shards = {key: [row + _rank_now(life, row[0]) for row in rows] for key, rows in shards.items()}
+    files = {key: _text(rows) for key, rows in shards.items()}
     id_dir = config.get(assets.cfg, "search.id_dir")
     files.update({f"{id_dir}/{bucket}": _text(rows) for bucket, rows in assets.id_shards().items()})
     if life is not None:
