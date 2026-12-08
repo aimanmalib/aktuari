@@ -143,7 +143,7 @@ def build(
             "no_end": counts["no_end"],
         },
         "share": shares,
-        "census": share.census(assets, cfg),
+        "census": {**share.census(assets, cfg), "groups": share.census_groups(dated, cfg, grouper)},
         "year_findings": within_year,
         "symbols": symbols.build(assets, cfg),
         "overall": summarise(curve, times, cfg),

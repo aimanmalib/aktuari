@@ -198,8 +198,9 @@
     "rank_col_sha": "SHA-256"
   },
   "cohorts": {
-    "title": "Bahagian tidak aktif ikut kumpulan",
-    "lede": "Bahagian aset yang tidak aktif di CoinMarketCap hari ini, dipecah tiga cara: ikut suku tahun CoinMarketCap menambah aset, ikut tag utamanya, dan ikut rantai tempat tokennya berada. Sesuatu kumpulan perlukan sekurang-kurangnya {n} aset untuk satu bahagian; kumpulan lebih kecil memapar kiraannya.",
+    "title": "Siapa masih aktif, ikut kumpulan",
+    "lede": "Daripada setiap aset yang CoinMarketCap senaraikan, bahagian yang masih aktif hari ini, ikut tahun ditambah, tag utama dan rantai. Di bawahnya, bahagian yang CoinMarketCap tandakan tidak aktif, ikut suku tahun ditambah, tag dan rantai. Sesuatu kumpulan perlukan sekurang-kurangnya {n} aset untuk satu bahagian; kumpulan lebih kecil memapar kiraannya.",
+    "inactive_note": "Carta di bawah hanya mengira aset aktif dan tidak aktif. Tidak aktif kebanyakannya label tahun-tahun sebelum {year}: {inactive_before} daripada {inactive} aset tidak aktif ditambah lebih awal, dan {untracked_since} daripada {untracked} aset tidak dijejak ditambah pada {year} atau selepasnya. Jadi bahagian tidak aktif yang rendah bagi suku tahun terkini lebih banyak menunjukkan cara CoinMarketCap melabel aset daripada nasib aset itu; bahagian aktif di atas mengira kedua-dua label.",
     "dim_quarter": "Suku tahun ditambah",
     "dim_quarter_text": "Suku tahun kalendar ketika CoinMarketCap menambah aset itu. Aset yang ditambah pada suku tahun lebih lama sudah lebih lama berpeluang menjadi tidak aktif.",
     "dim_tag": "Tag utama",
@@ -584,5 +585,20 @@
     "wf": "Ujian ke hadapan, {first} hingga {last}: kadar setiap sel bagi setiap tahun diramal daripada kedudukan sebelum tahun itu bermula. {inside} daripada {cells} kadar tahunan jatuh dalam selang 95% ramalan; {below} lebih rendah dan {above} lebih tinggi.",
     "wf_lower": "Kebanyakannya lebih rendah: aset pada kedudukan dan umur yang sama keluar daripada kedudukan lebih cepat pada tahun-tahun awal berbanding tahun-tahun kemudian.",
     "caption": "Umur = bulan sejak bulan pertama berkedudukan, pada bulan setiap pemerhatian. Sel dengan kurang daripada {min} aset berbeza tidak diberi angka. Sumber: {link}."
+  },
+  "active": {
+    "title": "Masih aktif, daripada setiap aset tersenarai",
+    "text": "Setiap aset yang CoinMarketCap senaraikan dikira di sini: aktif, tidak aktif dan tidak dijejak. Daripada kesemua {n}, {share} aktif hari ini. Kebanyakan aset yang berhenti aktif menjadi tidak dijejak, bukan tidak aktif, jadi inilah bahagian untuk membanding kumpulan.",
+    "chart_year": "Bahagian aktif hari ini, ikut tahun ditambah",
+    "chart_year_desc": "Bagi setiap tahun kalendar CoinMarketCap menambah aset, bahagian aset itu yang aktif hari ini daripada ketiga-tiga status, dengan selang 95%. Garis putus-putus ialah bahagian semua aset tersenarai.",
+    "chart_tag": "Bahagian aktif hari ini, ikut tag utama",
+    "chart_tag_desc": "Bagi setiap kumpulan tag utama, bahagian aset tersenarainya yang aktif hari ini daripada ketiga-tiga status, dengan selang 95%. Garis putus-putus ialah bahagian semua aset tersenarai.",
+    "chart_chain": "Bahagian aktif hari ini, ikut rantai",
+    "chart_chain_desc": "Bagi setiap kumpulan rantai, bahagian aset tersenarainya yang aktif hari ini daripada ketiga-tiga status, dengan selang 95%. Garis putus-putus ialah bahagian semua aset tersenarai.",
+    "mark": "{label}: {share} aktif (SK 95% {ci}), n = {n}",
+    "overall_line": "semua aset tersenarai {share}",
+    "col_active": "Aktif",
+    "col_share": "Peratus aktif (julat 95%)",
+    "table_caption": "Aset tersenarai dan bahagian aktif daripada ketiga-tiga status, bagi setiap tag utama dan setiap rantai. Ikut tahun ditambah: jadual di bawah carta seterusnya. Sumber: {link}."
   }
 }

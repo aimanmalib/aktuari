@@ -156,6 +156,21 @@ class CensusTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             share.census(self.assets, self.cfg)
 
+    def test_groups_count_every_status_per_tag_and_chain(self):
+        # ADR 0044: the active share per group counts untracked assets too, unlike the inactive share (ADR 0004).
+        self.assets[2]["platform"] = {"slug": "ethereum"}
+        self.assets[3]["platform"] = {"slug": "ethereum"}
+        dated = share.dated(self.assets)
+        grouper = Grouper.from_assets(dated, self.cfg, model.parse_moment)
+        groups = share.census_groups(dated, self.cfg, grouper)
+        self.assertEqual(sorted(groups), ["chain", "tag"])
+        for rows in groups.values():
+            self.assertEqual(sum(r["n"] for r in rows), 6)
+            self.assertEqual(sum(r["active"] for r in rows), 2)
+        chains = {r["key"]: r for r in groups["chain"]}
+        untracked = [r for r in chains.values() if r["by_status"]["untracked"]]
+        self.assertEqual(sum(r["by_status"]["untracked"] for r in untracked), 2)
+
     def test_check_names_a_census_that_does_not_add_up(self):
         section = share.census(self.assets, self.cfg)
         section["years"][0]["n"] -= 1

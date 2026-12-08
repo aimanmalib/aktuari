@@ -146,6 +146,31 @@ def census(assets: list[dict], cfg: dict) -> dict:
     }
 
 
+def census_groups(assets: list[dict], cfg: dict, grouper: Grouper) -> dict:
+    """The census share (active out of every listed status) per group of every dimension but the quarter, which the
+    census years already cover (ADR 0044). `assets` must already be dated (see `dated`); groups below
+    census.min_n_per_year get counts but no share."""
+    statuses = list(config.get(cfg, "api.map.listing_statuses"))
+    floor = config.get(cfg, "census.min_n_per_year")
+    dimensions = [d for d in DIMENSIONS if d != "quarter"]
+    tally: dict[str, dict[str, Counter]] = {d: defaultdict(Counter) for d in dimensions}
+    for asset in assets:
+        status = asset.get("status")
+        if status not in statuses:
+            continue
+        keys = grouper.keys(asset)
+        for dimension in dimensions:
+            if keys.get(dimension) is not None:
+                tally[dimension][keys[dimension]][status] += 1
+    return {
+        d: [
+            {"key": k, "label": grouper.label(d, k), **_census_row(tally[d][k], statuses, cfg, floor)}
+            for k in grouper.order(d, tally[d])
+        ]
+        for d in dimensions
+    }
+
+
 def check_census(section: dict) -> list[str]:
     """Shape problems in the census section; empty means it can be rendered."""
     errors = [f"census: missing key {k}" for k in ("statuses", "overall", "years", "no_year") if k not in section]

@@ -1,5 +1,6 @@
-"""Share pages (ADR 0004, 0013): the share of assets inactive on CoinMarketCap by quarter added, primary tag and
-chain. The cohort index, one page per group, and the chart and table the home and asset pages reuse."""
+"""Share pages (ADR 0004, 0013, 0044): the share active out of every listed status by year added, tag and chain, then
+the share inactive on CoinMarketCap by quarter added, primary tag and chain. The cohort index, one page per group, and
+the chart and table the home and asset pages reuse."""
 
 from __future__ import annotations
 
@@ -207,13 +208,90 @@ def census_section(ctx: Context) -> str:
 </section>"""
 
 
+def _active_rows(ctx: Context, dimension: str) -> list[dict]:
+    """Census rows (active out of every listed status) for 'year', 'tag' or 'chain', each with its display label."""
+    census = ctx.model["census"]
+    if dimension == "year":
+        return [
+            {**r, "key": str(r["year"]), "label": str(r["year"])} for r in census["years"] if r["share"] is not None
+        ]
+    return [{**r, "label": ctx.group_label(dimension, r)} for r in census.get("groups", {}).get(dimension, [])]
+
+
+def _active_figure(ctx: Context, dimension: str, data: list[dict]) -> str:
+    t = ctx.t
+    words = {
+        "title": t(f"active.chart_{dimension}"),
+        "desc": t(f"active.chart_{dimension}_desc"),
+        "mark": t("active.mark", label="{label}", share="{share}", ci="{ci}", n="{n}"),
+        "too_few": t("share.mark_few", label="{label}", n="{n}"),
+        "few": t("share.few", n="{n}"),
+        "overall": t("active.overall_line", share="{share}"),
+    }
+    overall = ctx.model["census"]["overall"]["share"]
+    cid = f"c-active-{dimension}"
+    svgs = "".join(sharechart.ladder(data, kind, words, f"{cid}-{kind}", overall) for kind in sharechart.FONT)
+    return f"""
+<figure class="plate share-plate" id="{cid}">
+  <figcaption>{words["title"]}</figcaption>
+  <div class="plate-art">{svgs}</div>
+</figure>"""
+
+
+def _active_table(ctx: Context, dimensions: tuple[str, ...]) -> str:
+    t = ctx.t
+    groups = []
+    for dimension in dimensions:
+        body = [f'<tr class="group-head"><th scope="rowgroup" colspan="4">{t(f"cohorts.dim_{dimension}")}</th></tr>']
+        for row in _active_rows(ctx, dimension):
+            if row["share"] is None:
+                share = f'<span class="muted">{t("share.too_few")}</span>'
+            else:
+                share = f"{percent(row['share'])} <small>{percent_range(row['lower'], row['upper'])}</small>"
+            body.append(
+                f'<tr><th scope="row">{row["label"]}</th><td>{integer(row["n"])}</td>'
+                f'<td class="opt">{integer(row["active"])}</td><td>{share}</td></tr>'
+            )
+        groups.append(f"<tbody>{''.join(body)}</tbody>")
+    source = f'<a href="{ctx.href("receipts", anchor=DATA_ANCHOR)}">{t("home.table_link")}</a>'
+    head = (
+        f'<th scope="col">{t("cohorts.col_group")}</th><th scope="col">{t("cohorts.col_n")}</th>'
+        f'<th scope="col" class="opt">{t("active.col_active")}</th><th scope="col">{t("active.col_share")}</th>'
+    )
+    return f"""<div class="scroll" tabindex="0" role="region" aria-labelledby="c-active-share">
+  <table class="groups" aria-describedby="c-active-note">
+  <thead><tr>{head}</tr></thead>{"".join(groups)}</table></div>
+  <p class="caption" id="c-active-note">{t("active.table_caption", link=source)}</p>"""
+
+
+def active_section(ctx: Context) -> str:
+    """The /kohort/ opening section (ADR 0044): the share active out of every listed status, by year added, primary
+    tag and chain. Empty for a model without census groups."""
+    census = ctx.model.get("census") or {}
+    if not census.get("groups"):
+        return ""
+    t, overall = ctx.t, census["overall"]
+    dimensions = tuple(d for d in DIMENSIONS if d in census["groups"])
+    figures = "".join(_active_figure(ctx, d, rows) for d in ("year", *dimensions) if (rows := _active_rows(ctx, d)))
+    text = t("active.text", n=ctx.census_num(integer(overall["n"])), share=share_text(ctx, overall))
+    return f"""
+<section aria-labelledby="c-active-share">
+  <h2 id="c-active-share">{t("active.title")}</h2>
+  <p>{text}</p>
+  {figures}
+  {_active_table(ctx, dimensions)}
+</section>"""
+
+
 def cohorts(ctx: Context) -> str:
     t = ctx.t
     sections = []
+    note = f"<p>{t('cohorts.inactive_note', **era(ctx))}</p>" if ctx.model.get("census") else ""
     for dimension in DIMENSIONS:
         sections.append(f"""
 <section aria-labelledby="c-{dimension}">
   <h2 id="c-{dimension}">{t(f"cohorts.dim_{dimension}")}</h2>
+  {note if dimension == "quarter" else ""}
   <p>{t(f"cohorts.dim_{dimension}_text")}</p>
   {figure(ctx, dimension, f"c-{dimension}-chart")}
   {table(ctx, dimension)}
@@ -225,6 +303,7 @@ def cohorts(ctx: Context) -> str:
   <h1 id="c-title">{t("cohorts.title")}</h1>
   <p class="lede">{t("cohorts.lede", n=min_n)}</p>
 </section>
+{active_section(ctx)}
 {census_section(ctx)}
 {"".join(sections)}
 <p class="downloads">{t("cohorts.download", link=download)}</p>

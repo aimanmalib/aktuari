@@ -198,8 +198,9 @@
     "rank_col_sha": "SHA-256"
   },
   "cohorts": {
-    "title": "Inactive share by group",
-    "lede": "The share of assets inactive on CoinMarketCap today, split three ways: by the quarter CoinMarketCap added an asset, by its primary tag, and by the chain its token lives on. A group needs at least {n} assets for a share; a smaller group shows its counts.",
+    "title": "Who is still active, by group",
+    "lede": "Out of every asset CoinMarketCap lists, the share still active today, by year added, primary tag and chain. Below it, the share CoinMarketCap marks inactive, by quarter added, tag and chain. A group needs at least {n} assets for a share; a smaller group shows its counts.",
+    "inactive_note": "The charts below count only active and inactive assets. Inactive is mostly a label of the years before {year}: {inactive_before} of the {inactive} inactive assets were added earlier, and {untracked_since} of the {untracked} untracked assets were added in {year} or later. So a low inactive share for a recent quarter says more about how CoinMarketCap labels assets than about how those assets fared; the active share above counts both labels.",
     "dim_quarter": "Quarter added",
     "dim_quarter_text": "The calendar quarter in which CoinMarketCap added the asset. Assets added in older quarters have had longer to become inactive.",
     "dim_tag": "Primary tag",
@@ -584,5 +585,20 @@
     "wf": "Walk-forward test, {first} to {last}: each year's rate in every cell was forecast from the rankings before that year began. {inside} of {cells} yearly rates fell inside the forecast's 95% interval; {below} came in lower and {above} higher.",
     "wf_lower": "Most came in lower: assets of the same rank and age left the ranking faster in earlier years than in later ones.",
     "caption": "Age = months since the first ranked month, at the month of each observation. A cell with fewer than {min} different assets gets no number. Source: {link}."
+  },
+  "active": {
+    "title": "Still active, out of every listed asset",
+    "text": "Every asset CoinMarketCap lists counts here: active, inactive and untracked. Of all {n}, {share} are active today. Most assets that stopped being active are untracked, not inactive, so this is the share to compare groups on.",
+    "chart_year": "Share active today, by year added",
+    "chart_year_desc": "For each calendar year in which CoinMarketCap added assets, the share of them active today out of all three statuses, with a 95% interval. The dashed line is the share of all listed assets.",
+    "chart_tag": "Share active today, by primary tag",
+    "chart_tag_desc": "For each primary tag group, the share of its listed assets active today out of all three statuses, with a 95% interval. The dashed line is the share of all listed assets.",
+    "chart_chain": "Share active today, by chain",
+    "chart_chain_desc": "For each chain group, the share of its listed assets active today out of all three statuses, with a 95% interval. The dashed line is the share of all listed assets.",
+    "mark": "{label}: {share} active (95% CI {ci}), n = {n}",
+    "overall_line": "all listed assets {share}",
+    "col_active": "Active",
+    "col_share": "Percentage active (95% range)",
+    "table_caption": "Listed assets and the share active out of all three statuses, per primary tag and per chain. Per year added: the table under the next chart. Source: {link}."
   }
 }

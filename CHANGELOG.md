@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.41] - 2026-12-08
+
+### Changed
+
+- The cohorts page (`/kohort/`) leads with the share active out of every listed status (active, inactive and
+  untracked) by year added, primary tag and chain (ADR 0044). The model's `census` section gains `groups` for the tag
+  and chain groups; no new API call. The census follows, and the inactive share charts come last, opening with one
+  sentence on the inactive label era. Page title and lede in English and Malay name the active share first.
+- `tests/test_site_active_share.py` and a census groups test in `tests/test_share.py`; 487 tests.
+
 ## [1.1.40] - 2026-12-08
 
 ### Changed

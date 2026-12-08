@@ -44,6 +44,23 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## Cohorts page: share active out of every listed status (release 1.1.41, 2026-12-08, ADR 0044)
+
+Model recomputed from the stored catalogue snapshot 2026-12-07T19:00:55Z (no new call); site built with a small
+catalogue and shot with Chromium 1440 x 900 (light and dark), WebKit iPhone 13 and WebKit 320 px, `/kohort/` and
+`/ms/kohort/`: first `<h2>` is `c-active-share`, then `c-census`, then `c-quarter`; page width = viewport width in
+every run; design detector 0 findings. Group counts add up to the 39,422 listed assets in each dimension.
+
+| Group | Listed | Active | Share active (95% interval) |
+|---|---|---|---|
+| All listed assets | 39,422 | 7,754 | 19.7% (19.3–20.1%) |
+| Chain: Solana | 3,962 | 1,442 | 36.4% (34.9–37.9%) |
+| Chain: Ethereum | 12,618 | 2,214 | 17.5% (16.9–18.2%) |
+| Chain: BNB | 10,730 | 1,631 | 15.2% (14.5–15.9%) |
+| Tag: bnb-chain-ecosystem | 4,749 | 2,721 | 57.3% (55.9–58.7%) |
+| Tag: memes | 3,546 | 256 | 7.2% (6.4–8.1%) |
+| Tag: none of the listed tags | 22,586 | 816 | 3.6% (3.4–3.9%) |
+
 ## Hero first screen (release 1.1.37, 2026-12-08, ADR 0043)
 
 Command: `python e2e/hero.py <site> <shots>` (Chromium 1440 x 900, WebKit iPhone 13 390 x 664, WebKit 320 x 640;
