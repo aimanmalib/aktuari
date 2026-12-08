@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.38] - 2026-12-08
+
+### Added
+
+- CI runs the offline demo: a `demo` job in `.github/workflows/ci.yml` runs `demo/run.sh --check` on every push
+  (Docker on the runner, the pinned Python image, the sample fixture; no key and no call to CoinMarketCap).
+  `docs/TEST-RESULTS.md` records the same check on release 1.1.37 from a clean copy: `/` and `/ms/` 200,
+  `/api/bukti/24478` 200 with the recorded answer, 182 s including the first image pull.
+
 ## [1.1.37] - 2026-12-08
 
 ### Changed

@@ -1,4 +1,5 @@
-# Offline checks on every push and pull request (and on demand): config and locale check, lint, unit tests, secret scan.
+# Offline checks on every push and pull request (and on demand): config and locale check, lint, unit tests, secret scan,
+# and the offline Docker demo (demo/run.sh --check).
 # Uses fixtures only; no CoinMarketCap key or other secret is available to this workflow.
 name: ci
 on:
@@ -22,3 +23,11 @@ jobs:
         with:
           version: "0.12.5"
       - run: bash scripts/gerbang-ujian.sh
+  demo:
+    # The offline demo a reviewer runs from a clean clone: build the site from the sample fixture in the pinned Python
+    # image, then check /, /ms/ and the recorded /api/bukti answer. Docker only; no key, no call to CoinMarketCap.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash demo/run.sh --check

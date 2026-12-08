@@ -29,6 +29,20 @@ README.ms, FEEDBACK.md and the test table quote these numbers. 0 API calls.
 | Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked |
 | Recount (`tools/recompute.py`, release 1.1.24 section above) | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 0 differences |
 
+## Offline demo on release 1.1.37 (2026-12-08, clean copy, Docker in a fresh Ubuntu 24.04 VM)
+
+Command: `bash demo/run.sh --check` in a clean copy from `git archive HEAD` (commit `a26a017`, release 1.1.37), no
+`CMC_API_KEY`, on a fresh Ubuntu 24.04 virtual machine with Docker and an empty image cache. From release 1.1.38 the
+same command runs as the `demo` job of the CI workflow on every push.
+
+| Check | Result |
+|---|---|
+| `/` and `/ms/` | HTTP 200, 200 (site built in the container from the sample fixture) |
+| `/api/bukti/24478` | HTTP 200, `"source": "cached"`, `"reason": "recorded"` |
+| `--check` | `demo: OK`, exit 0 |
+| Wall time, including the first pull of the pinned `python:3.12-slim` image | 182 s |
+| Calls to CoinMarketCap | 0 |
+
 ## Hero first screen (release 1.1.37, 2026-12-08, ADR 0043)
 
 Command: `python e2e/hero.py <site> <shots>` (Chromium 1440 x 900, WebKit iPhone 13 390 x 664, WebKit 320 x 640;
