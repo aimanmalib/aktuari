@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.50] - 2026-12-08
+
+### Fixed
+
+- Deck slide 6: the top 100 fate chart keeps one row per year (each January top 100, 2014 to 2026) at a larger
+  label size, so it fills its frame as a landscape picture and its year labels stay legible in the PDF. The caption
+  adds what the chart shows: red (inactive) sits only in the 2014 to 2018 lists. `e2e/deck_charts.py`;
+  `docs/deck.pdf` regenerated. No numbers changed.
+
 ## [1.1.49] - 2026-12-08
 
 ### Changed

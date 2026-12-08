@@ -77,7 +77,7 @@
         "1,620 of the 1,751 inactive assets were added before 2019. A client that reads only listing_status=inactive misses almost every later exit."
       ],
       "gambar": "../docs/images/deck-fate.png",
-      "kapsyen": "/nasib/ on the live site: each past top 100 by status today. Green active, red inactive, grey untracked or no longer listed; the dark line is the share still in the current top 100"
+      "kapsyen": "/nasib/ on the live site, the top 100 of each January by status today. Green active, red inactive, grey untracked or no longer listed; the dark line is the share still in the current top 100. Red sits in the 2014 to 2018 lists only: every later exit is grey"
     },
     {
       "jenis": "biasa",

@@ -22,11 +22,35 @@ TRIM_TABLE = """(el) => {
   el.style.width = '640px';
 }"""
 
+# Keep one row per year (each January top 100), shift the kept rows up to close the gaps, show the year only at a
+# larger size and shrink the drawing to fit, so the half-yearly chart becomes a landscape picture that stays legible.
+TRIM_FATE = """(el) => {
+  const top = 8, row = 22, font = 17;
+  const labels = [...el.querySelectorAll('text.bars-label')];
+  let kept = 0;
+  labels.forEach((label, i) => {
+    const group = label.nextElementSibling;
+    if (!/^\\d{4}-01-01$/.test(label.textContent.trim())) { label.remove(); group.remove(); return; }
+    const dy = (kept - i) * row;
+    label.textContent = label.textContent.trim().slice(0, 4);
+    label.setAttribute('transform', `translate(0 ${dy})`);
+    group.setAttribute('transform', `translate(0 ${dy})`);
+    kept += 1;
+  });
+  const bottom = top + kept * row;
+  el.querySelectorAll('line.bars-grid').forEach((l) => l.setAttribute('y2', bottom));
+  el.querySelectorAll('text.bars-tick').forEach((t) => t.setAttribute('y', bottom + font + 6));
+  const box = el.viewBox.baseVal;
+  el.setAttribute('viewBox', `0 0 ${box.width} ${bottom + font + 12}`);
+  el.style.fontSize = font + 'px';
+  el.style.width = '720px';
+}"""
+
 # (output file, page path, CSS selector of the element to capture, script run on the element first or None)
 SHOTS = (
     ("deck-life-table.png", "/jadual-hayat/", "svg.life-wide", None),
     ("deck-chains.png", "/jadual-hayat/", "#l-chains ~ .scroll table.groups", TRIM_TABLE),
-    ("deck-fate.png", "/nasib/", "svg.bars-wide", None),
+    ("deck-fate.png", "/nasib/", "svg.bars-wide", TRIM_FATE),
 )
 
 
