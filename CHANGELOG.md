@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.28] - 2026-12-08
+
+### Changed
+
+- README and README.ms give the current test count: `make check` runs 457 tests, OK.
+
 ## [1.1.27] - 2026-12-08
 
 ### Fixed
