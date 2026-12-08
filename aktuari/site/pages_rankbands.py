@@ -12,6 +12,8 @@ The table is computed once per build and kept on the `Life` object.
 
 from __future__ import annotations
 
+import re
+
 from aktuari import config, rank_hazard
 from aktuari.site.context import RANKINGS_ANCHOR
 from aktuari.site.fmt import esc, integer
@@ -35,12 +37,19 @@ def pct(value: float) -> str:
     return f"{percent:.1f}" if round(percent, 1) < 10 else f"{percent:.0f}"
 
 
-def rank_words(ctx, table: dict, band: int) -> str:
+_RANK_END = re.compile(r"#[\d,]+")
+
+
+def rank_words(ctx, table: dict, band: int, keep_whole: bool = False) -> str:
+    """`#101–#500`; with `keep_whole` each end (`#` and its digits) sits in `<span class="nobr">` so a narrow
+    table cell breaks only at the dash or a space (WebKit otherwise breaks after `#` or `,`)."""
     bounds = table["rank_bands"]
     low = f"{integer(bounds[band])}"
     if band + 1 < len(bounds):
-        return ctx.t("bands.rank_range", lo=low, hi=integer(bounds[band + 1] - 1))
-    return ctx.t("bands.rank_open", lo=low)
+        words = ctx.t("bands.rank_range", lo=low, hi=integer(bounds[band + 1] - 1))
+    else:
+        words = ctx.t("bands.rank_open", lo=low)
+    return _RANK_END.sub(lambda m: f'<span class="nobr">{m.group(0)}</span>', words) if keep_whole else words
 
 
 def age_words(ctx, table: dict, band: int) -> str:
@@ -93,7 +102,7 @@ def section(ctx) -> str:
         return f"<td>{pct(row[5])}% <small>{pct(row[6])}–{pct(row[7])}</small></td>"
 
     rows = "".join(
-        f'<tr><th scope="row">{rank_words(ctx, table, b)}</th>'
+        f'<tr><th scope="row">{rank_words(ctx, table, b, keep_whole=True)}</th>'
         + "".join(cell(by_key.get((b, a))) for a in ages)
         + "</tr>"
         for b in range(len(table["rank_bands"]))

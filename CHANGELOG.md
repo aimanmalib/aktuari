@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.27] - 2026-12-08
+
+### Fixed
+
+- The rank labels in the `#rank-bands` table on the life table page no longer break inside a rank on phones (WebKit
+  broke `#1,001–#2,500` after `#` or `,`): each end of a range is kept whole, so a label breaks only at the dash or a
+  space. Checked in WebKit at iPhone 13 and 320 px wide, in English and Malay.
+- A test now pins an asset's age at the band edge (24 monthly snapshots = 23 months ranked, 25 = 24 months).
+
 ## [1.1.26] - 2026-12-08
 
 ### Added

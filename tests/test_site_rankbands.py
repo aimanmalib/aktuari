@@ -126,6 +126,23 @@ class OnTheSite(unittest.TestCase):
         self.assertIn("Of assets ranked #101–#500 that had been ranked for 24–47 months", line)
         self.assertIn(f"{pages_rankbands.pct(today['rate'])}% left the ranking", line)
 
+    def test_age_is_months_since_the_first_ranked_month(self):
+        # Ranked in 24 monthly snapshots = 23 months since the first one (12-23 band); 25 snapshots = 24 months.
+        for snapshots, words in ((24, "ranked for 12–23 months"), (25, "ranked for 24–47 months")):
+            ctx, asset_id = self.add([369] * snapshots)
+            line = text(rankchart.section(ctx, asset_id))
+            self.assertIn(f"Of assets ranked #101–#500 that had been {words}", line)
+
+    def test_row_labels_never_break_inside_a_rank(self):
+        for prefix in ("", "ms/"):
+            section = re.search(r'id="rank-bands".*?</table>', self.read(f"{prefix}jadual-hayat"), re.S).group(0)
+            labels = re.findall(r'<th scope="row">(.*?)</th>', section)
+            self.assertEqual(len(labels), len(self.table["rank_bands"]))
+            for label in labels:
+                outside = re.sub(r'<span class="nobr">#[\d,]+</span>', "", label)
+                self.assertNotRegex(outside, r"[#\d]", label)
+            self.assertIn('<span class="nobr">#101</span>–<span class="nobr">#500</span>', section)
+
     def test_the_table_is_computed_once_per_build(self):
         ctx = self.ctx()
         self.assertIs(pages_rankbands.found(ctx), pages_rankbands.found(ctx))

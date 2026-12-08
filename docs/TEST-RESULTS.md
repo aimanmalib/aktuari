@@ -2,6 +2,13 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Rank-band table labels on phones (release 1.1.27, 2026-12-08)
+
+Command: a Playwright WebKit check of `/jadual-hayat/#rank-bands`, built from the stored data, at iPhone 13 and 320 px
+wide, in English and Malay. Each end of a rank range (`#1,001`) is one box of text on one line in all 4 runs (before
+the fix WebKit broke `#1,001–#2,500` after `#` and `,`); horizontal overflow 0 in all 4. `make check` on the host:
+457 tests, OK, and the sample site builds in the same run.
+
 ## Rank-band hazard: leaving the ranking within a year by rank and age (release 1.1.25, 2026-12-08, ADR 0038)
 
 Command: `python3 -m aktuari.rank_hazard data/lifetable.json` on the host (the life table read from the stored monthly

@@ -218,10 +218,13 @@
 .rank-band {
   max-width: var(--measure);
 }
-/* Rank ranges break at the dash or a space, never inside a number, so the row labels stay readable at 320 px. */
+/* Rank ranges break at the dash or a space, never inside a number: each end (`#1,001`) is one unbreakable span,
+   because WebKit breaks after `#` and `,` even with `word-break: keep-all`. */
+.groups.rank-bands th .nobr {
+  white-space: nowrap;
+}
 @media (max-width: 560px) {
   .groups.rank-bands th[scope="row"] {
     overflow-wrap: normal;
-    word-break: keep-all;
   }
 }
