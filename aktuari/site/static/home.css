@@ -271,6 +271,9 @@ body:has(.page-home) .colophon {
   color: var(--ink);
   margin-bottom: calc(var(--jarak-unit) * 0.5);
 }
+.hero .like-note {
+  line-height: 1.45;
+}
 /* One-click examples hang off the search rule: a short row of real names, not buttons. */
 .hero .finder:has(+ .examples) {
   margin-bottom: calc(var(--jarak-unit) * 1.25);
@@ -309,38 +312,77 @@ body:has(.page-home) .colophon {
   .hero-text {
     display: contents;
   }
-  .hero-text > :not(h1, .finder, .examples, .like) {
+  .hero-text > :not(.finder, .examples, .like) {
     order: 2;
   }
   .hero .stage {
     order: 1;
     margin: 0 0 calc(var(--jarak-unit) * 4);
   }
-  /* Headline, question, search and the top of the frames share the first phone screen, in both languages. */
+  /* Headline (five lines at most), question, search, examples and the card's rate share the first phone screen,
+     in both languages (R7, e2e/hero.py); the card's bars and survivorship line wait on the asset page. */
+  .page-home {
+    padding-top: calc(var(--jarak-unit) * 2);
+  }
   .hero h1 {
-    font-size: min(10vw, var(--saiz-telefon-h1));
+    font-size: min(7.6vw, var(--saiz-telefon-h1));
     max-width: none;
-    margin-bottom: 0.3em;
+    margin-bottom: 0.35em;
   }
   .hero .finder {
-    margin-bottom: calc(var(--jarak-unit) * 2);
+    margin-bottom: calc(var(--jarak-unit) * 1.5);
+  }
+  .hero .finder label {
+    font-size: 1rem;
   }
   .examples {
-    margin-bottom: calc(var(--jarak-unit) * 2.5);
+    margin-bottom: calc(var(--jarak-unit) * 2);
+    font-size: 0.9rem;
   }
   .hero .like {
     margin: 0 0 calc(var(--jarak-unit) * 3);
+    padding-block: calc(var(--jarak-unit) * 1.75);
+  }
+  .hero .like h2,
+  .hero .like-q {
+    margin-bottom: calc(var(--jarak-unit) * 0.75);
+  }
+  .hero .like-q {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .hero .like-num { font-size: 2.25rem; }
+  .hero .like-what { font-size: 0.92rem; }
+  .hero .like-note { font-size: 0.85rem; }
+  .hero .like-bars,
+  .hero .like-surv {
+    display: none;
   }
 }
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
     align-items: start; /* the frames sit beside the headline; the card makes the text column the taller one */
     gap: calc(var(--jarak-unit) * 7);
-    padding-block: calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 7);
+    padding-block: calc(var(--jarak-unit) * 1.5) calc(var(--jarak-unit) * 7);
   }
-  .hero h1 {
-    font-size: clamp(var(--saiz-telefon-h1) * 0.8, 4.6vw, 4rem);
+  /* The headline runs the full width in three lines, so the question, search, examples and the whole card fit the
+     first 1440 x 900 screen beside the frames (R7, e2e/hero.py). */
+  .hero > h1 {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-bottom: calc(var(--jarak-unit) * -4);
+    font-size: clamp(var(--saiz-telefon-h1) * 0.8, 4vw, 3.6rem);
+  }
+  .hero .like {
+    margin: 0 0 calc(var(--jarak-unit) * 4);
+    padding-block: calc(var(--jarak-unit) * 2);
+  }
+  .hero .like-num { font-size: 3rem; }
+  .hero .like-what { max-width: 34ch; }
+  .hero .like-bars {
+    gap: calc(var(--jarak-unit) * 0.75);
+    margin-bottom: calc(var(--jarak-unit) * 1.5);
   }
   .census-field {
     grid-template-columns: repeat(50, minmax(0, 1fr));

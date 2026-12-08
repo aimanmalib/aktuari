@@ -78,9 +78,10 @@ def reason(ctx: Context, asset_id: int) -> tuple[str, dict | None, int]:
     return "", cell, months
 
 
-def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "") -> str:
+def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compact: bool = False) -> str:
     """The card for one asset with a static page or the home hero (`name` = linked asset name for the title);
-    empty without the life table."""
+    empty without the life table. `compact` (the home hero, R7) leaves out the rank sentence and the bar note, which
+    the asset page the title links to still carries, so the card fits the first screen."""
     if ctx.life is None:
         return ""
     t = ctx.t
@@ -104,14 +105,16 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "") -> st
         ages=pages_rankbands.age_words(ctx, table, cell["age"]),
     )
     bars = _bar(this, cell["rate"], top, "this") + "".join(_bar(label, rate, top, value=v) for label, rate, v in others)
+    surv = pages_rankbands.survivorship_link(ctx)
+    surv = f'<span class="like-surv">{surv}</span>' if surv else ""
     line = pages_rankbands.asset_line(ctx, ctx.life.ranks.facts(int(asset_id))["last_rank"], months)
     return f"""<section class="like" id="{ANCHOR}" aria-labelledby="{ANCHOR}-h">
   <h2 id="{ANCHOR}-h">{title}</h2>
   <p class="like-q"><span class="like-num">{pages_rankbands.pct(cell["rate"])}%</span>
   <span class="like-what">{t("like.what", window=window)}</span></p>
   <ul class="like-bars">{bars}</ul>
-  <p class="rank-band" data-isi="rank-band">{line}</p>
-  <p class="like-note">{t("like.note")} {t("like.bars_note")} {pages_rankbands.survivorship_link(ctx)}</p>
+  {"" if compact else f'<p class="rank-band" data-isi="rank-band">{line}</p>'}
+  <p class="like-note">{t("like.note")} {"" if compact else t("like.bars_note")} {surv}</p>
 </section>"""
 
 
@@ -124,7 +127,12 @@ def home_card(ctx: Context) -> str:
     row = ctx.assets.by_id.get(asset_id) if ctx.assets is not None and asset_id else None
     if row is None:
         return ""
-    return card(ctx, row["id"], name=f'<a href="{any_asset_href(ctx, row)}">{esc(row["name"] or row["symbol"])}</a>')
+    return card(
+        ctx,
+        row["id"],
+        name=f'<a href="{any_asset_href(ctx, row)}">{esc(row["name"] or row["symbol"])}</a>',
+        compact=True,
+    )
 
 
 def client_shell(ctx: Context) -> str:

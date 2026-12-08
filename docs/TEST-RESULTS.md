@@ -29,6 +29,26 @@ README.ms, FEEDBACK.md and the test table quote these numbers. 0 API calls.
 | Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked |
 | Recount (`tools/recompute.py`, release 1.1.24 section above) | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 0 differences |
 
+## Hero first screen (release 1.1.37, 2026-12-08, ADR 0043)
+
+Command: `python e2e/hero.py <site> <shots>` (Chromium 1440 x 900, WebKit iPhone 13 390 x 664, WebKit 320 x 640;
+English `/` and Malay `/ms/`). Before = the live site at release 1.1.36; after = release 1.1.37 built from the live
+model with a small catalogue. "Card" = bottom of `#coins-like-this` in CSS px; the first screen is the viewport
+height.
+
+| Run | Language | Headline lines before → after | Card bottom before → after | Viewport |
+|---|---|---|---|---|
+| Chromium 1440 x 900 | EN | 8 → 3 | 1,420 → 832 | 900 |
+| Chromium 1440 x 900 | MS | 8 → 3 | 1,493 → 880 | 900 |
+| WebKit iPhone 13 | EN | 6 → 4 | 1,253 → 584 | 664 |
+| WebKit iPhone 13 | MS | 7 → 5 | 1,383 → 634 | 664 |
+| WebKit 320 px (overflow only) | EN | 6 → 4 | 1,275 → 600 | 640 |
+| WebKit 320 px (overflow only) | MS | 7 → 5 | 1,420 → 665 | 640 |
+
+The search and the examples row end inside the first screen in every run (after: 417–479 px desktop, 385–475 px
+iPhone 13). No page overflows (`scrollWidth = clientWidth`) in any run. At 320 px the Malay card ends 25 px below the
+fold; that width is held to "no overflow" only. `e2e/likethis.py` on `/` and the Pepe asset page: 12 checks, 0 failed.
+
 ## Survivorship: the life table counted over today's survivors (release 1.1.36, 2026-12-08, ADR 0042)
 
 Command: `aktuari.survivorship.compute` on the live `lifetable.json` (164 monthly rankings, 2013-05..2026-12) and

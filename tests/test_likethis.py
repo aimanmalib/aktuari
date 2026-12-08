@@ -145,6 +145,22 @@ class Card(unittest.TestCase):
         ctx = Context(Text("en", i18n.load("en")), cfg, self.model, config.ROOT, (), life=self.view)
         self.assertEqual(likethis.home_card(ctx), "")  # an id missing from the catalogue: no card
 
+    def test_home_card_is_compact_and_the_asset_page_card_is_whole(self):
+        # R7: the hero card drops the rank sentence and the bar note so it fits the first screen; the asset page
+        # its title links to keeps both, and both still say "not a forecast".
+        bars_note = Text("en", i18n.load("en")).raw("like.bars_note")
+        page = self.read("")
+        hero = page[page.index('<section class="hero"') : page.index('<figure class="census"')]
+        asset = self.read(f"aset/{self.example}")
+        self.assertNotIn('class="rank-band"', hero)
+        self.assertNotIn(bars_note, hero)
+        self.assertIn('class="rank-band"', asset)
+        self.assertIn(bars_note, asset)
+        for html in (hero, asset):
+            self.assertIn("not a forecast", html)
+            self.assertIn('class="like-bars"', html)
+        self.assertLess(hero.index('id="h-title"'), hero.index('class="hero-text"'))  # the headline spans the hero
+
     def test_client_page_has_the_empty_card_and_its_sentences(self):
         page = self.read("aset")
         self.assertIn('<section class="like" id="coins-like-this" aria-labelledby="coins-like-this-h" hidden>', page)

@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.37] - 2026-12-08
+
+### Changed
+
+- Home page first screen (ADR 0043): the headline runs the full width on desktop (3 lines at 1440 x 900, was 8)
+  and at most 5 lines on an iPhone 13 (was 6–7), so the question, the search, the examples and the whole "Coins
+  like this one" card fit the first screen on both, in English and Malay. The hero card leaves out the rank
+  sentence and the bar note, which stay on the asset page; on phones it shows the rate and the "not a forecast"
+  note without the bars.
+- `e2e/hero.py` measures the headline lines and the bottom of the search, examples and card per browser and
+  language; `tests/test_likethis.py` checks the compact home card; 482 tests.
+
 ## [1.1.36] - 2026-12-08
 
 ### Added

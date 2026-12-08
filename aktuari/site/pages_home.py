@@ -144,8 +144,8 @@ def opening(ctx: Context) -> str:
     glossary_link = f'<a href="{ctx.href("method", anchor="m-words")}">{t("home.glossary_link")}</a>'
     return f"""
 <section class="hero" id="headline" aria-labelledby="h-title">
+  <h1 id="h-title">{headline(ctx)}</h1>
   <div class="hero-text">
-    <h1 id="h-title">{headline(ctx)}</h1>
     {finder}
     <p class="tagline">{esc(config.get(ctx.cfg, "site.tagline")[ctx.code])}</p>
     <p class="lede">{" ".join(lede)}</p>
