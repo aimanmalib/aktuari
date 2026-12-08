@@ -245,7 +245,17 @@
     "year_card": "{a}: {ka} daripada {na} aktif ({sa}, CI 95% {ca}). {b}: {kb} daripada {nb} ({sb}, CI 95% {cb}). Jurang {d} mata; ujian dua kadar χ² {stat}, p {p}.",
     "label_title": "Tidak aktif ialah label yang CoinMarketCap guna sebelum {year}",
     "label_text": "{before} daripada {inactive} aset tidak aktif ditambah sebelum {year}. Pasangan di bawah lulus peraturan bagi bahagian yang tidak aktif di CoinMarketCap, jadi ia kebanyakannya mengukur bila label itu dipakai, bukan nasib kumpulan itu hari ini.",
-    "year_card_plain": "{a}: {ka} daripada {na} aktif ({sa}). {b}: {kb} daripada {nb} ({sb}). Jurang {d} mata; ujiannya ada di halaman dapatan."
+    "year_card_plain": "{a}: {ka} daripada {na} aktif ({sa}). {b}: {kb} daripada {nb} ({sb}). Jurang {d} mata; ujiannya ada di halaman dapatan.",
+    "lede": "Setiap dapatan dipilih selepas pengiraan penuh dengan peraturan tetap, yang dinyatakan di sebelah senarainya. Jangka hayat dalam kedudukan bulanan didahulukan. Perbandingan kumpulan tag diletak terakhir, bersama jadual sejauh mana tag meliputi setiap status penyenaraian.",
+    "life_title": "Jangka hayat dalam kedudukan bulanan",
+    "life_card_title": "{high} {high_per} berbanding {low} {low_per} setiap {per} masih berkedudukan {years} selepas masuk pada {year}",
+    "life_rule": "Dapatan jadual hayat membandingkan dua kumpulan rantai yang mula masuk kedudukan bulanan pada tahun yang sama, dengan ujian log-rank dan bahagian yang masih berkedudukan; peraturannya ada di halaman jadual hayat.",
+    "tags_title": "Tag kebanyakannya menanda aset yang dijejak",
+    "tags_text": "Daripada {active_n} aset aktif, {active_k} ({active_s}) membawa salah satu daripada {tags} tag yang kaedah ini kumpulkan. Daripada {untracked_n} aset tidak dijejak, {untracked_k} ({untracked_s}) membawanya, dan daripada {inactive_n} aset tidak aktif, {inactive_k} ({inactive_s}). Snapshot {date}.",
+    "tags_col_year": "Tahun ditambah",
+    "tags_all_years": "Semua tahun",
+    "tags_table_caption": "Bahagian yang membawa tag tersenarai, ikut status hari ini dan tahun ditambah; nombor kecil ialah bilangan aset. Bahagian dipapar mulai {n} aset.",
+    "tags_caveat": "Tag kebanyakannya menanda aset yang CoinMarketCap jejak, jadi jurang antara satu kumpulan tag dengan aset tanpa tag tersenarai lebih mengukur penjejakan daripada tag itu. Pasangan dengan kumpulan tanpa tag tidak dimasukkan dalam dapatan. Pasangan tag di bawah lulus peraturan yang sama dengan pasangan rantai; bacanya bersama jadual di atas, kerana dalam satu tahun pun tag meliputi status secara tidak sekata."
   },
   "finding": {
     "sources_term": "Dikira daripada",

@@ -299,6 +299,9 @@ def census_title(ctx: Context) -> str:
 
 
 def findings_title(ctx: Context) -> str:
+    life = pages_groups.life_findings(ctx)
+    if life:
+        return pages_groups.life_title(ctx, life[0])
     found = ctx.model["year_findings"]["findings"]
     return pages_groups.year_title(ctx, found[0]) if found else ctx.t("home.findings_title")
 
@@ -366,7 +369,7 @@ def home(ctx: Context) -> str:
 <section class="band" aria-labelledby="h-findings">
   <div class="split">
     <h2 id="h-findings">{findings_title(ctx)}</h2>
-    {pages_groups.year_cards(ctx, config.get(cfg, "site.home_findings"), plain=True)}
+    {pages_groups.home_cards(ctx, config.get(cfg, "site.home_findings"))}
   </div>
 </section>
 {symbols_band(ctx)}

@@ -64,12 +64,14 @@ Video demo dirakam sehari lebih awal dan tidak menunjukkan jadual hayat.
   tidak pernah.
 - Bahagian tidak aktif: antara aset yang aktif atau tidak aktif, 1,751 daripada 9,507 kini tidak aktif di
   CoinMarketCap: 18.4% (selang 95% 17.7–19.2%). Aset tidak dijejak tidak masuk bahagian ini.
-- Dapatan: 5 pasangan lulus peraturan (dua kumpulan rantai atau tag yang ditambah dalam tahun yang sama, aktif
-  daripada setiap aset tersenarai; ADR 0029). Daripada aset yang ditambah pada 2022, 14.1% di Ethereum aktif hari ini
-  (168 daripada 1,189) berbanding 4.0% tanpa platform token (20 daripada 505). Empat yang lain membanding tag; tag
-  ialah tag CoinMarketCap sendiri. Dua pasangan bahagian tidak aktif yang lama kini di bawah "Tidak aktif ialah label
-  yang CoinMarketCap guna sebelum 2019". Dua dapatan lagi datang daripada jadual hayat (di atas) dan satu daripada
-  jadual nasib (di bawah).
+- Dapatan: dua dapatan rantai jadual hayat (di atas) dan dapatan jadual nasib (di bawah) didahulukan. Tiga pasangan
+  lulus peraturan tahun sama (dua kumpulan rantai atau tag yang ditambah dalam tahun yang sama, aktif daripada setiap
+  aset tersenarai; ADR 0029). Daripada aset yang ditambah pada 2022, 14.0% di Ethereum aktif hari ini (167 daripada
+  1,189) berbanding 4.0% tanpa platform token (20 daripada 505). Dua yang lain membanding tag dan diletak di bawah "Tag
+  kebanyakannya menanda aset yang dijejak": 89.5% aset aktif membawa salah satu daripada 12 tag yang kaedah ini
+  kumpulkan, berbanding 33.0% aset tidak dijejak dan 1.8% aset tidak aktif, jadi pasangan dengan kumpulan "Tiada tag
+  tersenarai" tidak dimasukkan (ADR 0037). Pasangan bahagian tidak aktif yang lama di bawah "Tidak aktif ialah label
+  yang CoinMarketCap guna sebelum 2019".
 - Simbol: 18,365 daripada 39,420 aset tersenarai berkongsi simbol dengan aset lain; 9 aset aktif memakai BTC.
 - Satu ambilan penuh: 407 panggilan, 396 kredit pada 6 Disember; segar semula malam itu, dari panggilan pertama
   hingga laman baharu, mengambil 15 minit. Kedudukan bulanan diambil sekali: 243 panggilan, 7,445 kredit.

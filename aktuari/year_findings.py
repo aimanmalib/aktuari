@@ -10,7 +10,8 @@ inactive share mostly a question of when an asset was added (ADR 0016's two find
 Two groups of the same year and dimension qualify when each has at least `findings.min_n_per_group` assets, their 95%
 Wilson intervals do not overlap (when `findings.require_non_overlapping_ci`) and the shares differ by at least
 `findings.min_diff_points` points. Pairs are taken largest gap first; a group (year, dimension, key) already in
-`findings.max_per_group` findings is not used again; at most `findings.max_count` are kept. The snapshot's own year is
+`findings.max_per_group` findings is not used again; at most `findings.max_count` are kept. Groups in
+`findings.exclude_groups` are left out (ADR 0037). The snapshot's own year is
 left out when `year_findings.exclude_current_year`: a listing added this year may not have market data yet. The test
 is the pooled two-proportion test (aktuari.findings), on the active count.
 """
@@ -22,7 +23,7 @@ from itertools import combinations
 
 from aktuari import config
 from aktuari.cohorts import Grouper
-from aktuari.findings import TestUndefined, gap_points, qualifies, two_proportion
+from aktuari.findings import TestUndefined, excluded, gap_points, qualifies, two_proportion
 from aktuari.share import wilson
 
 SIDE_FIELDS = ("key", "label", "n", "active", "share", "lower", "upper")
@@ -71,12 +72,13 @@ def table(assets: list[dict], cfg: dict, grouper: Grouper) -> dict[str, list[dic
 
 def candidates(groups: dict[str, list[dict]], cfg: dict, skip_year: int | None, skipped: list[dict]) -> list[dict]:
     """Every qualifying pair with its test, largest gap first."""
-    found = []
+    found, left_out = [], excluded(cfg)
     for dimension, years in groups.items():
         for entry in years:
             if entry["year"] == skip_year:
                 continue
-            for first, second in combinations(entry["groups"], 2):
+            rows = [r for r in entry["groups"] if (dimension, r["key"]) not in left_out]
+            for first, second in combinations(rows, 2):
                 if not qualifies(first, second, cfg):
                     continue
                 a, b = (first, second) if first["share"] >= second["share"] else (second, first)
@@ -118,6 +120,34 @@ def select(groups: dict[str, list[dict]], cfg: dict, skip_year: int | None, skip
     return sorted(chosen, key=lambda f: order.index(f["dimension"]))
 
 
+def tag_coverage(assets: list[dict], cfg: dict, grouper: Grouper) -> dict:
+    """How many assets of each listing status carry one of the method's listed tags (ADR 0037), overall and by year
+    of `share.birth_field`: {"tags", "statuses": {status: {"n", "tagged"}}, "years": [{"year", "statuses"}]}. A
+    tag group is compared with other groups only as far as tags cover the statuses alike; they do not."""
+    statuses = list(config.get(cfg, "api.map.listing_statuses"))
+
+    def blank() -> dict:
+        return {s: {"n": 0, "tagged": 0} for s in statuses}
+
+    overall, years = blank(), defaultdict(blank)
+    for asset in assets:
+        status = asset.get("status")
+        if status not in overall:
+            continue
+        tagged = grouper.keys(asset)["tag"] != grouper.no_tag
+        cells = [overall[status]]
+        if asset.get("birth"):
+            cells.append(years[int(str(asset["birth"])[:4])][status])
+        for cell in cells:
+            cell["n"] += 1
+            cell["tagged"] += tagged
+    return {
+        "tags": len(grouper.tags),
+        "statuses": overall,
+        "years": [{"year": year, "statuses": years[year]} for year in sorted(years)],
+    }
+
+
 def build(assets: list[dict], cfg: dict, grouper: Grouper, snapshot_year: int, skipped: list[dict]) -> dict:
     """The year-findings section of the model. `assets` must be dated (aktuari.share.dated)."""
     skip_year = snapshot_year if config.get(cfg, "year_findings.exclude_current_year") else None
@@ -134,6 +164,7 @@ def build(assets: list[dict], cfg: dict, grouper: Grouper, snapshot_year: int, s
         "pairs_checked": pairs,
         "groups": groups,
         "findings": select(groups, cfg, skip_year, skipped),
+        "tag_coverage": tag_coverage(assets, cfg, grouper),
     }
 
 

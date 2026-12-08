@@ -83,11 +83,13 @@ the snapshot of 6 December 2026, 19:00 UTC.
 - **Inactive share:** among assets that are active or inactive, 1,751 of 9,507 are inactive on CoinMarketCap: 18.4%
   (95% interval 17.7–19.2%). Untracked assets are listed without a market and are left out of this share.
 - **Groups:** 32 quarters added, 9 tags and 10 chains have at least 100 active or inactive assets and get a share.
-- **Findings:** 5 pairs pass the rule (two chain or two tag groups added in the same year, active out of every
-  listed asset; ADR 0029). Of the assets added in 2022, 14.1% on Ethereum are active today (168 of 1,189) against
-  4.0% with no token platform (20 of 505). The other four compare tags; tags are CoinMarketCap's own. The two older
-  inactive-share pairs now sit under "Inactive is a label CoinMarketCap used before 2019". Two more findings come
-  from the life table (above) and one from the fate table (below).
+- **Findings:** the two life-table chain findings (above) and the fate finding (below) lead. Three pairs pass the
+  same-year rule (two chain or two tag groups added in the same year, active out of every listed asset; ADR 0029). Of
+  the assets added in 2022, 14.0% on Ethereum are active today (167 of 1,189) against 4.0% with no token platform (20
+  of 505). The other two compare tags and sit under "Tags mostly mark tracked assets": 89.5% of active assets carry
+  one of the 12 tags the method groups by, against 33.0% of untracked and 1.8% of inactive ones, so pairs with the
+  "No listed tag" group are left out (ADR 0037). The older inactive-share pair sits under "Inactive is a label
+  CoinMarketCap used before 2019".
 - **Symbols:** 18,365 of the 39,420 listed assets share their symbol with another asset; 9 active assets use BTC.
 - **One full fetch:** 407 calls and 396 credits on 6 December, one call at a time; the whole nightly refresh, from
   the first call to the new site, took 15 minutes.
@@ -194,7 +196,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 431 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 436 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (6 December) | 407 calls, 396 credits, 39,420 of 39,420 assets received, 19,198 pages; 15 min from the first call to the new site live |
@@ -208,7 +210,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Life table recount (`tools/recompute_lifetable.py`) | 243 of 243 stored pages match their receipts; 175 numbers recounted from the raw pages, 0 differences |
 | Recount from the raw responses (`tools/recompute.py`) | 5,963 of 5,963 stored bodies match their receipts; 1,859 published numbers recounted with separate code, including the census, the findings and the fate finding, 0 differences |
 | Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 168 of 168 measured numbers on 4 pages; the other 8 are the "95%" of "95% CI" |
-| Findings | 5 pass the same-year rule, 2 the life-table rule (log-rank p < 0.05, a gap of 10 points at two years) and 1 is the fate finding; no threshold was changed to reach them |
+| Findings | 2 pass the life-table rule (log-rank p < 0.05, a gap of 10 points at two years), 1 is the fate finding and 3 pass the same-year rule; pairs with the "No listed tag" group are left out (ADR 0037); no threshold was changed to reach them |
 
 ## Limits
 
@@ -222,8 +224,9 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
   after the last, counted as an exit only when it is missing from the last 3 snapshots. An asset can leave the ranking
   and still be active, and one snapshot a month misses shorter spells. The census and the inactive share are
   counted on one date, so old years have had longer to go inactive.
-- **Tag findings.** Four of the five findings compare CoinMarketCap tags, and an ecosystem tag may be added when
-  CoinMarketCap starts tracking an asset, so they can partly reflect how tags are given.
+- **Tag findings.** Tags mostly mark tracked assets (89.5% of active assets carry a listed tag, 33.0% of untracked,
+  1.8% of inactive), so the two tag pairs that pass the rule can partly reflect how tags are given. The findings page
+  shows the coverage table next to them.
 - **History depends on the plan.** `listings/historical` reaches back to 2013 on the Startup plan and 12 months on the
   free Basic plan. The older dates and the monthly rankings were fetched once on Startup and are kept; a Basic key
   would not get them again. The nightly refresh does not fetch the rankings; the life table ends at 2026-12-01.

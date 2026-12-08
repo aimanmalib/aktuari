@@ -52,11 +52,13 @@ def meets(a: dict, b: dict, rule: dict) -> bool:
 def expected_ids(recount: dict, cfg: dict, skip_year) -> list[str]:
     """The finding ids the rule picks from the recount: largest gap first, a group used at most max_per_group times."""
     rule, pairs = cfg["findings"], []
+    left_out = {tuple(item.split(":", 1)) for item in rule.get("exclude_groups", [])}
     for dimension, years in recount.items():
         for year, rows in years.items():
             if year == skip_year:
                 continue
-            for (ka, a), (kb, b) in combinations(sorted(rows.items()), 2):
+            kept = sorted((k, r) for k, r in rows.items() if (dimension, k) not in left_out)
+            for (ka, a), (kb, b) in combinations(kept, 2):
                 if meets(a, b, rule):
                     (ka, a), (kb, b) = sorted(((ka, a), (kb, b)), key=lambda kv: -kv[1]["share"])
                     gap = round((a["share"] - b["share"]) * 100, 2)
@@ -70,6 +72,41 @@ def expected_ids(recount: dict, cfg: dict, skip_year) -> list[str]:
         chosen.append(pair)
     order = cfg["year_findings"]["dimensions"]
     return sorted(chosen[: rule["max_count"]], key=lambda pair: order.index(pair.split("-")[1]))
+
+
+def tag_coverage(assets: dict[int, dict], cfg: dict) -> dict:
+    """{"statuses": {status: {n, tagged}}, "years": {year: {status: {n, tagged}}}}: tagged = a listed tag group."""
+    statuses, listed = cfg["api"]["map"]["listing_statuses"], set(cfg["groups"]["tags"]["list"])
+    overall = {s: {"n": 0, "tagged": 0} for s in statuses}
+    years = defaultdict(lambda: {s: {"n": 0, "tagged": 0} for s in statuses})
+    for asset in assets.values():
+        if asset["status"] not in overall:
+            continue
+        tagged = bool(listed & set(asset["tags"]))
+        cells = [overall[asset["status"]]]
+        if asset["added"]:
+            cells.append(years[int(asset["added"][:4])][asset["status"]])
+        for cell in cells:
+            cell["n"] += 1
+            cell["tagged"] += tagged
+    return {"statuses": overall, "years": dict(years)}
+
+
+def compare_coverage(model: dict, assets: dict[int, dict], cfg: dict, result) -> None:
+    """The tag coverage table (ADR 0037) and that no published finding has an excluded group on either side."""
+    left_out = {tuple(item.split(":", 1)) for item in cfg["findings"].get("exclude_groups", [])}
+    for name, found_list in (("findings", model["findings"]), ("year_findings", model["year_findings"]["findings"])):
+        for found in found_list:
+            sides = {(found["dimension"], side["key"]) for side in found["groups"]}
+            result.same(f"{name}.{found['id']} excluded groups", [], sorted(sides & left_out))
+    published = model["year_findings"].get("tag_coverage")
+    if published is None:  # a model older than ADR 0037
+        return
+    again = tag_coverage(assets, cfg)
+    result.same("tag_coverage.statuses", published["statuses"], again["statuses"])
+    for row in published["years"]:
+        result.same(f"tag_coverage.{row['year']}", row["statuses"], again["years"].get(row["year"]))
+    result.same("tag_coverage years", [r["year"] for r in published["years"]], sorted(again["years"]))
 
 
 def symbol_counts(assets: dict[int, dict], cfg: dict) -> dict:
@@ -124,6 +161,7 @@ def compare(model: dict, assets: dict[int, dict], cfg: dict, result) -> None:
         result.same(f"year_findings.{found['id']} meets the rule", True, meets(a, b, cfg["findings"]))
     published = [f["id"] for f in section["findings"]]
     result.same("year_findings ids", published, expected_ids(recount, cfg, section["excluded_year"]))
+    compare_coverage(model, assets, cfg, result)
     symbols, again = model["symbols"], symbol_counts(assets, cfg)
     for name in ("assets", "active", "unique", "shared_symbols", "assets_sharing", "active_shared_symbols"):
         result.same(f"symbols.{name}", symbols[name], again[name])

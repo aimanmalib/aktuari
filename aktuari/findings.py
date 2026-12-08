@@ -5,8 +5,10 @@ Chosen after the computation, never before. Two groups of the same dimension qua
 `findings.min_n_per_group` assets, their 95% intervals for the share inactive on CoinMarketCap do not overlap (when
 `findings.require_non_overlapping_ci`), and the shares differ by at least `findings.min_diff_points` percentage points.
 Qualifying pairs are taken largest gap first; a group already in `findings.max_per_group` findings is not used again,
-so the list does not repeat one group against every other. At most `findings.max_count` are kept. The statement of a
-finding is numbers and definitions only.
+so the list does not repeat one group against every other. At most `findings.max_count` are kept. A group named in
+`findings.exclude_groups` ("dimension:key") is never one side of a finding (ADR 0037: assets with no listed tag are
+mostly untracked, so a pair with that group measures tracking, not the tag). The statement of a finding is numbers and
+definitions only.
 
 The test is the two-proportion z-test with a pooled share, reported as its chi-squared form (z², one degree of
 freedom). It compares two shares at one date; it says nothing about why they differ.
@@ -48,6 +50,11 @@ def gap_points(a: dict, b: dict, count: str = "inactive") -> float:
     return round((a[count] / a["n"] - b[count] / b["n"]) * 100, 2)
 
 
+def excluded(cfg: dict) -> set[tuple[str, str]]:
+    """The (dimension, key) groups that are never one side of a finding (`findings.exclude_groups`)."""
+    return {tuple(item.split(":", 1)) for item in config.get(cfg, "findings.exclude_groups")}
+
+
 def qualifies(a: dict, b: dict, cfg: dict) -> bool:
     """`a` and `b` are share rows (see aktuari.share) with a share computed."""
     rule = config.get(cfg, "findings")
@@ -63,8 +70,9 @@ def qualifies(a: dict, b: dict, cfg: dict) -> bool:
 
 def candidates(groups: dict[str, list[dict]], cfg: dict, skipped: list[dict]) -> list[dict]:
     """Every qualifying pair with its test, largest gap first. A pair whose test has no value is named in `skipped`."""
-    found = []
+    found, left_out = [], excluded(cfg)
     for name, rows in groups.items():
+        rows = [r for r in rows if (name, r["key"]) not in left_out]
         for first, second in combinations(rows, 2):
             if not qualifies(first, second, cfg):
                 continue

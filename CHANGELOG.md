@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.24] - 2026-12-08
+
+### Changed
+
+- Findings no longer pair a group with "No listed tag": 89.5% of active assets carry one of the 12 listed tags,
+  against 33.0% of untracked and 1.8% of inactive ones, so such a pair measured tracking (ADR 0037). The rule is
+  `findings.exclude_groups` in config, and the recount applies it too.
+- The findings page opens with the life-table chain findings and the fate finding, then the chain pairs within one
+  year, then a new section "Tags mostly mark tracked assets" with the tag coverage by status and year added and the
+  tag pairs that still pass the rule. The home page shows the 2021 life-table finding, then the 2022 one and the fate
+  finding.
+- FEEDBACK.md: "Tags mostly mark tracked assets" under "Where it got in the way".
+
 ## [1.1.23] - 2026-12-08
 
 ### Fixed

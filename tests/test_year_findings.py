@@ -97,6 +97,7 @@ class YearRuleTest(unittest.TestCase):
         self.assertEqual(ids, ["2022-chain-ethereum-vs-native"])  # BNB against no platform would reuse a group
 
     def test_chain_findings_are_shown_before_tag_findings(self):
+        self.cfg["findings"]["exclude_groups"] = []  # the no-tag group stands in for a second tag group
         tagged = [dict(a, tags=["memes"]) for a in batch(2021, "ethereum", 500, 100)]
         assets = (
             tagged + batch(2021, "ethereum", 10, 590) + batch(2022, "ethereum", 169, 1020) + batch(2022, None, 20, 485)
@@ -104,6 +105,41 @@ class YearRuleTest(unittest.TestCase):
         ids = [f["id"] for f in self.section(assets)["findings"]]
         self.assertEqual(ids[0], "2022-chain-ethereum-vs-native")
         self.assertTrue(ids[1].startswith("2021-tag-memes-vs-"), ids)
+
+    def test_the_no_tag_group_is_never_one_side_of_a_finding(self):
+        # ADR 0037: memes 500 of 600 against no listed tag 10 of 600 passes the rule, but assets with no listed tag
+        # are mostly untracked, so the pair measures tracking. With the exclusion lifted the same data is a finding.
+        tagged = [dict(a, tags=["memes"]) for a in batch(2021, "ethereum", 500, 100)]
+        assets = tagged + batch(2021, "ethereum", 10, 590)
+        self.assertEqual(self.section(assets)["findings"], [])
+        self.cfg["findings"]["exclude_groups"] = []
+        self.assertEqual([f["id"] for f in self.section(assets)["findings"]], ["2021-tag-memes-vs-no-tag"])
+
+    def test_tag_coverage_by_status(self):
+        # Counted by hand: 2021 memes 3 active + 1 untracked; no tag 1 active, 4 untracked, 2 inactive; 2022 memes
+        # 1 inactive; one active asset with no date counts overall only.
+        def asset(year, status, tags):
+            return {"status": status, "birth": f"{year}-05-01" if year else None, "tags": tags, "platform": None}
+
+        assets = (
+            [asset(2021, "active", ["memes"])] * 3
+            + [asset(2021, "untracked", ["memes"]), asset(2021, "active", [])]
+            + [asset(2021, "untracked", [])] * 4
+            + [asset(2021, "inactive", [])] * 2
+            + [asset(2022, "inactive", ["memes", "other-tag"]), asset(None, "active", [])]
+        )
+        coverage = self.section(assets)["tag_coverage"]
+        self.assertEqual(coverage["tags"], 1)
+        self.assertEqual(
+            coverage["statuses"],
+            {"active": {"n": 5, "tagged": 3}, "inactive": {"n": 3, "tagged": 1}, "untracked": {"n": 5, "tagged": 1}},
+        )
+        years = {row["year"]: row["statuses"] for row in coverage["years"]}
+        self.assertEqual(sorted(years), [2021, 2022])
+        self.assertEqual(years[2021]["active"], {"n": 4, "tagged": 3})
+        self.assertEqual(years[2021]["untracked"], {"n": 5, "tagged": 1})
+        self.assertEqual(years[2022]["inactive"], {"n": 1, "tagged": 1})
+        self.assertEqual(years[2022]["active"], {"n": 0, "tagged": 0})
 
     def test_an_inactive_asset_is_not_active(self):
         assets = batch(2022, "ethereum", 169, 1020, "inactive") + batch(2022, None, 20, 485, "inactive")

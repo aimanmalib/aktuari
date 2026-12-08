@@ -11,7 +11,7 @@
     "attribution_url": "https://coinmarketcap.com/api/",
     "life_table_months": [0, 6, 12, 18, 24, 36, 48, 60],
     "days_per_month": 30.4375,
-    "home_findings": 3,
+    "home_findings": 1,
     "glossary": ["inactive", "untracked", "share", "range", "test", "ranked", "per"],
     "home_census_below": 0.2,
     "share_year_step": {"wide": 2, "narrow": 4},
@@ -228,6 +228,8 @@
     "min_count": 3,
     "max_count": 5,
     "order": [],
+    "exclude_groups": ["tag:no-tag"],
+    "exclude_note": "Groups (dimension:key) that are never one side of a finding. Assets with no listed tag are mostly untracked, so a pair with that group measures whether CoinMarketCap tracks the asset, not the tag (ADR 0037).",
     "fate_min_n": 100,
     "fate_note": "The fate finding is the oldest fate-table row with at least fate_min_n assets (a full top list), and only when the table is not cut to a plan window (PRD K9, section 5)."
   },

@@ -245,7 +245,17 @@
     "year_card": "{a}: {ka} of {na} active ({sa}, 95% CI {ca}). {b}: {kb} of {nb} ({sb}, 95% CI {cb}). A gap of {d} points; two-proportion test χ² {stat}, p {p}.",
     "label_title": "Inactive is a label CoinMarketCap used before {year}",
     "label_text": "{before} of the {inactive} inactive assets were added before {year}. The pairs below pass the rule for the share inactive on CoinMarketCap, so they mostly measure when the label was in use, not how the groups fare today.",
-    "year_card_plain": "{a}: {ka} of {na} active ({sa}). {b}: {kb} of {nb} ({sb}). A gap of {d} points; the test behind it is on the findings page."
+    "year_card_plain": "{a}: {ka} of {na} active ({sa}). {b}: {kb} of {nb} ({sb}). A gap of {d} points; the test behind it is on the findings page.",
+    "lede": "Each finding is chosen after the full computation by a fixed rule, stated next to its list. Lifetimes in the monthly ranking come first. Comparisons of tag groups come last, with a table of how far tags cover each listing status.",
+    "life_title": "Lifetimes in the monthly ranking",
+    "life_card_title": "{high} {high_per} against {low} {low_per} per {per} still ranked {years} after entering in {year}",
+    "life_rule": "A life-table finding compares two chain groups that first entered the monthly ranking in the same year, by the log-rank test and the share still ranked; the rule is on the life table page.",
+    "tags_title": "Tags mostly mark tracked assets",
+    "tags_text": "Of the {active_n} active assets, {active_k} ({active_s}) carry one of the {tags} tags the method groups by. Of the {untracked_n} untracked assets, {untracked_k} ({untracked_s}) do, and of the {inactive_n} inactive assets, {inactive_k} ({inactive_s}). Snapshot {date}.",
+    "tags_col_year": "Year added",
+    "tags_all_years": "All years",
+    "tags_table_caption": "Share carrying a listed tag, by status today and year added; the small number is the count of assets. A share is shown from {n} assets.",
+    "tags_caveat": "A tag mostly marks an asset CoinMarketCap tracks, so a gap between a tag group and the assets with no listed tag measures tracking more than the tag. Pairs with the no-tag group are left out of the findings. The tag pairs below pass the same rule as the chain pairs; read them with the table above, since within one year tags also cover the statuses unevenly."
   },
   "finding": {
     "sources_term": "Computed from",

@@ -78,6 +78,17 @@ A client that reads only `listing_status=inactive` therefore counts almost nothi
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=untracked&limit=5000&aux=status,is_active"
 ```
 
+### Tags mostly mark tracked assets
+
+Tags from `/v2/cryptocurrency/info` cover the listing statuses very unevenly. Of the 7,754 active assets, 6,938 (89.5%) carry one of the 12 tags Aktuari groups by; of the 29,917 untracked assets, 9,866 (33.0%); of the 1,751 inactive assets, 32 (1.8%) (the `map` and `info` snapshot of 7 December 2026). Within one year added the gap stays: of the assets added in 2022, 83.0% of the active ones carry such a tag and 9.4% of the untracked ones.
+
+A comparison of tag groups is therefore partly a comparison of tracking. Aktuari leaves the "No listed tag" group out of its findings and shows the coverage table next to the tag pairs that remain. Suggestion: say whether tags are maintained for untracked and inactive assets, or return the date a tag was last reviewed. The calls below count how many of the first 100 untracked assets carry any tag at all:
+
+```sh
+ids=$(curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=untracked&limit=100" | python3 -c "import json,sys; print(','.join(str(a['id']) for a in json.load(sys.stdin)['data']))")
+curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?id=$ids" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(len(d), sum(bool(a.get('tags')) for a in d.values()))"
+```
+
 ### `info` does not say whether an asset is active
 
 None of the 33 assets returned by `/v2/cryptocurrency/info?symbol=PEPE` carried `is_active` or `status` (receipt `b8125d8eb248`). To tell a visitor which of the 33 are still listed, the answer has to be joined with three `map` calls, one for each listing status.

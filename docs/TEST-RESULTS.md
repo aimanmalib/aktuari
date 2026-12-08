@@ -2,6 +2,21 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Tag coverage and findings without the no-tag group (release 1.1.24, 2026-12-08, ADR 0037)
+
+Command: `make check` on the host: 436 tests, OK, and the sample site builds in the same run. Live numbers from
+`aktuari kira` on a copy of the stored responses (snapshot 2026-12-07T19:00:55Z), then `tools/recompute.py`.
+
+| Check | Result |
+| --- | --- |
+| Assets carrying one of the 12 listed tags, by status | active 6,938 of 7,754 (89.5%) · inactive 32 of 1,751 (1.8%) · untracked 9,866 of 29,917 (33.0%) |
+| Same, added in 2021 / 2022 | active 89.7% (910) against untracked 30.6% (7,026) / active 83.0% (500) against untracked 9.4% (5,265) |
+| `test_tag_coverage_by_status` (`tests/test_year_findings.py`), hand-counted fixture | OK |
+| `test_the_no_tag_group_is_never_one_side_of_a_finding`, `test_an_excluded_group_is_never_one_side_of_a_finding` | OK; with `findings.excluded` returning an empty set both fail |
+| Findings after the rule | year findings 3 (`2022-chain-ethereum-vs-native`, `2025-tag-bnb-chain-ecosystem-vs-memes`, `2024-tag-solana-ecosystem-vs-memes`); inactive-share findings 1 (`chain-native-vs-solana`); before: 5 and 2 |
+| `tools/recompute.py` on that model | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 5 findings, 0 differences (tag coverage and the exclusion checked by the separate recount) |
+| Browser checks on a local build of that model (Chromium 1440, WebKit iPhone 13, Chromium 320 px; light and dark; `/dapatan/`, `/ms/dapatan/`, `/`) | 18 of 18 with no horizontal overflow |
+
 ## Months since the first ranking (release 1.1.23, 2026-12-08, 00:30–01:00 UTC)
 
 Command: `make check` on the host: 431 tests, OK, and the sample site builds in the same run.

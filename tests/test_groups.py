@@ -139,6 +139,17 @@ class FindingsRuleTest(unittest.TestCase):
         with self.assertRaises(findings.TestUndefined):
             findings.two_proportion({"n": 10, "inactive": 0}, {"n": 20, "inactive": 0})
 
+    def test_an_excluded_group_is_never_one_side_of_a_finding(self):
+        # ADR 0037: the no-tag group (67.8% inactive, mostly untracked assets) against a tag group passes the rule;
+        # `findings.exclude_groups` keeps it out of the findings, and the pair returns when the rule is lifted.
+        n = self.rule["min_n_per_group"]
+        rows = {"tag": [self.side(n, 0.68, key="no-tag"), self.side(n, 0.01, key="solana-ecosystem")]}
+        self.assertIn("tag:no-tag", self.rule["exclude_groups"])
+        self.assertEqual(findings.select(rows, self.cfg), [])
+        cfg = copy.deepcopy(self.cfg)
+        cfg["findings"]["exclude_groups"] = []
+        self.assertEqual([f["id"] for f in findings.select(rows, cfg)], ["tag-no-tag-vs-solana-ecosystem"])
+
     def test_a_pair_without_a_test_is_not_a_finding(self):
         cfg = copy.deepcopy(self.cfg)
         cfg["findings"].update(min_diff_points=0, require_non_overlapping_ci=False)
