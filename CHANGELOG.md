@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.40] - 2026-12-08
+
+### Changed
+
+- README: the studio line under "Work with Sasa Teguh" no longer mentions AI.
+
 ## [1.1.39] - 2026-12-08
 
 ### Changed
