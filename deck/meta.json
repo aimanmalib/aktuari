@@ -12,7 +12,7 @@
   ]
  },
  {
-  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nThe problem\nA new coin has no base rate\nA buyer sees a price chart, never the base rate: how long do coins like this one usually stay listed?\nCoinMarketCap's catalogue already holds the answer, spread across status flags and dates.\nA symbol does not help: 33 different assets in the catalogue use the symbol PEPE.\nAn asset page on an iPhone: ETH, CoinMarketCap id 1027",
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nThe problem\nA new coin has no base rate\nA buyer sees a price chart, never the base rate: how long do coins like this one usually stay listed?\nCoinMarketCap's catalogue already holds the answer, spread across status flags and dates.\nA symbol does not help: 33 different assets in the catalogue use the symbol PEPE.\nAn asset page on an iPhone: FTX Token, CoinMarketCap id 4195, rank month by month",
   "links": []
  },
  {
@@ -24,7 +24,7 @@
   "links": []
  },
  {
-  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nForward test\nThe past did not predict the next year\nEach entry year was forecast from the years before it, then compared with what happened.\nOutside the forecast's 95% band in 9 of 9 scored years: lower than forecast 6 times, higher 3 times.\nAktuari therefore shows each entry year's own table next to the pooled one.",
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nForward test\nThe past did not predict the next year\nEach entry year was forecast from the years before it, then compared with what happened.\nOutside the forecast's 95% band in 9 of 9 scored years: lower than forecast 6 times, higher 3 times.\nBy rank and age: of assets ranked #1–#100 in their first year, 4.8% left the ranking within 12 months; #5,001 or lower, 57%. Walk-forward: 20 of 148 yearly rates inside the band.\nAktuari therefore shows each entry year's own table next to the pooled one.",
   "links": []
  },
  {
@@ -32,7 +32,7 @@
   "links": []
  },
  {
-  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nHow to use it\nLook up one coin\nTry: BitConnect · FTX Token · PEPE.\nFTX Token: highest rank #21 in 2022-07, #369 in the 2026-12 ranking.\nBitConnect: highest rank #7 in 2017-11, last ranked #671 in 2018-08, untracked today.\nEvery asset page links to the API calls behind its numbers.\nThe live home page",
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nHow to use it\nLook up one coin\nTry: BitConnect · FTX Token · Terra Classic · PEPE.\nFTX Token: highest rank #21 in 2022-07, #369 in the 2026-12 ranking.\nBitConnect: highest rank #7 in 2017-11, last ranked #671 in 2018-08, untracked today.\nEvery asset page links to the API calls behind its numbers.\nThe live home page",
   "links": []
  },
  {
@@ -40,7 +40,7 @@
   "links": []
  },
  {
-  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nBuild and tests\nBuilt to be checked\nPython standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.\nmake check: 420 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.\nStatic site in English and Malay, rebuilt every night from a fresh fetch.",
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nBuild and tests\nBuilt to be checked\nPython standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.\nmake check: 457 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.\nStatic site in English and Malay, rebuilt every night from a fresh fetch.",
   "links": []
  },
  {
