@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.46] - 2026-12-08
+
+### Changed
+
+- README and README.ms: "Where it stands today" keeps the five strongest results (life table, survivorship bias, rank
+  and age, year of entry, top 100 fate); the census, year-added shares, inactive against untracked, groups, same-year
+  findings, symbols and fetch cost move to `docs/FINDINGS.md`. A screenshot of the "Coins like this one" card on the
+  live Pepe page (`docs/images/coins-like-this.png`, `coins-like-this-ms.png`) sits under the title. No code change.
+
 ## [1.1.45] - 2026-12-08
 
 ### Added

@@ -13,6 +13,11 @@ later; for the 2023 entrants it was 256.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Aktuari home page on desktop: the life-table headline, a search box with one-click examples, and the FTX Token asset page in a browser and a phone frame"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Aktuari home page on an iPhone"></p>
 
+<p align="center"><img src="docs/images/coins-like-this.png" width="560" alt="The Coins like this one card on the Pepe asset page: 1.0% of coins at its rank and age left the ranking within 12 months, against 39% for rank #5,001 or lower at the same age and 27% for any rank"></p>
+
+Every asset page opens with this card: the rate at which coins of the same rank and age left the ranking within 12 months,
+next to two reference rates (here Pepe; live page captured on 8 December 2026, 18:40 UTC).
+
 Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), track Data and Visualisation.
 
 | Required item | Where |
@@ -64,7 +69,9 @@ The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 secon
 The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
 Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live on 23 November 2026; a
 cron job refreshes it every night at 03:00 Malaysia time, so the numbers below move a little each day. They are from
-the snapshot of 7 December 2026, 19:00 UTC.
+the snapshot of 7 December 2026, 19:00 UTC. The five strongest results are here; the census, the shares by year added,
+inactive against untracked, the groups, the same-year findings, symbols and the cost of one fetch are in
+[`docs/FINDINGS.md`](docs/FINDINGS.md).
 
 - **Life table:** of every 1,000 assets that entered CoinMarketCap's monthly ranking, 398 were still ranked two years
   later (95% interval 393–404). 34,314 assets entered between June 2013 and December 2026; half had left the ranking
@@ -73,33 +80,13 @@ the snapshot of 7 December 2026, 19:00 UTC.
 - **Survivorship bias, measured:** counted over only the 7,736 assets active on CoinMarketCap today, the same life
   table says 999 per 1,000 were still ranked two years later; counted over every asset, including the 25,779 that
   left, it is 398 (`/jadual-hayat/#survivorship`, ADR 0042).
-- **By year of entry:** of the assets that entered in 2018, 760 per 1,000 were still ranked two years later; of those
-  that entered in 2023, 256. Among assets that entered in 2021, 473 per 1,000 on Ethereum against 278 on BNB
-  (log-rank p < 0.0001); in 2022, 410 against 228.
 - **By rank and age:** of assets ranked #1–#100 in their first year in the ranking, 4.8% left it within the
   next 12 months (95% interval 3.6–6.4%); of those ranked #5,001 or lower, 57%. A walk-forward test, 2015 to 2025, puts
   20 of 148 yearly rates inside the forecast's 95% interval; 117 came in lower (ADR 0038). Each asset page opens
   with the rate for its own rank and age, or why it has none, next to two reference rates (ADR 0041).
-- **Census:** CoinMarketCap lists 39,422 assets: 7,754 active, 1,751 inactive and 29,917 untracked. 7,754 of the
-  39,422 are active today: 19.7% (95% interval 19.3–20.1%).
-- **By year added:** for each year from 2014 to 2023, between 7.4% and 17.3% of that year's additions are active
-  today. 910 of the 7,963 assets added in 2021 are active (11.4%); 1,800 of the 3,544 added in 2026 (50.8%).
-- **Inactive or untracked:** the API changelog introduces untracked on 10 July 2019 (v1.15.0). 1,620 of the 1,751
-  inactive assets were added before 2019; 28,485 of the 29,917 untracked assets were added in 2019 or later. Of the
-  29,917 untracked assets, 24,680 were in a monthly ranking at least once and 5,237 never were.
-- **Inactive share:** among assets that are active or inactive, 1,751 of 9,505 are inactive on CoinMarketCap: 18.4%
-  (95% interval 17.7–19.2%). Untracked assets are listed without a market and are left out of this share.
-- **Groups:** 32 quarters added, 9 tags and 10 chains have at least 100 active or inactive assets and get a share.
-- **Findings:** the two life-table chain findings (above) and the fate finding (below) lead. Three pairs pass the
-  same-year rule (two chain or two tag groups added in the same year, active out of every listed asset; ADR 0029). Of
-  the assets added in 2022, 14.0% on Ethereum are active today (167 of 1,189) against 4.0% with no token platform (20
-  of 505). The other two compare tags and sit under "Tags mostly mark tracked assets": 89.5% of active assets carry
-  one of the 12 tags the method groups by, against 33.0% of untracked and 1.8% of inactive ones, so pairs with the
-  "No listed tag" group are left out (ADR 0037). The older inactive-share pair sits under "Inactive is a label
-  CoinMarketCap used before 2019".
-- **Symbols:** 18,366 of the 39,422 listed assets share their symbol with another asset; 9 active assets use BTC.
-- **One full fetch:** 407 calls and 396 credits on 7 December, one call at a time; the whole nightly refresh, from
-  the first call to the new site, took 16 minutes.
+- **By year of entry:** of the assets that entered in 2018, 760 per 1,000 were still ranked two years later; of those
+  that entered in 2023, 256. Among assets that entered in 2021, 473 per 1,000 on Ethereum against 278 on BNB
+  (log-rank p < 0.0001); in 2022, 410 against 228.
 - **Top 100 fate, from 2014:** `listings/historical` for 37 dates, 1 January and 1 July from 2014-01-01 and the
   first of each month since December 2025 (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding:
   of the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
