@@ -256,6 +256,53 @@ class HomePageTest(unittest.TestCase):
             cfg["demo_video"] = value
             self.assertTrue(config.validate(cfg), f"{value!r} accepted")
 
+    def test_examples_under_the_search_link_ids_and_symbols_and_skip_unknown_ids(self):
+        document = small_catalogue(self.cfg)
+        fields = document["fields"]
+        rows = [dict(zip(fields, r, strict=True)) for r in document["rows"]]
+        paged = next(r for r in rows if r["status"] in config.get(self.cfg, "assets.page_statuses"))
+        client = next(r for r in rows if r["status"] not in config.get(self.cfg, "assets.page_statuses"))
+        shared = sum(r["symbol"].upper() == "SAMPLE" for r in rows)
+        cases = (
+            ([{"id": paged["id"]}, {"id": 987654321}, {"id": client["id"]}, {"symbol": "sample"}], 3),
+            ([{"id": 987654321}], 0),
+            ([], 0),
+            (None, 0),
+        )
+        for examples, links in cases:
+            cfg = copy.deepcopy(self.cfg)
+            cfg.pop("home", None)
+            if examples is not None:
+                cfg["home"] = {"examples": examples}
+            self.assertEqual(config.validate(cfg), [], examples)
+            with tempfile.TemporaryDirectory() as tmp:
+                _build(cfg, self.model, Path(tmp) / "s", document)
+                for code in self.codes:
+                    html = (Path(tmp) / "s" / ("" if code == "en" else code) / "index.html").read_text("utf-8")
+                    if not links:
+                        self.assertNotIn('id="examples"', html, (code, examples))
+                        continue
+                    hero = re.search(r'<section class="hero".*?</section>', html, re.S).group(0)
+                    block = re.search(r'</form>\s*<nav class="examples" id="examples".*?</nav>', hero, re.S).group(0)
+                    found = re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', block)
+                    self.assertEqual(len(found), links, code)
+                    words = i18n.load(code)
+                    self.assertIn(words["home.examples_label"], block)
+                    self.assertTrue(found[0][0].endswith(f"/{paged['id']}/"), found[0])
+                    self.assertEqual(found[0][1], paged["name"])
+                    self.assertTrue(found[1][0].endswith(f"?id={client['id']}"), found[1])
+                    self.assertTrue(found[2][0].endswith("?q=SAMPLE"), found[2])
+                    label = words["home.example_symbol"].format(symbol="SAMPLE", n=f"{shared:,}")
+                    self.assertEqual(found[2][1], label)
+                    self.assertNotIn("987654321", block)
+
+    def test_config_rejects_a_bad_examples_list(self):
+        bad = ("PEPE", [{"id": 0}], [{"id": "1"}], [{"symbol": " "}], [{"id": 1, "symbol": "X"}], [{"id": True}])
+        for value in bad:
+            cfg = copy.deepcopy(self.cfg)
+            cfg["home"] = {"examples": value}
+            self.assertTrue(config.validate(cfg), f"{value!r} accepted")
+
     def test_config_rejects_a_bad_home_list(self):
         for dotted, value in (
             ("faq", []),

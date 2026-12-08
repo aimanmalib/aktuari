@@ -123,6 +123,11 @@ class Assets:
         mine = row["status"] == config.get(self.cfg, "census.active_status")
         return n - 1, active - mine
 
+    def symbol_count(self, symbol: str) -> int:
+        """How many listed assets carry `symbol`, compared without case (ADR 0029)."""
+        found = self._symbols.get(symbol.strip().upper())
+        return found[0] if found else 0
+
     def has_page(self, row: dict) -> bool:
         return row["status"] in self.page_statuses
 

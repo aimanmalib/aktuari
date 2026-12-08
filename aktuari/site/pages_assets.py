@@ -54,6 +54,30 @@ def search_box(ctx: Context, autofocus: bool = False, label: str = "") -> str:
 </form>"""
 
 
+def examples(ctx: Context) -> str:
+    """One-click examples under the home page search (`home.examples`): catalogue ids link to their asset page with the
+    catalogue name, symbols link to the search with how many listed assets share them. Ids not in the catalogue are
+    skipped; nothing to show = no list."""
+    links = []
+    for entry in ctx.cfg.get("home", {}).get("examples", []):
+        if "symbol" in entry:
+            symbol = entry["symbol"].strip().upper()
+            n = ctx.assets.symbol_count(symbol)
+            if n:
+                label = ctx.t("home.example_symbol", symbol=esc(symbol), n=integer(n))
+                links.append(f'<a href="{ctx.href("search")}?q={quote(symbol)}">{label}</a>')
+        elif (row := ctx.assets.by_id.get(entry["id"])) is not None:
+            links.append(f'<a href="{any_asset_href(ctx, row)}">{esc(row["name"])}</a>')
+    if not links:
+        return ""
+    items = "".join(f"<li>{link}</li>" for link in links)
+    label = ctx.t("home.examples_label")
+    return (
+        f'<nav class="examples" id="examples" aria-label="{label}">'
+        f'<span aria-hidden="true">{label}</span><ul>{items}</ul></nav>'
+    )
+
+
 def search(ctx: Context) -> str:
     t = ctx.t
     if ctx.assets is None:

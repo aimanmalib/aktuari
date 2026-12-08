@@ -158,6 +158,10 @@
 
 /* Asset rank by month (ADR 0034): one shared timeline for every asset, rank on a log scale with #1 at the top.
    The line is ink; the highest rank takes the active dot and its number; the last ranked month a hollow dot. */
+/* A jump to the section (#a-rank, also the home page frames) leaves room above its heading. */
+.rank-history h2 {
+  scroll-margin-top: calc(var(--jarak-unit) * 6);
+}
 .rank-figure {
   margin: calc(var(--jarak-unit) * 2) 0 calc(var(--jarak-unit) * 1.5);
 }

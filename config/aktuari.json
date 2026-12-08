@@ -21,11 +21,11 @@
     "live_proof_asset": 1,
     "preview_bots": ["facebookexternalhit", "Facebot", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"],
     "shots": {
-      "note": "Real screenshots of the live site in the home page device frames. Made by e2e/frames.py into static/shots (relative to aktuari/site), one per frame and theme, WebP no larger than max_kb.",
+      "note": "Real screenshots of the live site in the home page device frames. Made by e2e/frames.py into static/shots (relative to aktuari/site), one per frame and theme, WebP no larger than max_kb. A #anchor in path scrolls the shot to that section.",
       "dir": "static/shots",
       "max_kb": 80,
-      "phone": {"path": "/aset/1027/", "device": "iPhone 13", "out_width": 600},
-      "browser": {"path": "/kohort/chain-ethereum/", "viewport": [1440, 900], "out_width": 1200}
+      "phone": {"path": "/aset/4195/#a-rank", "device": "iPhone 13", "out_width": 600},
+      "browser": {"path": "/aset/4195/#a-rank", "viewport": [1440, 900], "out_width": 1200}
     }
   },
   "social": {
@@ -49,6 +49,10 @@
     "note": "The demo video linked as the first step of the home page check. Empty url = no link. seconds = length of the uploaded file.",
     "url": "https://youtu.be/jm8VGsyH4g4",
     "seconds": 80
+  },
+  "home": {
+    "note": "One-click examples under the home page search. Each entry is a catalogue id (linked to its asset page and labelled with its catalogue name) or a symbol (linked to the search and labelled with how many listed assets share it). Ids missing from the catalogue are skipped.",
+    "examples": [{"id": 1513}, {"id": 4195}, {"id": 4172}, {"symbol": "PEPE"}]
   },
   "api": {
     "base_url": "https://pro-api.coinmarketcap.com",

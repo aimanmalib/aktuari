@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.22] - 2026-12-08
+
+### Added
+
+- One-click examples under the home page search: BitConnect, FTX Token, Terra Classic and the symbol PEPE with the
+  number of listed assets that share it. The list lives in `config/aktuari.json` (`home.examples`); names and counts
+  come from the catalogue when the site is built.
+
+### Changed
+
+- The home page device frames now show the FTX Token page at its monthly rank chart, from its highest rank to the
+  latest month, in place of a cohort page. Shot paths may carry a `#anchor`.
+
 ## [1.1.21] - 2026-12-08
 
 ### Added

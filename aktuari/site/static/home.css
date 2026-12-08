@@ -271,6 +271,34 @@ body:has(.page-home) .colophon {
   color: var(--ink);
   margin-bottom: calc(var(--jarak-unit) * 0.5);
 }
+/* One-click examples hang off the search rule: a short row of real names, not buttons. */
+.hero .finder:has(+ .examples) {
+  margin-bottom: calc(var(--jarak-unit) * 1.25);
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--jarak-unit) * 0.5) calc(var(--jarak-unit) * 1.5);
+  margin: 0 0 calc(var(--jarak-unit) * 3);
+  font-size: 0.95rem;
+}
+.examples > span {
+  color: var(--ink-3);
+}
+.examples ul {
+  display: contents;
+  list-style: none;
+}
+.examples li {
+  margin: 0;
+  padding: 0;
+}
+.examples a {
+  font-weight: 550;
+  color: var(--ink);
+  padding-block: calc(var(--jarak-unit) * 0.5);
+}
 /* Below the two-column width the headline and the search come first, then the product frames; the tagline,
    lede and actions follow. */
 @media (max-width: 959.98px) {
@@ -281,7 +309,7 @@ body:has(.page-home) .colophon {
   .hero-text {
     display: contents;
   }
-  .hero-text > :nth-child(n + 3) {
+  .hero-text > :not(h1, .finder, .examples) {
     order: 2;
   }
   .hero .stage {
@@ -296,6 +324,9 @@ body:has(.page-home) .colophon {
   }
   .hero .finder {
     margin-bottom: calc(var(--jarak-unit) * 2);
+  }
+  .examples {
+    margin-bottom: calc(var(--jarak-unit) * 2.5);
   }
 }
 @media (min-width: 960px) {

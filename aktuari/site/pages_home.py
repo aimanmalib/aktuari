@@ -138,6 +138,7 @@ def opening(ctx: Context) -> str:
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
     finder = pages_assets.search_box(ctx, label=t("home.question")) if ctx.assets is not None else ""
+    finder += pages_assets.examples(ctx) if ctx.assets is not None else ""
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
     glossary_link = f'<a href="{ctx.href("method", anchor="m-words")}">{t("home.glossary_link")}</a>'
     return f"""

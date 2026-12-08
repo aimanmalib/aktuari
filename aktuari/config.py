@@ -315,13 +315,14 @@ def _site_errors(cfg: dict) -> list[str]:
     if not bots or not all(isinstance(b, str) and b and not any(c.isspace() or c in ":#" for c in b) for b in bots):
         errors.append("site.preview_bots must be a non-empty list of user-agent tokens (no spaces, ':' or '#')")
     errors += _demo_video_errors(cfg.get("demo_video"))
+    errors += _examples_errors(cfg.get("home", {}).get("examples"))
     video = get(cfg, "site.video_url")
     if video and not video.startswith("https://"):
         errors.append("site.video_url must be empty or an https:// URL")
     for frame in ("phone", "browser"):
-        path = get(cfg, f"site.shots.{frame}.path")
+        path = get(cfg, f"site.shots.{frame}.path").split("#", 1)[0]
         if not (path.startswith("/") and path.endswith("/")):
-            errors.append(f"site.shots.{frame}.path must start and end with /")
+            errors.append(f"site.shots.{frame}.path must start and end with / (before an optional #anchor)")
     viewport = get(cfg, "site.shots.browser.viewport")
     if len(viewport) != 2 or not all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in viewport):
         errors.append("site.shots.browser.viewport must be [width, height] in pixels")
@@ -338,6 +339,24 @@ def _demo_video_errors(demo: object) -> list[str]:
         return ["demo_video.url must be empty or an https:// URL"]
     if url and not (isinstance(seconds, int) and not isinstance(seconds, bool) and seconds > 0):
         return ["demo_video.seconds must be a whole number of seconds above 0"]
+    return []
+
+
+def _examples_errors(examples: object) -> list[str]:
+    """`home.examples` is optional; when present each entry is {id: catalogue id > 0} or {symbol: text}."""
+    if examples is None:
+        return []
+
+    def ok(entry: object) -> bool:
+        if not isinstance(entry, dict) or len(entry) != 1:
+            return False
+        value = entry.get("id", entry.get("symbol"))
+        if "id" in entry:
+            return isinstance(value, int) and not isinstance(value, bool) and value > 0
+        return isinstance(value, str) and bool(value.strip())
+
+    if not isinstance(examples, list) or not all(ok(e) for e in examples):
+        return ['home.examples must be a list of {"id": catalogue id} or {"symbol": text} entries']
     return []
 
 
