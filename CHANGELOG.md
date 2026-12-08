@@ -19,7 +19,7 @@ All notable changes to this project are documented here. The format follows
 - Search lists an exact symbol or name match first, then active assets by their latest monthly rank (unranked
   last), then symbol prefixes, name prefixes and id. Typing "pepe" now finds Pepe (rank #43 in 2026-12) first
   instead of the oldest of the many tokens with the symbol PEPE; "sol" finds Solana, "trump" OFFICIAL TRUMP and
-  "luna" Terra.
+  "luna" Terra (ADR 0040).
 - Each search result shows "rank #43 (2026-12)" when the asset is in the latest monthly ranking, else "id 24478";
   the bare "#<id>" that read like a rank is gone. The search index carries the latest rank and its month.
 - `make check` runs 462 tests (the order is tested under Node on a frozen fixture, with a date-order sabotage).
