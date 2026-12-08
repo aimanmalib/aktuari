@@ -103,8 +103,8 @@ def pick_source() -> str:
     return text[text.index("\n", start) + 1 : text.rindex("\n", 0, end)]
 
 
-def run_pick(token: str) -> dict:
-    rows = [row + [""] for row in ROWS]  # the rate field the index adds after the ranked month
+def run_pick(token: str, extra: list | None = None) -> dict:
+    rows = [row + [""] for row in ROWS + (extra or [])]  # the rate field the index adds after the ranked month
     script = (
         pick_source()
         + f"\nvar found = pick({json.dumps(rows)}, {json.dumps(token)});\n"
@@ -120,6 +120,13 @@ class Pick(unittest.TestCase):
         for token, wanted, others in (("PEPE", 24478, 5), ("sol", 5426, 2), ("Trump", 35336, 2), ("luna", 20314, 2)):
             with self.subTest(token=token):
                 self.assertEqual(run_pick(token), {"id": wanted, "others": others})
+
+    def test_active_comes_before_a_better_ranked_untracked_or_inactive(self):
+        # ADR 0048 rule 2: status first, rank second. These fixtures out-rank Pepe (#43) but are not active.
+        for status in ("untracked", "inactive"):
+            with self.subTest(status=status):
+                extra = [[99001, "PEPE", "Ranked Pepe", status, "2025-01-01", "eth", 10, "2026-12"]]
+                self.assertEqual(run_pick("PEPE", extra), {"id": 24478, "others": 6})
 
     def test_exact_name_when_no_symbol_matches(self):
         self.assertEqual(run_pick("Terra Classic"), {"id": 4172, "others": 0})

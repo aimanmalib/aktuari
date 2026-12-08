@@ -93,9 +93,9 @@ entries `BTC, ETH, PEPE, TRUMP, LUNA, 1027, NOPEXYZ`:
 | 1027 | Ethereum, by id | #2 (2026-12) | 0.7% |
 | NOPEXYZ | not found | | |
 
-`tests/test_portfolio.py`: 9 tests (page and setup in EN and MS, example list from config, index rank fields, home
-link, no page without the life table, no advice words, and `pick` run under Node on the frozen search-order rows).
-`make check`: 524 tests, OK. `e2e/portfolio.py` on the preview: 10 of 10 runs OK (Chromium 1440 light; WebKit
+`tests/test_portfolio.py`: 10 tests (page and setup in EN and MS, example list from config, index rank fields, home
+link, no page without the life table, no advice words, and `pick` run under Node on the frozen search-order rows, plus a better-ranked untracked or inactive PEPE that must not beat the active Pepe).
+`make check`: 525 tests, OK. `e2e/portfolio.py` on the preview: 10 of 10 runs OK (Chromium 1440 light; WebKit
 iPhone 13 and WebKit 320 px, light and dark; EN and MS): every line links to the expected id, the list is kept in the
 address, no horizontal overflow, no console error.
 

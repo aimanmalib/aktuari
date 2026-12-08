@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.48] - 2026-12-08
+
+### Added
+
+- A test that the list check keeps ADR 0048's "active first" rule: a better-ranked untracked or inactive coin with
+  the same symbol does not replace the active one. `tests/test_portfolio.py` (10 tests); 525 tests.
+
 ## [1.1.47] - 2026-12-08
 
 ### Added
