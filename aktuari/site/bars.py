@@ -14,6 +14,7 @@ SHAPES = {
 }
 TICKS = (0, 25, 50, 75, 100)
 SEGMENTS = (("active", ("active",)), ("inactive", ("inactive",)), ("other", ("untracked", "unknown")))
+INNER_SHARE = 0.3  # height of the inner band as a share of the bar height
 CENSUS_SEGMENTS = (("active", ("active",)), ("inactive", ("inactive",)), ("untracked", ("untracked",)))
 
 
@@ -23,9 +24,20 @@ def shares(row: dict, segments: tuple = SEGMENTS) -> list[tuple[str, float]]:
 
 
 def render(
-    rows: list[dict], kind: str, title: str, desc: str, chart_id: str, segments: tuple = SEGMENTS, note: str = ""
+    rows: list[dict],
+    kind: str,
+    title: str,
+    desc: str,
+    chart_id: str,
+    segments: tuple = SEGMENTS,
+    note: str = "",
+    inner: str = "",
 ) -> str:
-    """`note` names a row field (already formatted) drawn small after the label, such as the count of the row."""
+    """`note` names a row field (already formatted) drawn small after the label, such as the count of the row.
+
+    `inner` names a row count drawn as a thin band from the left inside the bar (class `inner`), such as the assets of a
+    historical top 100 that are still in today's top 100: a subset of the first segment, so the band sits inside it.
+    """
     shape = SHAPES[kind]
     x0, x1 = shape["left"], shape["width"] - shape["right"]
     height = shape["top"] + len(rows) * shape["row"] + shape["bottom"]
@@ -56,6 +68,14 @@ def render(
             x, width = round(x0 + span * left, 2), round(span * share, 2)
             parts.append(f'<rect class="bars-{name}" x="{x:g}" y="{y:g}" width="{width:g}" height="{shape["bar"]}"/>')
             left += share
+        if inner and row.get(inner):
+            band = shape["bar"] * INNER_SHARE
+            width = round(span * row[inner] / (row["n"] or 1), 2)
+            y_band = round(y + (shape["bar"] - band) / 2, 2)
+            parts.append(
+                f'<rect class="bars-inner {inner.replace("_", "-")}" x="{x0:g}" y="{y_band:g}" '
+                f'width="{width:g}" height="{band:g}"/>'
+            )
         parts.append("</g>")
     parts.append("</svg>")
     return "".join(parts)

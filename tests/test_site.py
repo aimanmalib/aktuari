@@ -104,6 +104,16 @@ class SiteBuildTest(unittest.TestCase):
             self.assertEqual(table.count('id="fate-finding" class="is-here"'), 1)
             self.assertIn('<tr id="fate-finding" class="is-here"><th scope="row">', table)
 
+    def test_the_fate_chart_marks_the_share_still_in_todays_top(self):
+        rows = self.model["fate"]["rows"]
+        marked = [r for r in rows if r["still_top"]]
+        self.assertTrue(marked, "the fixture must carry a snapshot with assets still in the top list")
+        for code in self.codes:
+            text = self.page(code, "fate")
+            # One band per marked row in each of the two chart shapes, and one legend entry.
+            self.assertEqual(text.count('class="bars-inner still-top"'), 2 * len(marked))
+            self.assertEqual(text.count('class="swatch swatch-still-top"'), 1)
+
     def test_method_and_finding_pages_state_the_era_split(self):
         census, year = self.model["census"], config.get(self.cfg, "census.era_year")
         before = sum(r["by_status"]["inactive"] for r in census["years"] if r["year"] < year)

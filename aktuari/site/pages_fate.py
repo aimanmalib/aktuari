@@ -22,11 +22,13 @@ def fate(ctx: Context) -> str:
     rows = table["rows"]
     top = table["top"]
     title, desc = t("fate.chart_title", top=top), t("fate.chart_desc", top=top)
-    svgs = "".join(bars.render(rows, kind, title, desc, f"fate-{kind}") for kind in bars.SHAPES)
+    svgs = "".join(bars.render(rows, kind, title, desc, f"fate-{kind}", inner="still_top") for kind in bars.SHAPES)
     legend = "".join(
         f'<li><span class="swatch swatch-{name}" aria-hidden="true"></span>{t(f"fate.legend_{name}")}</li>'
         for name, _ in bars.SEGMENTS
     )
+    still = t("fate.legend_still_top", top=top)
+    legend += f'<li><span class="swatch swatch-still-top" aria-hidden="true"></span>{still}</li>'
     picked = ctx.model.get("fate_finding")
     body = "".join(_row(ctx, row, top, picked) for row in rows)
     latest = rows[-1]

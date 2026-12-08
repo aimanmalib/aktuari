@@ -44,6 +44,21 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## Fate chart: still in today's top 100 (release 1.1.44, 2026-12-08, ADR 0047)
+
+`/nasib/` built from the live model (`state/data/model.json`, 37 snapshots): every bar carries a `still-top` band,
+37 per chart shape. The bands match the table column, read from the same `still_top` counts:
+
+| Snapshot | Still in today's top 100 |
+|---|---|
+| 2014-07-01 | 6 of 100 |
+| 2021-01-01 | 36 of 100 |
+
+`tests/test_bars_inner.py`: 3 tests (band width = share still on top, band inside the active segment, no band without
+the option) and one page test in `tests/test_site.py` (two bands per marked row, one legend entry, EN and MS); on the
+code before this release the new tests fail. `make check`: 515 tests, OK. Browser check of the preview: no horizontal
+overflow and no console error on Chromium 1440, WebKit iPhone 13 and WebKit 320 px, EN and MS, light and dark.
+
 ## Calibration of the rank-band rates (release 1.1.43, 2026-12-08, ADR 0046)
 
 `/jadual-hayat/#calibration` draws the rank-band walk-forward test (ADR 0038) as one dot per scored rate: the rate

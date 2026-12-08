@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.44] - 2026-12-08
+
+### Added
+
+- Fate chart (ADR 0047): each bar on `/nasib/` carries a thin band, class `still-top`, for the share of that
+  snapshot's top 100 still in today's top 100 (6 of 100 for 2014-07-01, 36 for 2021-01-01), with a legend entry.
+  EN and MS text.
+- `tests/test_bars_inner.py`; 515 tests.
+
 ## [1.1.43] - 2026-12-08
 
 ### Added

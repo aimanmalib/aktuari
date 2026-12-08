@@ -196,6 +196,16 @@
   stroke: var(--paper);
   stroke-width: 1;
 }
+/* Still in today's top 100: a thin ink band inside the active segment of each historical top 100. */
+.bars .bars-inner {
+  fill: var(--ink);
+  stroke: none;
+}
+.swatch-still-top {
+  height: 0.28em;
+  vertical-align: 0.2em;
+  background: var(--ink);
+}
 
 .feedback pre {
   overflow-x: auto;
