@@ -2,6 +2,38 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Demo video (v5, 2026-12-08, live site captured 18:16–18:17 UTC, monthly rankings 2013-05..2026-12)
+
+Built like v4 (browser captures of the live site, Hyperframes, narration, burned-in English captions) on a new
+storyboard: the life table and two entry years, "TRUMP" typed one letter at a time on a phone (WebKit, iPhone 13)
+with the "Coins like this one" card, the same card for Pepe, the rank-and-age table with its calibration plot, the two
+status labels, BitConnect on a phone, and a number followed to its receipt and a live call shown large enough to read.
+Desktop captures: Chromium 1920 × 1080 at device scale 2, reduced motion; 0 console errors; the phone page is 390 px
+wide with no sideways scroll. Every number shown or spoken:
+
+| On screen | Value | Source |
+|---|---|---|
+| Life table | of every 1,000 assets that entered the monthly ranking, 398 still ranked 2 years later (95% CI 393–404) | `/jadual-hayat/` heading |
+| Two entry years | 2018: 760 per 1,000 at 2 years; 2023: 256 | home page, life section |
+| Search "TRUMP", phone | first of 174 results: OFFICIAL TRUMP, rank #105 (2026-12), 9.6% left within 12 months at this rank and age | `/cari/`, as captured |
+| OFFICIAL TRUMP (id 35336) | rank #101–#500, ranked 22 months; 9.6% of 1,982 assets of that rank and age left within 12 months (95% interval 8.4–11%) | `/aset/35336/` card |
+| Pepe (id 24478) | rank #1–#100, 24–47 months; 1.0% of 322 assets left within 12 months (0.3–2.8%) | `/aset/24478/` card |
+| Rank and age | first year in the ranking: #1–#100 4.8%, #5,001 or lower 57% | `/jadual-hayat/` rank-band table |
+| Calibration | 148 yearly rates, 2015–2025: 20 inside the earlier rate's 95% interval, 117 lower, 11 higher | `/jadual-hayat/` calibration plot |
+| Status labels | 26,268 assets once ranked and not active today: 24,680 untracked, 1,588 inactive | home page, life section |
+| BitConnect (id 1513), phone | highest rank #7 in 2017-11; last ranked #671 in 2018-08; untracked today | `/aset/?id=1513`, as captured |
+| Live call for id 35336 | HTTP 200, `credit_count` 1, `/v2/cryptocurrency/info`, source `live`, fetched 2026-12-08T18:16:53Z; the request shows `$CMC_API_KEY`, never the key | the asset page's proof button, as captured |
+
+Measured on the final file (1920 × 1080, H.264 + AAC):
+
+| Measure | Value |
+|---|---|
+| Length | 85.4 s video, 85.4 s audio; storyboard limit 90 s |
+| Loudness | −16.5 LUFS integrated, true peak −2.9 dBTP; before the loudness pass −15.2 LUFS, −1.6 dBTP |
+| Captions | 34 burned-in caption groups (the end card is on screen as text) and a matching `.srt` of 37 entries |
+| End card | name, address, event and track, music credit (Sascha Ende, CC BY 4.0), data note |
+| Render | 3 min 53 s in a remote sandbox; loudness pass on the build host |
+
 ## README numbers at release 4 (snapshot 2026-12-07T19:00:55Z; release 1.1.29, 2026-12-08)
 
 The nightly refresh of 7 December 2026 (19:00 UTC cron, image `d58b958`) on the live server, the snapshot the live

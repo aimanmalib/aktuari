@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.45] - 2026-12-08
+
+### Added
+
+- `docs/TEST-RESULTS.md`: the demo video v5 measures (85.4 s, −16.5 LUFS, −2.9 dBTP) and every number it shows,
+  each with the live page it was read from. No code change.
+
 ## [1.1.44] - 2026-12-08
 
 ### Added
