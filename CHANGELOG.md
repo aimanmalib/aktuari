@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.51] - 2026-12-08
+
+### Fixed
+
+- Deck theme restored: 1.1.50 regenerated the deck without the project stylesheets, so every slide fell back to
+  a generic dark theme and fallback fonts. `deck/kandungan.json` now names the four stylesheets itself
+  (`aktuari/site/static/token.css`, `base.css`, `kit.css`, `deck/theme.css`), so a plain regeneration always uses
+  the site's paper and ink colours and the Figtree and Geist Mono fonts. `docs/deck.pdf` regenerated; the slide 6
+  chart from 1.1.50 is unchanged. No numbers changed.
+
 ## [1.1.50] - 2026-12-08
 
 ### Fixed

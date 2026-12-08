@@ -7,6 +7,12 @@
     "docs/TEST-RESULTS.md",
     "FEEDBACK.md"
   ],
+  "tema": [
+    "aktuari/site/static/token.css",
+    "aktuari/site/static/base.css",
+    "aktuari/site/static/kit.css",
+    "deck/theme.css"
+  ],
   "slaid": [
     {
       "jenis": "kulit",

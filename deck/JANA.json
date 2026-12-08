@@ -1,16 +1,16 @@
 {
   "enjin": "pakej-juri",
   "versi": "ccbb90b49c8b",
-  "masa": "2026-12-08T20:16:22Z",
+  "masa": "2026-12-08T21:53:32Z",
   "pdf": "docs/deck.pdf",
-  "sha256_pdf": "a7e6931f73377f6236d28596e1d0748bfab6e1aed9a6bf17a52fa7325914856b",
-  "bait_pdf": 625203,
+  "sha256_pdf": "02a0835f180d182192b5ce46397985f2e378c7b9fcccacf3393b7bd7296c21d7",
+  "bait_pdf": 742188,
   "html": "deck/index.html",
   "slaid": 10,
   "pptx": null,
   "kandungan": {
     "fail": "deck/kandungan.json",
-    "sha256": "33b2011a4abe45f34df918b28316b35412a9ab01f40008e35c447fd7b686b9a3"
+    "sha256": "a25200ffc43e770d34329c09224c56d710eb2c5600b4a2a5fff3a38888fdce8a"
   },
   "sumber": [
     "README.md",
@@ -18,16 +18,21 @@
     "FEEDBACK.md"
   ],
   "tema": {
-    "fail": [],
+    "fail": [
+      "aktuari/site/static/token.css",
+      "aktuari/site/static/base.css",
+      "aktuari/site/static/kit.css",
+      "deck/theme.css"
+    ],
     "token": {
-      "latar": "sandaran",
-      "dakwat": "sandaran",
-      "aksen": "sandaran",
-      "lembut": "sandaran",
-      "garis": "sandaran",
-      "fon_teks": "sandaran",
-      "fon_paparan": "sandaran",
-      "fon_mono": "sandaran"
+      "latar": "--paper",
+      "dakwat": "--ink",
+      "aksen": "--accent",
+      "lembut": "--muted",
+      "garis": "--rule",
+      "fon_teks": "--font-text",
+      "fon_paparan": "--font-display",
+      "fon_mono": "--mono"
     },
     "fon_dibuang": []
   }
