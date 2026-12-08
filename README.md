@@ -11,7 +11,7 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 Of every 1,000 assets that entered CoinMarketCap's monthly ranking since 2013, 398 were still ranked two years
 later; for the 2023 entrants it was 256.
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Aktuari home page on desktop: the headline share, a search box, and a cohort page and an asset page in a browser and a phone frame"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Aktuari home page on an iPhone"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Aktuari home page on desktop: the life-table headline, a search box with one-click examples, and the FTX Token asset page in a browser and a phone frame"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Aktuari home page on an iPhone"></p>
 
 Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), track Data and Visualisation.
 
@@ -64,7 +64,7 @@ The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 secon
 The live site runs on CoinMarketCap data, fetched with a key that started on the free Basic plan and has answered as the
 Startup plan since 24 November 2026 (450,000 credits a month). The first real build went live on 23 November 2026; a
 cron job refreshes it every night at 03:00 Malaysia time, so the numbers below move a little each day. They are from
-the snapshot of 6 December 2026, 19:00 UTC.
+the snapshot of 7 December 2026, 19:00 UTC.
 
 - **Life table:** of every 1,000 assets that entered CoinMarketCap's monthly ranking, 398 were still ranked two years
   later (95% interval 393–404). 34,314 assets entered between June 2013 and December 2026; half had left the ranking
@@ -73,14 +73,17 @@ the snapshot of 6 December 2026, 19:00 UTC.
 - **By year of entry:** of the assets that entered in 2018, 760 per 1,000 were still ranked two years later; of those
   that entered in 2023, 256. Among assets that entered in 2021, 473 per 1,000 on Ethereum against 278 on BNB
   (log-rank p < 0.0001); in 2022, 410 against 228.
-- **Census:** CoinMarketCap lists 39,420 assets: 7,756 active, 1,751 inactive and 29,913 untracked. 7,756 of the
-  39,420 are active today: 19.7% (95% interval 19.3–20.1%).
+- **By rank and age:** of assets ranked #1–#100 in their first year in the ranking, 4.8% left it within the
+  next 12 months (95% interval 3.6–6.4%); of those ranked #5,001 or lower, 57%. A walk-forward test, 2015 to 2025, puts
+  20 of 148 yearly rates inside the forecast's 95% interval; 117 came in lower (ADR 0038).
+- **Census:** CoinMarketCap lists 39,422 assets: 7,754 active, 1,751 inactive and 29,917 untracked. 7,754 of the
+  39,422 are active today: 19.7% (95% interval 19.3–20.1%).
 - **By year added:** for each year from 2014 to 2023, between 7.4% and 17.3% of that year's additions are active
-  today. 911 of the 7,963 assets added in 2021 are active (11.4%); 1,797 of the 3,543 added in 2026 (50.7%).
+  today. 910 of the 7,963 assets added in 2021 are active (11.4%); 1,800 of the 3,544 added in 2026 (50.8%).
 - **Inactive or untracked:** the API changelog introduces untracked on 10 July 2019 (v1.15.0). 1,620 of the 1,751
-  inactive assets were added before 2019; 28,481 of the 29,913 untracked assets were added in 2019 or later. Of the
-  29,913 untracked assets, 24,674 were in a monthly ranking at least once and 5,239 never were.
-- **Inactive share:** among assets that are active or inactive, 1,751 of 9,507 are inactive on CoinMarketCap: 18.4%
+  inactive assets were added before 2019; 28,485 of the 29,917 untracked assets were added in 2019 or later. Of the
+  29,917 untracked assets, 24,680 were in a monthly ranking at least once and 5,237 never were.
+- **Inactive share:** among assets that are active or inactive, 1,751 of 9,505 are inactive on CoinMarketCap: 18.4%
   (95% interval 17.7–19.2%). Untracked assets are listed without a market and are left out of this share.
 - **Groups:** 32 quarters added, 9 tags and 10 chains have at least 100 active or inactive assets and get a share.
 - **Findings:** the two life-table chain findings (above) and the fate finding (below) lead. Three pairs pass the
@@ -90,13 +93,13 @@ the snapshot of 6 December 2026, 19:00 UTC.
   one of the 12 tags the method groups by, against 33.0% of untracked and 1.8% of inactive ones, so pairs with the
   "No listed tag" group are left out (ADR 0037). The older inactive-share pair sits under "Inactive is a label
   CoinMarketCap used before 2019".
-- **Symbols:** 18,365 of the 39,420 listed assets share their symbol with another asset; 9 active assets use BTC.
-- **One full fetch:** 407 calls and 396 credits on 6 December, one call at a time; the whole nightly refresh, from
-  the first call to the new site, took 15 minutes.
+- **Symbols:** 18,366 of the 39,422 listed assets share their symbol with another asset; 9 active assets use BTC.
+- **One full fetch:** 407 calls and 396 credits on 7 December, one call at a time; the whole nightly refresh, from
+  the first call to the new site, took 16 minutes.
 - **Top 100 fate, from 2014:** `listings/historical` for 37 dates, 1 January and 1 July from 2014-01-01 and the
   first of each month since December 2025 (the 24 older dates: 24 calls, 24 credits on 27 November). Fate finding:
   of the top 100 of 2014-07-01, the oldest full top 100, 47 are inactive on CoinMarketCap today, 23 untracked or no
-  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-12-06). No top 100 from 2019-01-01 on
+  longer listed and 30 active; 6 are still in the top 100 (catalogue of 2026-12-07). No top 100 from 2019-01-01 on
   holds an asset that is inactive today; of the top 100 of 2020-01-01, 25 are untracked or no longer listed.
 
 Measurements: [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
@@ -192,14 +195,14 @@ live site are on the [receipts page](https://aktuari.sasateguh.com/resit/).
 
 ## Tests and measured results
 
-Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 November to 6 December 2026.
+Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measured from 22 November to 8 December 2026.
 
 | Check | Result |
 |---|---|
 | Unit tests (`make check`, offline) | 457 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
-| Nightly fetch and build on the server (6 December) | 407 calls, 396 credits, 39,420 of 39,420 assets received, 19,198 pages; 15 min from the first call to the new site live |
+| Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |
 | Live site, 9 main pages | HTTP 200, `Cache-Control: no-cache, no-transform`, gzip; time to first byte p95 413 ms over 20 requests |
 | Browser checks on the live site with CoinMarketCap data (Chromium 1440 light and dark, WebKit iPhone 13, WebKit 320 px) | 113 checks, 0 failed: no horizontal overflow, no clipped chart text, no console error, `PEPE` search, remembered language, proof button |
 | Proof button | `/api/bukti/24478`: HTTP 200, a live keyed call, `credit_count` 1; after a restart or a refused call it answers from the stored receipt, labelled cached |
@@ -208,7 +211,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Full history on the Startup plan | 24 older `listings/historical` dates asked: 24 HTTP 200, 24 credits; 36 dates from 2014-01-01 |
 | Monthly rankings since 2013 (`tools/rankings_report.py`) | 164 of 164 dates, 243 pages, all HTTP 200, 736,800 rows; 7,445 credits from the receipts, equal to the change in `/v1/key/info`; cap 15,000 |
 | Life table recount (`tools/recompute_lifetable.py`) | 243 of 243 stored pages match their receipts; 175 numbers recounted from the raw pages, 0 differences |
-| Recount from the raw responses (`tools/recompute.py`) | 5,963 of 5,963 stored bodies match their receipts; 1,859 published numbers recounted with separate code, including the census, the findings and the fate finding, 0 differences |
+| Recount from the raw responses (`tools/recompute.py`) | 6,358 of 6,358 stored bodies match their receipts; 1,861 published numbers recounted with separate code, including the census, the findings and the fate finding, 0 differences |
 | Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 168 of 168 measured numbers on 4 pages; the other 8 are the "95%" of "95% CI" |
 | Findings | 2 pass the life-table rule (log-rank p < 0.05, a gap of 10 points at two years), 1 is the fate finding and 3 pass the same-year rule; pairs with the "No listed tag" group are left out (ADR 0037); no threshold was changed to reach them |
 

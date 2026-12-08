@@ -2,6 +2,33 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## README numbers at release 4 (snapshot 2026-12-07T19:00:55Z; release 1.1.29, 2026-12-08)
+
+The nightly refresh of 7 December 2026 (19:00 UTC cron, image `d58b958`) on the live server, the snapshot the live
+site and the v4 demo video show. Source: the live `model.json` (`census`, `share`, `year_findings`, `symbols`,
+`fate`), `lifetable.json`, `catalogue.json`, the refresh log and the live pages. README "Where it stands today",
+README.ms, FEEDBACK.md and the test table quote these numbers. 0 API calls.
+
+| Measure | Value |
+|---|---|
+| Refresh | first call 19:00:54 UTC, new site live 19:16:34 UTC: 16 min; 19,194 pages |
+| Calls and credits | 407 calls, 396 credits (`/v1/key/info` used today 18 → 414) |
+| `map` | active 7,754 · inactive 1,751 · untracked 29,917 = 39,422 ids |
+| Census, active out of all listed | 7,754 of 39,422 = 19.7 % (95 % Wilson interval 19.3–20.1 %) |
+| By year added | 2014–2023: 7.4 % to 17.3 % active; 2021: 910 of 7,963 (11.4 %); 2026: 1,800 of 3,544 (50.8 %) |
+| Era split | 1,620 of 1,751 inactive added before 2019; 28,485 of 29,917 untracked added in 2019 or later |
+| Inactive share, active + inactive | 1,751 of 9,505 = 18.4 % (95 % Wilson interval 17.7–19.2 %) |
+| Groups with a share (n ≥ 100) | 32 of 56 quarters, 9 of 12 tags, 10 of 11 chains |
+| Findings in one year added (ADR 0029, ADR 0037) | 3; 2022 Ethereum 14.0 % (167 of 1,189) vs no token platform 4.0 % (20 of 505) |
+| Life table (`lifetable.json` `all`) | 398 per 1,000 still ranked at 2 years (393–404); 34,314 on the curve; median 18 months; 2018 entries 760, 2023 entries 256 |
+| Life table chain findings | 2021 Ethereum 473 vs BNB 278 per 1,000 at 2 years; 2022 410 vs 228; log-rank p < 0.0001 |
+| Rank and age (`/jadual-hayat/#rank-bands`, ADR 0038) | #1–#100, ranked 0–11 months: 4.8 % (3.6–6.4); #5,001 or lower, 0–11 months: 57 %; walk-forward 20 of 148 inside, 117 lower, 11 higher |
+| Untracked, ever ranked | 24,680 of 29,917 in a monthly ranking at least once, 5,237 never |
+| Symbols | 18,366 of 39,422 share a symbol; 5,833 shared symbols; 1,820 of 7,754 active share one with another active asset; `BTC` 14 assets, 9 active; `PEPE` 33, 15 active, 18 untracked |
+| "(Derivatives)" listings with no platform | 333: 327 added in 2026, 6 in 2025; 314 active |
+| Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked |
+| Recount (`tools/recompute.py`, release 1.1.24 section above) | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 0 differences |
+
 ## Rank-band table labels on phones (release 1.1.27, 2026-12-08)
 
 Command: a Playwright WebKit check of `/jadual-hayat/#rank-bands`, built from the stored data, at iPhone 13 and 320 px

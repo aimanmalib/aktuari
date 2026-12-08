@@ -70,7 +70,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### Inactive or untracked depends on when the asset was added
 
-The changelog introduces untracked on 10 July 2019 (v1.15.0) as a third listing state between active and inactive. The catalogue shows what that means in practice. Of the 1,751 inactive assets, 1,620 were added before 2019. Of the 29,913 untracked assets, 28,481 were added in 2019 or later (the `map` snapshot of 6 December 2026). The historical rankings show the same split: of the top 100 on 1 January 2020, none is inactive today and 25 are untracked or no longer listed.
+The changelog introduces untracked on 10 July 2019 (v1.15.0) as a third listing state between active and inactive. The catalogue shows what that means in practice. Of the 1,751 inactive assets, 1,620 were added before 2019. Of the 29,917 untracked assets, 28,485 were added in 2019 or later (the `map` snapshot of 7 December 2026). The historical rankings show the same split: of the top 100 on 1 January 2020, none is inactive today and 25 are untracked or no longer listed.
 
 A client that reads only `listing_status=inactive` therefore counts almost nothing added after 2018. Suggestion: say on the `map` endpoint page that most assets that leave active stay untracked, and return the date of the change.
 
@@ -116,7 +116,7 @@ curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?limi
 
 ### One symbol, many assets
 
-`/v2/cryptocurrency/info?symbol=BTC` returned 14 assets (receipt `1951c202b85f`), and 9 of them are active in the `map` snapshot of 6 December 2026. Across the catalogue, 5,833 symbols are used by more than one asset, and 1,817 of the 7,756 active assets share their symbol with another active asset. A client that looks an asset up by symbol can get the wrong one. Aktuari uses `id` everywhere and shows every asset that shares a symbol side by side (the symbols page counts them). Suggestion: say on the `info` and `quotes` pages that `symbol` is not unique.
+`/v2/cryptocurrency/info?symbol=BTC` returned 14 assets (receipt `1951c202b85f`), and 9 of them are active in the `map` snapshot of 7 December 2026. Across the catalogue, 5,833 symbols are used by more than one asset, and 1,820 of the 7,754 active assets share their symbol with another active asset. A client that looks an asset up by symbol can get the wrong one. Aktuari uses `id` everywhere and shows every asset that shares a symbol side by side (the symbols page counts them). Suggestion: say on the `info` and `quotes` pages that `symbol` is not unique.
 
 ```sh
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?symbol=BTC" | python3 -c "import json,sys; print(len(json.load(sys.stdin)['data']['BTC']))"
@@ -124,7 +124,7 @@ curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/
 
 ### No platform does not mean a native coin
 
-333 listed assets have names that end in "(Derivatives)" and no `platform`: 327 added in 2026 and 6 in 2025, 313 of them active (the `map` snapshot of 6 December 2026). A client that treats a missing platform as a coin with its own chain counts them as native coins. Aktuari now keeps them in their own group and calls the rest "No token platform". Suggestion: a `category` value for these listings.
+333 listed assets have names that end in "(Derivatives)" and no `platform`: 327 added in 2026 and 6 in 2025, 314 of them active (the `map` snapshot of 7 December 2026). A client that treats a missing platform as a coin with its own chain counts them as native coins. Aktuari now keeps them in their own group and calls the rest "No token platform". Suggestion: a `category` value for these listings.
 
 ```sh
 curl -s -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=active&start=1&limit=5000" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print(sum(1 for a in d if a['name'].endswith('(Derivatives)') and not a.get('platform')))"

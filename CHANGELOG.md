@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.29] - 2026-12-08
+
+### Changed
+
+- README, README.ms and FEEDBACK.md quote the 7 December 2026 snapshot that the live site and the demo video show
+  (39,422 listed: 7,754 active, 1,751 inactive, 29,917 untracked); the test table gives the 7 December refresh and
+  the recount of that snapshot. `docs/TEST-RESULTS.md` lists every quoted number with its source.
+- README and README.ms add the rank-and-age result: of assets ranked #1–#100 in their first year in the ranking,
+  4.8% left it within 12 months; #5,001 or lower, 57%; 20 of 148 yearly rates inside the walk-forward band.
+- The home page device frames are new screenshots of FTX Token's asset page: the months-ranked count matches the
+  page (88, not 89) and the rank-and-age sentence is in the frame.
+- The README screenshots and the deck show the current home page (search, one-click examples, FTX Token frames).
+
 ## [1.1.28] - 2026-12-08
 
 ### Changed
