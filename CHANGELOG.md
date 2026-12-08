@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.35] - 2026-12-08
+
+### Changed
+
+- A comment in the asset stylesheet is shorter, so the file stays within the 400-line limit per source file.
+  No visible change.
+
 ## [1.1.34] - 2026-12-08
 
 ### Fixed

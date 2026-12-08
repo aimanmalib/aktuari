@@ -183,8 +183,7 @@ h1 .sym {
   border-radius: var(--jejari);
   background: var(--paper);
 }
-/* As an asset page block it would take the page width (`.page > section`); its lines stop at the measure, so the
-   border stops there too: the measure plus the card's padding and border. */
+/* The card's border stops where its lines do: the measure plus its padding and border, not the page width. */
 .page > .like {
   max-width: calc(var(--measure) + var(--jarak-unit) * 7 + 2px);
 }
