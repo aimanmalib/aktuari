@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.31] - 2026-12-08
+
+### Fixed
+
+- The deck (`docs/deck.pdf`, `deck/index.html`) gives the current test count: `make check` runs 462 tests, as in
+  the README and `docs/TEST-RESULTS.md`.
+
 ## [1.1.30] - 2026-12-08
 
 ### Changed
