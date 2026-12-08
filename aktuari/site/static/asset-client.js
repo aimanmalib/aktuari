@@ -101,6 +101,7 @@
         var s = (doc.rows || []).filter(function (r) {
           return r[0] === id;
         })[0];
+        likeCard(s);
         if (!s) {
           target.textContent = fill(life.text.asset_never, { first: life.start });
           return;
@@ -127,6 +128,8 @@
       })
       .catch(function () {
         target.closest("section").hidden = true;
+        var card = document.getElementById("coins-like-this");
+        if (card) card.hidden = true;
       });
   }
 
@@ -209,17 +212,35 @@
       slot("rank-exit").textContent = c
         ? fill(rank.text.exit, { months: s[3] - 1, window: rank.window, q: c[0] + "%", lo: c[1], hi: c[2] + "%" })
         : fill(rank.text.exit_few, { months: s[3] - 1, window: rank.window });
-      bandLine(series[series.length - 1], s[3] - 1);
     }
     section.hidden = false;
   }
 
-  // Rank band x age (ADR 0039): the same sentence as aktuari.site.pages_rankbands.asset_line, from the cell of the
-  // asset's rank today and its months since the first ranking; nothing when that cell has no number.
-  function bandLine(rank, age) {
-    var b = data.bands;
-    var target = slot("rank-band");
-    if (!b || !target) return;
+  // "Coins like this one" (ADR 0041): the same card as aktuari.site.likethis. The rate is the cell of the asset's
+  // rank today and its months since the first ranking (ADR 0039); without one, the reason and the year-added line.
+  function likeCard(s) {
+    var like = data.like, b = data.bands, rank = data.rank;
+    var card = document.getElementById("coins-like-this");
+    if (!like || !card || !b) return;
+    card.hidden = false;
+    function why(text) {
+      slot("like-why").textContent = text;
+      var year = document.querySelector('[data-isi="year"] .year-line');
+      if (year) {
+        slot("like-year").textContent = year.textContent;
+        slot("like-year").hidden = false;
+      }
+    }
+    if (!s) return why(fill(like.text.none_never, { first: like.start }));
+    var series = s[6] || [];
+    var ranked = series.filter(Boolean);
+    var now = series[series.length - 1];
+    if (s[4] !== "now" || !now) {
+      var last = ranked.length ? "#" + ranked[ranked.length - 1].toLocaleString("en-US") : "";
+      return why(fill(like.text.none_gone, { month: like.latest, rank: last, last: s[2] }));
+    }
+    if (s[5]) return why(fill(like.text.none_before, { first: like.start }));
+    var age = s[3] - 1;
     function at(value, bounds) {
       var found = 0;
       bounds.forEach(function (low, i) {
@@ -233,13 +254,39 @@
         ? fill(range, { lo: lo, hi: (bounds[i + 1] - 1).toLocaleString("en-US") })
         : fill(open, { lo: lo });
     }
-    var rb = at(rank, b.ranks);
-    var ab = at(age, b.ages);
+    var rb = at(now, b.ranks), ab = at(age, b.ages);
+    var ranks = words(b.ranks, rb, b.text.rank_range, b.text.rank_open);
+    var ages = words(b.ages, ab, b.text.age_range, b.text.age_open);
     var c = b.cells[rb + "," + ab];
-    if (!c) return;
+    if (!c) return why(fill(like.text.none_few, { min: like.min, ranks: ranks, ages: ages }));
+    var other = rb === 0 ? b.ranks.length - 1 : 0;
+    var bars = [[fill(like.text.bar_this, { ranks: ranks, ages: ages }), c[0], "this"]];
+    var o = b.cells[other + "," + ab];
+    if (o) bars.push([fill(like.text.bar_band, { ranks: words(b.ranks, other, b.text.rank_range, b.text.rank_open) }), o[0]]);
+    var chance = rank && rank.chances[String(s[3])];
+    if (chance) bars.push([fill(like.text.bar_age, { months: age }), chance[0]]);
+    var top = Math.max.apply(null, bars.map(function (x) { return parseFloat(x[1]); }));
+    var list = slot("like-bars");
+    bars.forEach(function (x) {
+      var li = document.createElement("li");
+      if (x[2]) li.className = x[2];
+      li.innerHTML = '<span class="like-label"></span><span class="like-track" aria-hidden="true"><i></i></span>' +
+        '<span class="like-value"></span>';
+      li.querySelector(".like-label").textContent = x[0];
+      li.querySelector("i").style.width = Math.max((parseFloat(x[1]) / top) * 100, 0.6).toFixed(1) + "%";
+      li.querySelector(".like-value").textContent = x[1] + "%";
+      list.appendChild(li);
+    });
+    var q = slot("like-q");
+    q.querySelector(".like-num").textContent = c[0] + "%";
+    q.querySelector(".like-what").textContent = fill(like.text.what, { window: b.window });
+    q.hidden = false;
+    slot("like-bars-note").hidden = false;
+    var target = slot("rank-band");
     target.textContent = fill(b.text.asset, {
-      ranks: words(b.ranks, rb, b.text.rank_range, b.text.rank_open),
-      ages: words(b.ages, ab, b.text.age_range, b.text.age_open),
+      ranks: ranks,
+      ages: ages,
+      n: c[3],
       window: b.window,
       q: c[0] + "%",
       lo: c[1],

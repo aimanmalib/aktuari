@@ -315,7 +315,8 @@
     "born": "added {date}",
     "no_birth": "no date added",
     "rank": "rank\u00a0#{rank}\u00a0({month})",
-    "id": "id\u00a0{id}"
+    "id": "id\u00a0{id}",
+    "rate": "{q} left within {window} months at this rank and age"
   },
   "asset": {
     "cmc_id": "CoinMarketCap id {id}",
@@ -543,6 +544,20 @@
     "title": "No page at this address",
     "lede": "Aktuari has nothing here. The site shows the snapshot of {date}: search for an asset by symbol or name, or start from one of the pages below."
   },
+  "like": {
+    "title": "Coins like this one",
+    "title_named": "Coins like {name}",
+    "what": "of coins at this rank and age left the ranking within {window} months",
+    "bar_this": "Its rank and age: {ranks}, {ages}",
+    "bar_band": "{ranks}, same age",
+    "bar_age": "Any rank, ranked {months} months or more",
+    "note": "A base rate from past rankings, not a forecast.",
+    "bars_note": "The first bar is the rate for its rank and age, the one that applies here; the last bar leaves rank out, which is why the rank section below gives a different number.",
+    "none_never": "No rate for this one: it has not held a monthly rank since {first}, so it has no rank or age to compare.",
+    "none_gone": "No rate for this one: it is not in the latest monthly ranking ({month}), so it has no rank band today. Last ranked {rank} in {last}.",
+    "none_before": "No rate for this one: it was already ranked in the first monthly ranking ({first}), so how long it has been ranked is not known.",
+    "none_few": "No rate for this one: fewer than {min} different assets have held a rank in {ranks} after being ranked for {ages}."
+  },
   "bands": {
     "title": "Leaving the ranking within {window} months, by rank and age",
     "text": "Each cell takes every month in which an asset held a rank in that band and had been ranked for that long, and counts how often it left the ranking within the next {window} months: missing from the last {missing} monthly rankings of that window, the exit rule of the table above. The 95% interval counts each asset once, not each month, so it is wider than the number of months alone would give.",
@@ -552,7 +567,7 @@
     "rank_open": "#{lo} or lower",
     "age_range": "{lo}–{hi} months",
     "age_open": "{lo} months or more",
-    "asset": "Of assets ranked {ranks} that had been ranked for {ages}, {q} left the ranking within the next {window} months (95% interval {lo}–{hi}). {link}",
+    "asset": "Of assets ranked {ranks} that had been ranked for {ages} ({n} different assets), {q} left the ranking within the next {window} months (95% interval {lo}–{hi}). {link}",
     "asset_link": "Rank and age compared",
     "wf": "Walk-forward test, {first} to {last}: each year's rate in every cell was forecast from the rankings before that year began. {inside} of {cells} yearly rates fell inside the forecast's 95% interval; {below} came in lower and {above} higher.",
     "wf_lower": "Most came in lower: assets of the same rank and age left the ranking faster in earlier years than in later ones.",

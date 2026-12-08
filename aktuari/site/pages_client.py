@@ -13,7 +13,7 @@ import json
 
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import pages_lifetable, pages_rankbands, rankchart
+from aktuari.site import likethis, pages_lifetable, pages_rankbands, rankchart
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent
 
@@ -36,6 +36,18 @@ def _cells(by_status: dict[str, int]) -> str:
     return "".join(f"<i{MARKS[s]}></i>" for s in census_cells(by_status, order))
 
 
+def year_line(ctx: Context, birth: str | None) -> str:
+    """«{active} of the {n} assets CoinMarketCap added in {year} are active today ({share}).», or '' with no year."""
+    entry = _census_year(ctx, birth[:4]) if birth else None
+    if entry is None:
+        return ""
+    num = ctx.num
+    values = {"active": num(integer(entry["active"])), "n": num(integer(entry["n"])), "year": esc(entry["year"])}
+    if entry["share"] is not None:
+        return ctx.t("asset.year_line", share=ctx.num(percent(entry["share"])), **values)
+    return ctx.t("asset.year_line_few", **values)
+
+
 def year_section(ctx: Context, birth: str | None) -> str:
     """The asset's year added, as the census counts it: how many assets CoinMarketCap added that year are active,
     inactive and untracked today (PRD K6). Inactive comes second, with the note on what the label means."""
@@ -48,15 +60,7 @@ def year_section(ctx: Context, birth: str | None) -> str:
 </section>"""
     year = str(entry["year"])
     counts = entry["by_status"]
-    values = {
-        "active": ctx.num(integer(entry["active"])),
-        "n": ctx.num(integer(entry["n"])),
-        "year": esc(year),
-    }
-    if entry["share"] is not None:
-        line = t("asset.year_line", share=ctx.num(percent(entry["share"])), **values)
-    else:
-        line = t("asset.year_line_few", **values)
+    line = year_line(ctx, birth)
     keys = "".join(
         f'<span class="key"><i{MARKS[s]}></i>{t("home.census_" + s)} {ctx.num(integer(counts.get(s, 0)))}</span>'
         for s in MARKS
@@ -110,6 +114,7 @@ def _setup(ctx: Context) -> str:
         "life": pages_lifetable.client_data(ctx),
         "rank": rankchart.client_data(ctx),
         "bands": pages_rankbands.client_data(ctx),
+        "like": likethis.client_data(ctx),
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
@@ -143,9 +148,10 @@ def page(ctx: Context) -> str:
   <div data-isi="miss" hidden>{pages_assets.search_box(ctx)}</div>
 </section>
 <div class="client" data-isi="body" hidden>
-<div data-isi="year"></div>
+{likethis.client_shell(ctx)}
 {pages_lifetable.asset_section(ctx, "")}
 {rankchart.section(ctx, "")}
+<div data-isi="year"></div>
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{facts}</dl>

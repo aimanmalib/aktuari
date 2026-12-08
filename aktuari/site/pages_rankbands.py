@@ -3,8 +3,8 @@
 `aktuari.rank_hazard` computes the table from the life-table document's monthly ranks. This module shows it:
 - the section `id="rank-bands"` of `/jadual-hayat/`: rank band x age band, each cell's rate and 95% interval, and the
   walk-forward test in one sentence;
-- one sentence on the page of an asset ranked in the latest snapshot, from the cell of its rank and age today (no
-  sentence when that cell has no number or the asset's age is unknown);
+- one sentence on the page of an asset ranked in the latest snapshot, from the cell of its rank and age today, inside
+  the "Coins like this one" card (aktuari.site.likethis; no sentence when the cell has no number or the age is unknown);
 - the same table, formatted, for the client asset page (`/aset/?id=`), which writes the same sentence.
 
 The table is computed once per build and kept on the `Life` object.
@@ -71,6 +71,7 @@ def asset_line(ctx, rank: int, age_months: int) -> str:
         "bands.asset",
         ranks=rank_words(ctx, table, cell["band"]),
         ages=age_words(ctx, table, cell["age"]),
+        n=integer(cell["assets"]),
         window=integer(table["window_months"]),
         q=ctx.num(pct(cell["rate"]) + "%", anchor=RANKINGS_ANCHOR),
         lo=pct(cell["lo"]),
@@ -146,7 +147,11 @@ def client_data(ctx) -> dict | None:
         "ranks": table["rank_bands"],
         "ages": table["age_bands_months"],
         "window": table["window_months"],
-        "cells": {f"{r[0]},{r[1]}": [pct(r[5]), pct(r[6]), pct(r[7])] for r in table["cells"] if r[5] is not None},
+        "cells": {
+            f"{r[0]},{r[1]}": [pct(r[5]), pct(r[6]), pct(r[7]), integer(r[4])]
+            for r in table["cells"]
+            if r[5] is not None
+        },
         "href": ctx.href("lifetable", anchor=ANCHOR),
         "text": {
             k: t.raw(f"bands.{k}") for k in ("asset", "asset_link", "rank_range", "rank_open", "age_range", "age_open")

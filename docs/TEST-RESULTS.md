@@ -29,6 +29,25 @@ README.ms, FEEDBACK.md and the test table quote these numbers. 0 API calls.
 | Fate table | top 100 of 2014-07-01: 30 active, 47 inactive, 21 untracked, 2 no longer listed, 6 still in the top 100; top 100 of 2020-01-01: 75 active, 0 inactive, 25 untracked |
 | Recount (`tools/recompute.py`, release 1.1.24 section above) | 6,358 of 6,358 bodies match their receipts; 1,861 numbers, 0 differences |
 
+## Coins like this one card (release 1.1.33, 2026-12-08, ADR 0041)
+
+Command: `python3 -m aktuari bina` from the stored data (model, life table) with a catalogue cut to 105 assets, then
+`e2e/likethis.py <site> <shots> /aset/24478/ /aset/35336/ "/aset/?id=9" "/aset/?id=16" /` in Chromium 1440×900,
+WebKit iPhone 13 and WebKit 320 px, English and Malay: 30 checks, 0 failed. Card shown with "not a forecast" /
+"bukan ramalan" in every run, no horizontal overflow of the page or the card, no console errors. On asset pages the
+card starts inside the first screen (Pepe on iPhone 13: top 386 px of a 664 px viewport).
+
+| Page | Card |
+|---|---|
+| `/aset/24478/` Pepe, #1–#100, 24–47 months | 1.0% (322 different assets, 95% interval 0.3–2.8%); #5,001 or lower, same age 39%; any rank ranked 43 months or more 27% |
+| `/aset/35336/` OFFICIAL TRUMP, #101–#500, 12–23 months | 9.6% (1,982 different assets, 8.4–11%); #1–#100, same age 1.3%; any rank 29% |
+| `/aset/4195/` FTX Token, #101–#500, 48 months or more | 1.2% (491 different assets, 0.5–2.6%); #1–#100, same age 0.7%; any rank 15% |
+| `/aset/1/` Bitcoin | no rate: ranked in the first monthly ranking, so its age is not known |
+| `/aset/?id=9` (client page, untracked) | no rate: not in the latest ranking, last ranked #1,392 in 2020-02; year-added line |
+| `/` home hero | the Pepe card, titled "Coins like Pepe" |
+
+`make check`: 471 tests, OK, and the sample site builds in the same run.
+
 ## Rank-band table labels on phones (release 1.1.27, 2026-12-08)
 
 Command: a Playwright WebKit check of `/jadual-hayat/#rank-bands`, built from the stored data, at iPhone 13 and 320 px

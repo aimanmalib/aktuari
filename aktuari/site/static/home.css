@@ -309,7 +309,7 @@ body:has(.page-home) .colophon {
   .hero-text {
     display: contents;
   }
-  .hero-text > :not(h1, .finder, .examples) {
+  .hero-text > :not(h1, .finder, .examples, .like) {
     order: 2;
   }
   .hero .stage {
@@ -328,11 +328,14 @@ body:has(.page-home) .colophon {
   .examples {
     margin-bottom: calc(var(--jarak-unit) * 2.5);
   }
+  .hero .like {
+    margin: 0 0 calc(var(--jarak-unit) * 3);
+  }
 }
 @media (min-width: 960px) {
   .hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
+    align-items: start; /* the frames sit beside the headline; the card makes the text column the taller one */
     gap: calc(var(--jarak-unit) * 7);
     padding-block: calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 7);
   }

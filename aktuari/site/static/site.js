@@ -120,6 +120,8 @@
       var born = row[4] ? data.text.born.replace("{date}", row[4]) : data.text.no_birth;
       var where = row[6] > 0 ? data.text.rank.replace("{rank}", row[6]).replace("{month}", row[7]) : data.text.id;
       var facts = [born, data.chains[row[5]] || row[5], where.replace("{id}", row[0])];
+      // The share of assets at its rank and age that left within a year, as its card prints it (ADR 0041).
+      if (row[8]) facts.push(data.text.rate.replace("{q}", row[8] + "%").replace("{window}", data.window));
       meta.textContent = facts.join(" · ");
       var state = document.createElement("span");
       state.className = "status status-" + (data.status[row[3]] ? row[3] : "unknown");

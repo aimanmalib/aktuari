@@ -3,7 +3,8 @@
 Each entry is `[id, symbol, name, status, birth date or "", chain group key]`: what the result list needs to tell
 assets with the same symbol apart, and nothing else from the catalogue. With the life table, two more fields follow:
 the asset's rank in the latest monthly ranking and that month (`YYYY-MM`), or `0, ""` when it is not ranked in that
-month (never ranked, or no longer). The client orders results by them (ADR 0040).
+month (never ranked, or no longer). The client orders results by them (ADR 0040). A third follows: the share of assets
+at its rank and age that left the ranking within a year, as its card prints it (ADR 0041), or "".
 
 The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_bucket` ids, each row in
 `catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
@@ -20,27 +21,36 @@ import hashlib
 import json
 from pathlib import Path
 
-from aktuari import config
+from aktuari import config, rank_hazard
 from aktuari.catalogue import Assets
+from aktuari.site.pages_rankbands import pct
 
 
 def _text(rows: list[list]) -> str:
     return json.dumps({"rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def _rank_now(life, asset_id: int) -> list:
-    """[rank, YYYY-MM] in the latest ranked month, or [0, ""] when the asset is not in that month's ranking."""
+def _rank_now(life, asset_id: int, table: dict | None) -> list:
+    """[rank, YYYY-MM, rate] in the latest ranked month, or [0, "", ""] when the asset is not in that month's
+    ranking. The rate is its rank band x age cell (ADR 0041) as printed on its card, "" without a number."""
     facts = life.ranks.facts(asset_id)
     if facts is None or not facts["ranked_now"] or not facts["last_rank"]:
-        return [0, ""]
-    return [facts["last_rank"], facts["last_month"]]
+        return [0, "", ""]
+    spell = life.spell(asset_id)
+    cell = None
+    if table and spell and spell["state"] == "now" and not spell["before"]:
+        cell = rank_hazard.lookup(table, facts["last_rank"], spell["months"] - 1)
+    return [facts["last_rank"], facts["last_month"], pct(cell["rate"]) if cell else ""]
 
 
 def render(assets: Assets, life=None) -> dict[str, str]:
     """File key (a shard key, or `<id_dir>/<bucket>` for the id index) -> file text."""
     shards = assets.shards()
     if life is not None:
-        shards = {key: [row + _rank_now(life, row[0]) for row in rows] for key, rows in shards.items()}
+        if not hasattr(life, "rank_bands"):  # the same cached table as aktuari.site.pages_rankbands.found
+            life.rank_bands = rank_hazard.compute(life.doc, assets.cfg)
+        table = life.rank_bands
+        shards = {key: [row + _rank_now(life, row[0], table) for row in rows] for key, rows in shards.items()}
     files = {key: _text(rows) for key, rows in shards.items()}
     id_dir = config.get(assets.cfg, "search.id_dir")
     files.update({f"{id_dir}/{bucket}": _text(rows) for bucket, rows in assets.id_shards().items()})

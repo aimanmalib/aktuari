@@ -315,7 +315,8 @@
     "born": "ditambah {date}",
     "no_birth": "tiada tarikh ditambah",
     "rank": "kedudukan\u00a0#{rank}\u00a0({month})",
-    "id": "id\u00a0{id}"
+    "id": "id\u00a0{id}",
+    "rate": "{q} keluar dalam {window} bulan pada kedudukan dan umur ini"
   },
   "asset": {
     "cmc_id": "id CoinMarketCap {id}",
@@ -543,6 +544,20 @@
     "title": "Tiada halaman di alamat ini",
     "lede": "Aktuari tiada apa-apa di sini. Laman ini memaparkan snapshot {date}: cari aset ikut simbol atau nama, atau mula dari salah satu halaman di bawah."
   },
+  "like": {
+    "title": "Syiling seperti ini",
+    "title_named": "Syiling seperti {name}",
+    "what": "syiling pada kedudukan dan umur ini keluar daripada kedudukan dalam {window} bulan",
+    "bar_this": "Kedudukan dan umurnya: {ranks}, {ages}",
+    "bar_band": "{ranks}, umur sama",
+    "bar_age": "Mana-mana kedudukan, berkedudukan {months} bulan atau lebih",
+    "note": "Kadar asas daripada kedudukan lepas, bukan ramalan.",
+    "bars_note": "Bar pertama ialah kadar bagi kedudukan dan umurnya, yang terpakai di sini; bar terakhir tidak mengambil kira kedudukan, sebab itu bahagian kedudukan di bawah memberi angka lain.",
+    "none_never": "Tiada kadar untuk aset ini: ia tidak pernah berkedudukan dalam kedudukan bulanan sejak {first}, jadi tiada kedudukan atau umur untuk dibandingkan.",
+    "none_gone": "Tiada kadar untuk aset ini: ia tiada dalam kedudukan bulanan terkini ({month}), jadi tiada jalur kedudukan hari ini. Kali terakhir berkedudukan {rank} pada {last}.",
+    "none_before": "Tiada kadar untuk aset ini: ia sudah berkedudukan dalam kedudukan bulanan pertama ({first}), jadi tempoh ia berkedudukan tidak diketahui.",
+    "none_few": "Tiada kadar untuk aset ini: kurang daripada {min} aset berbeza pernah berkedudukan {ranks} selepas berkedudukan selama {ages}."
+  },
   "bands": {
     "title": "Keluar daripada kedudukan dalam {window} bulan, ikut kedudukan dan umur",
     "text": "Setiap sel mengambil setiap bulan aset memegang kedudukan dalam jalur itu dan sudah berkedudukan selama tempoh itu, lalu mengira berapa kerap ia keluar daripada kedudukan dalam {window} bulan berikutnya: tiada dalam {missing} kedudukan bulanan terakhir tetingkap itu, peraturan keluar jadual di atas. Selang 95% mengira setiap aset sekali, bukan setiap bulan, jadi ia lebih lebar daripada yang diberi bilangan bulan sahaja.",
@@ -552,7 +567,7 @@
     "rank_open": "#{lo} ke bawah",
     "age_range": "{lo}–{hi} bulan",
     "age_open": "{lo} bulan atau lebih",
-    "asset": "Daripada aset berkedudukan {ranks} yang sudah berkedudukan selama {ages}, {q} keluar daripada kedudukan dalam {window} bulan berikutnya (selang 95% {lo}–{hi}). {link}",
+    "asset": "Daripada aset berkedudukan {ranks} yang sudah berkedudukan selama {ages} ({n} aset berbeza), {q} keluar daripada kedudukan dalam {window} bulan berikutnya (selang 95% {lo}–{hi}). {link}",
     "asset_link": "Bandingan kedudukan dan umur",
     "wf": "Ujian ke hadapan, {first} hingga {last}: kadar setiap sel bagi setiap tahun diramal daripada kedudukan sebelum tahun itu bermula. {inside} daripada {cells} kadar tahunan jatuh dalam selang 95% ramalan; {below} lebih rendah dan {above} lebih tinggi.",
     "wf_lower": "Kebanyakannya lebih rendah: aset pada kedudukan dan umur yang sama keluar daripada kedudukan lebih cepat pada tahun-tahun awal berbanding tahun-tahun kemudian.",

@@ -101,9 +101,26 @@ class RankFieldsTest(unittest.TestCase):
                 2: {"last_rank": 900, "last_month": "2024-03", "ranked_now": False},
             }
         )
-        self.assertEqual(search_index._rank_now(life, 1), [43, "2026-12"])
-        self.assertEqual(search_index._rank_now(life, 2), [0, ""])
-        self.assertEqual(search_index._rank_now(life, 3), [0, ""])
+        life.spell = lambda asset_id: {"state": "now", "before": False, "months": 30}
+        self.assertEqual(search_index._rank_now(life, 1, None), [43, "2026-12", ""])
+        self.assertEqual(search_index._rank_now(life, 2, None), [0, "", ""])
+        self.assertEqual(search_index._rank_now(life, 3, None), [0, "", ""])
+
+    def test_rate_is_the_cell_of_the_rank_and_age_today(self):
+        # ADR 0041: the search result prints the card's rate. 30 rankings = 29 months since the first -> 12+ band.
+        life = type("Life", (), {})()
+        life.ranks = _Ranks({1: {"last_rank": 43, "last_month": "2026-12", "ranked_now": True}})
+        table = {
+            "rank_bands": [1, 101],
+            "age_bands_months": [0, 12],
+            "cells": [[0, 1, 900, 9, 40, 0.0102, 0.004, 0.03]],
+        }
+        life.spell = lambda asset_id: {"state": "now", "before": False, "months": 30}
+        self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", "1.0"])
+        life.spell = lambda asset_id: {"state": "now", "before": True, "months": 30}  # age unknown: no rate
+        self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", ""])
+        life.spell = lambda asset_id: {"state": "now", "before": False, "months": 5}  # cell without a number
+        self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", ""])
 
     def test_site_js_shows_no_bare_id_as_a_rank(self):
         self.assertNotIn('"#" + row[0]', SITE_JS.read_text(encoding="utf-8"))

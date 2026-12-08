@@ -10,12 +10,12 @@ from urllib.parse import quote
 from aktuari import config, recorded
 from aktuari import proof as proofmod
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import pages_client, pages_lifetable, rankchart
+from aktuari.site import likethis, pages_client, pages_lifetable, rankchart
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent, percent_range
 
 STATUSES = ("active", "inactive", "untracked")
-SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth", "rank", "id")
+SEARCH_TEXT = ("none", "found", "more", "loading", "failed", "born", "no_birth", "rank", "id", "rate")
 
 
 def status_badge(ctx: Context, status: str | None) -> str:
@@ -92,6 +92,7 @@ def search(ctx: Context) -> str:
         "asset": asset_href(ctx, "{id}"),
         "client": ctx.href("asset_client") + "?id={id}",
         "max": config.get(ctx.cfg, "search.max_results"),
+        "window": config.get(ctx.cfg, "rank_hazard.window_months"),
         "paged": sorted(ctx.assets.page_statuses),
         "chains": {k: _plain(v) for k, v in chains.items()},
         "status": {s: t.raw(f"asset.status_{s}") for s in STATUSES},
@@ -259,9 +260,10 @@ def asset(ctx: Context) -> str:
   <h1 id="a-title"><span class="sym">{esc(row["symbol"])}</span> <span class="name">{esc(row["name"])}</span></h1>
   <p class="lede">{t(lede_key)}</p>
 </section>
-{pages_client.year_section(ctx, row["birth"])}
+{likethis.card(ctx, row["id"], year_line=pages_client.year_line(ctx, row["birth"]))}
 {pages_lifetable.asset_section(ctx, row["id"])}
 {rankchart.section(ctx, row["id"])}
+{pages_client.year_section(ctx, row["birth"])}
 <section aria-labelledby="a-facts">
   <h2 id="a-facts">{t("asset.facts_title")}</h2>
   <dl class="defs facts">{_facts(ctx, row)}</dl>

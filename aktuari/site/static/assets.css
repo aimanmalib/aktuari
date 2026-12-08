@@ -172,7 +172,100 @@ h1 .sym {
   vertical-align: 0.05em;
 }
 
-/* The year strip every asset page leads with (ADR 0030): the home census at the scale of one year added, one square
+/* "Coins like this one" (ADR 0041), the first block of an asset page and of the home hero: one flat card (a border,
+   no shadow). The share that left is the inactive data colour, because leaving the ranking is what it counts; the
+   two references are neutral bars on the same scale, so the reader sees which rate applies and how far apart they are. */
+.like {
+  max-width: var(--measure);
+  margin-top: calc(var(--jarak-unit) * 3);
+  padding: calc(var(--jarak-unit) * 2.5) clamp(var(--jarak-unit) * 2, 4vw, var(--jarak-unit) * 3.5);
+  border: 1px solid var(--rule);
+  border-radius: var(--jejari);
+  background: var(--paper);
+}
+.like[hidden],
+.like [hidden] {
+  display: none;
+}
+.like h2 {
+  margin: 0 0 calc(var(--jarak-unit) * 1.5);
+}
+.like p {
+  margin: 0 0 calc(var(--jarak-unit) * 1.5);
+}
+.like-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(var(--jarak-unit) * 1.5);
+}
+.like-num {
+  font-size: clamp(2.75rem, 2rem + 3vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--inactive);
+}
+.like-what {
+  max-width: 26ch;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.like-bars {
+  display: grid;
+  gap: calc(var(--jarak-unit) * 1.25);
+  margin: 0 0 calc(var(--jarak-unit) * 2);
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+.like-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 0.5) calc(var(--jarak-unit) * 1.5);
+  margin: 0;
+}
+.like-label {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+.like-bars .this .like-label {
+  color: var(--ink);
+  font-weight: 550;
+}
+.like-track {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.like-track i {
+  display: block;
+  height: 100%;
+  background: var(--untracked);
+}
+.like-bars .this .like-track i {
+  background: var(--inactive);
+}
+.like-value {
+  min-width: 3.2em;
+  text-align: right;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.like-note {
+  font-size: 0.9rem;
+  color: var(--ink-3);
+}
+.like > :last-child {
+  margin-bottom: 0;
+}
+
+/* The year strip of every asset page (ADR 0030; under the card since ADR 0041): the home census at the scale of one year added, one square
    per percent of that year's assets in status order; untracked squares stay pale. Static: no fill animation here. */
 .year .year-line {
   font-size: 1.25rem;

@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.33] - 2026-12-08
+
+### Added
+
+- "Coins like this one" card (`aktuari/site/likethis.py`, ADR 0041), the first block after the title on every asset
+  page (static and `/aset/?id=`): the share of assets at the same rank band and age that left the ranking within
+  12 months, how many different assets that is and its 95% interval, two reference bars on the same scale (the top
+  100, or for a top 100 asset the lowest band, at the same age; any rank ranked as long), and "A base rate from
+  past rankings, not a forecast." Pepe: 1.0% (322 assets, 0.3–2.8%) against 39% for #5,001 or lower and 27% at any
+  rank; OFFICIAL TRUMP: 9.6%. An asset without a rate gets the reason and its year-added line.
+- The home page hero shows the card for `home.example_id` (Pepe) under the search examples.
+- Search results of assets ranked in the latest month show the same rate.
+- `e2e/likethis.py` checks the card in Chromium 1440 and WebKit (iPhone 13, 320 px), English and Malay.
+
+### Changed
+
+- The rank-band sentence moved from the rank section into the card, so one asset page no longer prints the
+  age-only and the rank-and-age rate without saying which applies. The year-added strip moved below the rank
+  section. `make check` runs 471 tests.
+
 ## [1.1.32] - 2026-12-08
 
 ### Added

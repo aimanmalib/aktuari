@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 from aktuari import config, i18n, rank_hazard
-from aktuari.site import build, pages_lifetable, pages_rankbands, rankchart
+from aktuari.site import build, likethis, pages_lifetable, pages_rankbands, rankchart
 from aktuari.site.context import Context
-from aktuari.site.fmt import Text
+from aktuari.site.fmt import Text, integer
 from tests.test_site import small, small_catalogue
 from tests.test_site_lifetable import load_life, text
 
@@ -112,15 +112,18 @@ class OnTheSite(unittest.TestCase):
         # Rank #1-#100 ranked for 48 months or more has too few different assets in the fixture.
         self.assertIsNone(rank_hazard.lookup(self.table, 50, 60))
         ctx, asset_id = self.add([50] * 61)
-        self.assertIn('<p class="rank-band" data-isi="rank-band"></p>', rankchart.section(ctx, asset_id))
+        card = likethis.card(ctx, asset_id)
+        self.assertNotIn('class="rank-band"', card)
+        self.assertIn("No rate for this one: fewer than 30 different assets", text(card))
+        self.assertNotIn('class="rank-band"', rankchart.section(ctx, asset_id))  # the card holds the sentence now
         if found := self.ranked_now(False):
-            self.assertIn('<p class="rank-band" data-isi="rank-band"></p>', self.read(f"aset/{found[0]}"))
+            self.assertNotIn('class="rank-band"', self.read(f"aset/{found[0]}"))
 
     def test_band_comes_from_the_rank_today_not_the_highest_rank(self):
         # An asset that entered at #21 and is #369 today, ranked for 40 months: the #101-#500 row, not #1-#100.
         ctx, asset_id = self.add([21] * 40 + [369])
         found = pages_rankbands.found(ctx)
-        line = text(rankchart.section(ctx, asset_id))
+        line = text(likethis.card(ctx, asset_id))
         today = rank_hazard.lookup(found, 369, 40)
         self.assertIsNotNone(today)
         self.assertIn("Of assets ranked #101–#500 that had been ranked for 24–47 months", line)
@@ -130,7 +133,7 @@ class OnTheSite(unittest.TestCase):
         # Ranked in 24 monthly snapshots = 23 months since the first one (12-23 band); 25 snapshots = 24 months.
         for snapshots, words in ((24, "ranked for 12–23 months"), (25, "ranked for 24–47 months")):
             ctx, asset_id = self.add([369] * snapshots)
-            line = text(rankchart.section(ctx, asset_id))
+            line = text(likethis.card(ctx, asset_id))
             self.assertIn(f"Of assets ranked #101–#500 that had been {words}", line)
 
     def test_row_labels_never_break_inside_a_rank(self):
@@ -158,7 +161,7 @@ class OnTheSite(unittest.TestCase):
         numbered = [c for c in self.table["cells"] if c[5] is not None]
         self.assertEqual(len(bands["cells"]), len(numbered))
         c = numbered[0]
-        self.assertEqual(bands["cells"][f"{c[0]},{c[1]}"], [pages_rankbands.pct(v) for v in c[5:8]])
+        self.assertEqual(bands["cells"][f"{c[0]},{c[1]}"], [*(pages_rankbands.pct(v) for v in c[5:8]), integer(c[4])])
         self.assertEqual((bands["ranks"], bands["ages"]), (self.table["rank_bands"], self.table["age_bands_months"]))
         self.assertEqual(bands["href"], "/jadual-hayat/#rank-bands")
         self.assertIn('data-isi="rank-band"', page)

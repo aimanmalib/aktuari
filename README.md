@@ -75,7 +75,8 @@ the snapshot of 7 December 2026, 19:00 UTC.
   (log-rank p < 0.0001); in 2022, 410 against 228.
 - **By rank and age:** of assets ranked #1–#100 in their first year in the ranking, 4.8% left it within the
   next 12 months (95% interval 3.6–6.4%); of those ranked #5,001 or lower, 57%. A walk-forward test, 2015 to 2025, puts
-  20 of 148 yearly rates inside the forecast's 95% interval; 117 came in lower (ADR 0038).
+  20 of 148 yearly rates inside the forecast's 95% interval; 117 came in lower (ADR 0038). Each asset page opens
+  with the rate for its own rank and age, or why it has none, next to two reference rates (ADR 0041).
 - **Census:** CoinMarketCap lists 39,422 assets: 7,754 active, 1,751 inactive and 29,917 untracked. 7,754 of the
   39,422 are active today: 19.7% (95% interval 19.3–20.1%).
 - **By year added:** for each year from 2014 to 2023, between 7.4% and 17.3% of that year's additions are active
@@ -199,7 +200,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 462 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 471 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |

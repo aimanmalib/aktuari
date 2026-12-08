@@ -9,7 +9,7 @@ import struct
 from pathlib import Path
 
 from aktuari import config
-from aktuari.site import pages_assets, pages_cohorts, pages_groups, pages_lifetable
+from aktuari.site import likethis, pages_assets, pages_cohorts, pages_groups, pages_lifetable
 from aktuari.site.context import Context
 from aktuari.site.fmt import esc, integer
 
@@ -137,8 +137,9 @@ def opening(ctx: Context) -> str:
         lede.insert(0, t("home.lede_census", census=census_headline(ctx)))
     if whole["share"] is not None:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
-    finder = pages_assets.search_box(ctx, label=t("home.question")) if ctx.assets is not None else ""
-    finder += pages_assets.examples(ctx) if ctx.assets is not None else ""
+    finder, a = "", pages_assets
+    if ctx.assets is not None:  # the search, its examples and the example asset's card (ADR 0041)
+        finder = a.search_box(ctx, label=t("home.question")) + a.examples(ctx) + likethis.home_card(ctx)
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
     glossary_link = f'<a href="{ctx.href("method", anchor="m-words")}">{t("home.glossary_link")}</a>'
     return f"""

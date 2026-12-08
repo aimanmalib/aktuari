@@ -55,6 +55,8 @@ waktu Malaysia, jadi angka di bawah berubah sedikit setiap hari. Angka ini dari 
 - Ikut kedudukan dan umur: daripada aset berkedudukan #1–#100 pada tahun pertama dalam kedudukan, 4.8% keluar dalam
   12 bulan berikutnya (selang 95% 3.6–6.4%); bagi yang berkedudukan #5,001 atau lebih rendah, 57%. Ujian ke hadapan,
   2015 hingga 2025, meletakkan 20 daripada 148 kadar tahunan dalam selang 95% ramalan; 117 lebih rendah (ADR 0038).
+  Setiap halaman aset bermula dengan kadar bagi kedudukan dan umurnya sendiri, atau sebab tiada kadar, di sebelah dua
+  kadar rujukan (ADR 0041).
 - Banci: CoinMarketCap menyenaraikan 39,422 aset: 7,754 aktif, 1,751 tidak aktif dan 29,917 tidak dijejak. 7,754
   daripada 39,422 aktif hari ini: 19.7% (selang 95% 19.3–20.1%).
 - Ikut tahun ditambah: bagi setiap tahun 2014 hingga 2023, antara 7.4% dan 17.3% aset yang ditambah tahun itu aktif
@@ -95,7 +97,7 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 462 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 471 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
 jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,861 angka dan 175 angka jadual hayat, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
