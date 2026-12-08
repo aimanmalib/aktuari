@@ -214,6 +214,14 @@
   stroke-width: 2;
 }
 .rank-facts,
-.rank-exit {
+.rank-exit,
+.rank-band {
   max-width: var(--measure);
+}
+/* Rank ranges break at the dash or a space, never inside a number, so the row labels stay readable at 320 px. */
+@media (max-width: 560px) {
+  .groups.rank-bands th[scope="row"] {
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
 }

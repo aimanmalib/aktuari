@@ -209,8 +209,47 @@
       slot("rank-exit").textContent = c
         ? fill(rank.text.exit, { months: s[3] - 1, window: rank.window, q: c[0] + "%", lo: c[1], hi: c[2] + "%" })
         : fill(rank.text.exit_few, { months: s[3] - 1, window: rank.window });
+      bandLine(series[series.length - 1], s[3] - 1);
     }
     section.hidden = false;
+  }
+
+  // Rank band x age (ADR 0039): the same sentence as aktuari.site.pages_rankbands.asset_line, from the cell of the
+  // asset's rank today and its months since the first ranking; nothing when that cell has no number.
+  function bandLine(rank, age) {
+    var b = data.bands;
+    var target = slot("rank-band");
+    if (!b || !target) return;
+    function at(value, bounds) {
+      var found = 0;
+      bounds.forEach(function (low, i) {
+        if (value >= low) found = i;
+      });
+      return found;
+    }
+    function words(bounds, i, range, open) {
+      var lo = bounds[i].toLocaleString("en-US");
+      return i + 1 < bounds.length
+        ? fill(range, { lo: lo, hi: (bounds[i + 1] - 1).toLocaleString("en-US") })
+        : fill(open, { lo: lo });
+    }
+    var rb = at(rank, b.ranks);
+    var ab = at(age, b.ages);
+    var c = b.cells[rb + "," + ab];
+    if (!c) return;
+    target.textContent = fill(b.text.asset, {
+      ranks: words(b.ranks, rb, b.text.rank_range, b.text.rank_open),
+      ages: words(b.ages, ab, b.text.age_range, b.text.age_open),
+      window: b.window,
+      q: c[0] + "%",
+      lo: c[1],
+      hi: c[2] + "%",
+      link: "",
+    }).trim() + " ";
+    var a = document.createElement("a");
+    a.href = b.href;
+    a.textContent = b.text.asset_link;
+    target.appendChild(a);
   }
 
   fetch(data.index.replace("{bucket}", Math.floor(id / data.bucket)))

@@ -5,7 +5,7 @@ Measured numbers only, including the ones below target. Each section names the c
 ## Rank-band hazard: leaving the ranking within a year by rank and age (release 1.1.25, 2026-12-08, ADR 0038)
 
 Command: `python3 -m aktuari.rank_hazard data/lifetable.json` on the host (the life table read from the stored monthly
-rankings 2013-05..2026-12; 0 API calls). `make check` on the host: 447 tests, OK, and the sample site builds in the
+rankings 2013-05..2026-12; 0 API calls). `make check` on the host: 455 tests, OK, and the sample site builds in the
 same run.
 
 One observation = one asset in one monthly snapshot where it is ranked; it left when it is missing from the last 3 of

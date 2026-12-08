@@ -13,7 +13,7 @@ import json
 
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import pages_lifetable, rankchart
+from aktuari.site import pages_lifetable, pages_rankbands, rankchart
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent
 
@@ -109,6 +109,7 @@ def _setup(ctx: Context) -> str:
         "date": ctx.model["snapshot_at"][:10],
         "life": pages_lifetable.client_data(ctx),
         "rank": rankchart.client_data(ctx),
+        "bands": pages_rankbands.client_data(ctx),
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 

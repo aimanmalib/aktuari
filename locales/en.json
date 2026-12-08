@@ -540,5 +540,20 @@
   "notfound": {
     "title": "No page at this address",
     "lede": "Aktuari has nothing here. The site shows the snapshot of {date}: search for an asset by symbol or name, or start from one of the pages below."
+  },
+  "bands": {
+    "title": "Leaving the ranking within {window} months, by rank and age",
+    "text": "Each cell takes every month in which an asset held a rank in that band and had been ranked for that long, and counts how often it left the ranking within the next {window} months: missing from the last {missing} monthly rankings of that window, the exit rule of the table above. The 95% interval counts each asset once, not each month, so it is wider than the number of months alone would give.",
+    "col_rank": "Rank",
+    "too_few": "too few",
+    "rank_range": "#{lo}–#{hi}",
+    "rank_open": "#{lo} or lower",
+    "age_range": "{lo}–{hi} months",
+    "age_open": "{lo} months or more",
+    "asset": "Of assets ranked {ranks} that had been ranked for {ages}, {q} left the ranking within the next {window} months (95% interval {lo}–{hi}). {link}",
+    "asset_link": "Rank and age compared",
+    "wf": "Walk-forward test, {first} to {last}: each year's rate in every cell was forecast from the rankings before that year began. {inside} of {cells} yearly rates fell inside the forecast's 95% interval; {below} came in lower and {above} higher.",
+    "wf_lower": "Most came in lower: assets of the same rank and age left the ranking faster in earlier years than in later ones.",
+    "caption": "Age = months since the first ranked month, at the month of each observation. A cell with fewer than {min} different assets gets no number. Source: {link}."
   }
 }

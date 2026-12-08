@@ -1,0 +1,145 @@
+"""Leaving the ranking within a year by rank band and age, on the site (ADR 0038, ADR 0039).
+
+`aktuari.rank_hazard` computes the table from the life-table document's monthly ranks. This module shows it:
+- the section `id="rank-bands"` of `/jadual-hayat/`: rank band x age band, each cell's rate and 95% interval, and the
+  walk-forward test in one sentence;
+- one sentence on the page of an asset ranked in the latest snapshot, from the cell of its rank and age today (no
+  sentence when that cell has no number or the asset's age is unknown);
+- the same table, formatted, for the client asset page (`/aset/?id=`), which writes the same sentence.
+
+The table is computed once per build and kept on the `Life` object.
+"""
+
+from __future__ import annotations
+
+from aktuari import config, rank_hazard
+from aktuari.site.context import RANKINGS_ANCHOR
+from aktuari.site.fmt import esc, integer
+
+ANCHOR = "rank-bands"
+
+
+def found(ctx) -> dict | None:
+    """The rank-band table of this build, or None without a life table or monthly ranks."""
+    life = ctx.life
+    if life is None:
+        return None
+    if not hasattr(life, "rank_bands"):
+        life.rank_bands = rank_hazard.compute(life.doc, ctx.cfg)
+    return life.rank_bands
+
+
+def pct(value: float) -> str:
+    """A rate in percent: one decimal below 10%, whole numbers above, so a small rate keeps its size."""
+    percent = value * 100
+    return f"{percent:.1f}" if round(percent, 1) < 10 else f"{percent:.0f}"
+
+
+def rank_words(ctx, table: dict, band: int) -> str:
+    bounds = table["rank_bands"]
+    low = f"{integer(bounds[band])}"
+    if band + 1 < len(bounds):
+        return ctx.t("bands.rank_range", lo=low, hi=integer(bounds[band + 1] - 1))
+    return ctx.t("bands.rank_open", lo=low)
+
+
+def age_words(ctx, table: dict, band: int) -> str:
+    bounds = table["age_bands_months"]
+    if band + 1 < len(bounds):
+        return ctx.t("bands.age_range", lo=integer(bounds[band]), hi=integer(bounds[band + 1] - 1))
+    return ctx.t("bands.age_open", lo=integer(bounds[band]))
+
+
+def asset_line(ctx, rank: int, age_months: int) -> str:
+    """The sentence for an asset ranked `rank` today and ranked for `age_months` months (today minus its first
+    ranked month); empty when its cell has no number."""
+    table = found(ctx)
+    cell = rank_hazard.lookup(table, rank, age_months) if table else None
+    if cell is None:
+        return ""
+    link = f'<a href="{ctx.href("lifetable", anchor=ANCHOR)}">{ctx.t("bands.asset_link")}</a>'
+    return ctx.t(
+        "bands.asset",
+        ranks=rank_words(ctx, table, cell["band"]),
+        ages=age_words(ctx, table, cell["age"]),
+        window=integer(table["window_months"]),
+        q=ctx.num(pct(cell["rate"]) + "%", anchor=RANKINGS_ANCHOR),
+        lo=pct(cell["lo"]),
+        hi=pct(cell["hi"]) + "%",
+        link=link,
+    )
+
+
+def _cells(table: dict) -> dict[tuple[int, int], list]:
+    return {(row[0], row[1]): row for row in table["cells"]}
+
+
+def section(ctx) -> str:
+    """The section `id="rank-bands"` of `/jadual-hayat/`; empty without monthly ranks."""
+    from aktuari.site.pages_lifetable import _num, _source
+
+    table = found(ctx)
+    if table is None:
+        return ""
+    t, by_key = ctx.t, _cells(table)
+    ages = range(len(table["age_bands_months"]))
+    head = f'<th scope="col">{t("bands.col_rank")}</th>' + "".join(
+        f'<th scope="col">{age_words(ctx, table, a)}</th>' for a in ages
+    )
+
+    def cell(row: list | None) -> str:
+        if row is None or row[5] is None:
+            return f'<td><span class="muted">{t("bands.too_few")}</span></td>'
+        return f"<td>{pct(row[5])}% <small>{pct(row[6])}–{pct(row[7])}</small></td>"
+
+    rows = "".join(
+        f'<tr><th scope="row">{rank_words(ctx, table, b)}</th>'
+        + "".join(cell(by_key.get((b, a))) for a in ages)
+        + "</tr>"
+        for b in range(len(table["rank_bands"]))
+    )
+    window = integer(table["window_months"])
+    test = table["backtest"]
+    verdict = ""
+    if test:
+        years = [y["year"] for y in test["years"]]
+        verdict = t(
+            "bands.wf",
+            first=esc(years[0]),
+            last=esc(years[-1]),
+            inside=_num(ctx, integer(test["inside"])),
+            cells=_num(ctx, integer(test["cells"])),
+            below=integer(test["below"]),
+            above=integer(test["above"]),
+        )
+        if test["below"] > test["inside"] + test["above"]:
+            verdict += " " + t("bands.wf_lower")
+    least = integer(config.get(ctx.cfg, "rank_hazard.min_assets"))
+    return f"""
+<section aria-labelledby="{ANCHOR}">
+  <h2 id="{ANCHOR}">{t("bands.title", window=window)}</h2>
+  <p>{t("bands.text", window=window, missing=integer(config.get(ctx.cfg, "life_table.exit_after_missing")))}</p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="{ANCHOR}">
+  <table class="groups rank-bands" aria-describedby="l-bands-note"><thead><tr>{head}</tr></thead>
+  <tbody>{rows}</tbody></table></div>
+  {f"<p>{verdict}</p>" if verdict else ""}
+  <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>
+</section>"""
+
+
+def client_data(ctx) -> dict | None:
+    """What the client asset page needs to write the same sentence: bounds, formatted rates, texts."""
+    table = found(ctx)
+    if table is None:
+        return None
+    t = ctx.t
+    return {
+        "ranks": table["rank_bands"],
+        "ages": table["age_bands_months"],
+        "window": table["window_months"],
+        "cells": {f"{r[0]},{r[1]}": [pct(r[5]), pct(r[6]), pct(r[7])] for r in table["cells"] if r[5] is not None},
+        "href": ctx.href("lifetable", anchor=ANCHOR),
+        "text": {
+            k: t.raw(f"bands.{k}") for k in ("asset", "asset_link", "rank_range", "rank_open", "age_range", "age_open")
+        },
+    }

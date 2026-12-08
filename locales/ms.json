@@ -540,5 +540,20 @@
   "notfound": {
     "title": "Tiada halaman di alamat ini",
     "lede": "Aktuari tiada apa-apa di sini. Laman ini memaparkan snapshot {date}: cari aset ikut simbol atau nama, atau mula dari salah satu halaman di bawah."
+  },
+  "bands": {
+    "title": "Keluar daripada kedudukan dalam {window} bulan, ikut kedudukan dan umur",
+    "text": "Setiap sel mengambil setiap bulan aset memegang kedudukan dalam jalur itu dan sudah berkedudukan selama tempoh itu, lalu mengira berapa kerap ia keluar daripada kedudukan dalam {window} bulan berikutnya: tiada dalam {missing} kedudukan bulanan terakhir tetingkap itu, peraturan keluar jadual di atas. Selang 95% mengira setiap aset sekali, bukan setiap bulan, jadi ia lebih lebar daripada yang diberi bilangan bulan sahaja.",
+    "col_rank": "Kedudukan",
+    "too_few": "terlalu sedikit",
+    "rank_range": "#{lo}–#{hi}",
+    "rank_open": "#{lo} ke bawah",
+    "age_range": "{lo}–{hi} bulan",
+    "age_open": "{lo} bulan atau lebih",
+    "asset": "Daripada aset berkedudukan {ranks} yang sudah berkedudukan selama {ages}, {q} keluar daripada kedudukan dalam {window} bulan berikutnya (selang 95% {lo}–{hi}). {link}",
+    "asset_link": "Bandingan kedudukan dan umur",
+    "wf": "Ujian ke hadapan, {first} hingga {last}: kadar setiap sel bagi setiap tahun diramal daripada kedudukan sebelum tahun itu bermula. {inside} daripada {cells} kadar tahunan jatuh dalam selang 95% ramalan; {below} lebih rendah dan {above} lebih tinggi.",
+    "wf_lower": "Kebanyakannya lebih rendah: aset pada kedudukan dan umur yang sama keluar daripada kedudukan lebih cepat pada tahun-tahun awal berbanding tahun-tahun kemudian.",
+    "caption": "Umur = bulan sejak bulan pertama berkedudukan, pada bulan setiap pemerhatian. Sel dengan kurang daripada {min} aset berbeza tidak diberi angka. Sumber: {link}."
   }
 }

@@ -8,7 +8,7 @@ age, chains compared within an entry year, and how many assets of each status to
 from __future__ import annotations
 
 from aktuari import config, lifetable_backtest, rank_history
-from aktuari.site import lifechart
+from aktuari.site import lifechart, pages_rankbands
 from aktuari.site.context import RANKINGS_ANCHOR, Context
 from aktuari.site.fmt import esc, integer
 
@@ -318,7 +318,7 @@ def page(ctx: Context) -> str:
   <h2 id="l-hazard">{t("life.hazard_title")}</h2>
   <p>{t("life.hazard_text")}</p>
   {hazard(ctx)}
-</section>{lifetable_backtest.section(ctx)}
+</section>{lifetable_backtest.section(ctx)}{pages_rankbands.section(ctx)}
 <p class="caption">{t("life.limits", date=esc(doc["dates"][-1]), link=_source(ctx))}</p>
 """
 

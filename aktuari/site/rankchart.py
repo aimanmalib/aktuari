@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 
 from aktuari import config
+from aktuari.site import pages_rankbands
 from aktuari.site.context import RANKINGS_ANCHOR, Context
 from aktuari.site.fmt import esc, integer
 
@@ -172,7 +173,9 @@ def section(ctx: Context, asset_id: int | str) -> str:
     first, series = found if found else (0, [])
     facts = ctx.life.ranks.facts(int(asset_id)) if found else None
     spell = ctx.life.spell(int(asset_id)) if found else None
-    exit_line = chance_words(ctx, spell["months"]) if spell and spell["state"] == "now" and not spell["before"] else ""
+    known_now = spell and spell["state"] == "now" and not spell["before"]
+    exit_line = chance_words(ctx, spell["months"]) if known_now else ""
+    band_line = pages_rankbands.asset_line(ctx, facts["last_rank"], spell["months"] - 1) if known_now else ""
     chart = frame_svg(ctx, marks(ctx, first, series) if found else "")
     hidden = "" if found else " hidden"
     source = f'<a href="{ctx.href("receipts", anchor=RANKINGS_ANCHOR)}">{t("rank.source")}</a>'
@@ -182,6 +185,7 @@ def section(ctx: Context, asset_id: int | str) -> str:
   <p class="rank-facts" data-isi="rank-facts">{facts_text(ctx, facts) if facts else ""}</p>
   <figure class="rank-figure">{chart}</figure>
   <p class="rank-exit" data-isi="rank-exit">{exit_line}</p>
+  <p class="rank-band" data-isi="rank-band">{band_line}</p>
   <p class="caption">{t("rank.caption", link=source)}</p>
 </section>"""
 

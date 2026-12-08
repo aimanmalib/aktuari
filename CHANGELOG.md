@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.26] - 2026-12-08
+
+### Added
+
+- The life table page has a new section, "Leaving the ranking within 12 months, by rank and age" (`#rank-bands`,
+  ADR 0039): the ADR 0038 table with each cell's 95% interval, and the walk-forward test in one sentence (20 of 148
+  yearly rates inside the forecast's interval; most came in lower).
+- Asset pages of assets ranked now add one sentence from the cell of their rank today and their months in the
+  ranking, for example FTX Token: of assets ranked #101–#500 that had been ranked for 48 months or more, 1.2% left
+  the ranking within the next 12 months (95% interval 0.5–2.6%). The client asset page writes the same sentence.
+
 ## [1.1.25] - 2026-12-08
 
 ### Added
