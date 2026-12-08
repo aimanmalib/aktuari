@@ -2,6 +2,55 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Rank-band hazard: leaving the ranking within a year by rank and age (release 1.1.25, 2026-12-08, ADR 0038)
+
+Command: `python3 -m aktuari.rank_hazard data/lifetable.json` on the host (the life table read from the stored monthly
+rankings 2013-05..2026-12; 0 API calls). `make check` on the host: 447 tests, OK, and the sample site builds in the
+same run.
+
+One observation = one asset in one monthly snapshot where it is ranked; it left when it is missing from the last 3 of
+the 12 snapshots after it. 635,723 observations of 32,048 assets (snapshots 2013-06 to 2025-12), 181,223 followed by
+leaving within 12 months. Each cell: share of observations that left, 95% Wilson interval with n = different assets
+(conservative), and that number of different assets.
+
+| Rank at the snapshot | ranked 0–11 months | ranked 12–23 months | ranked 24–47 months | ranked 48+ months |
+| --- | --- | --- | --- | --- |
+| #1–#100 | 4.8% (3.6–6.4) · 917 | 1.3% (0.6–2.8) · 454 | 1.0% (0.3–2.8) · 322 | 0.7% (0.1–4.0) · 130 |
+| #101–#500 | 14.3% (13.2–15.5) · 3,520 | 9.6% (8.4–11.0) · 1,982 | 4.9% (3.9–6.2) · 1,328 | 1.2% (0.5–2.6) · 491 |
+| #501–#1000 | 12.3% (11.3–13.3) · 3,880 | 8.8% (7.7–10.0) · 2,391 | 8.5% (7.3–9.8) · 1,901 | 6.1% (4.6–8.1) · 768 |
+| #1001–#2500 | 15.8% (14.9–16.7) · 6,583 | 20.6% (19.4–21.9) · 4,057 | 18.5% (17.3–19.9) · 3,442 | 16.5% (14.8–18.3) · 1,775 |
+| #2501–#5000 | 23.1% (22.5–23.7) · 18,237 | 19.9% (18.8–21.0) · 5,472 | 23.8% (22.4–25.3) · 3,265 | 26.2% (24.0–28.6) · 1,377 |
+| #5001 and lower | 57.4% (56.7–58.1) · 20,538 | 46.1% (45.1–47.1) · 9,022 | 39.5% (38.1–40.9) · 4,586 | 30.7% (28.4–33.0) · 1,536 |
+
+FTX Token (id 4195) in July 2022: rank #21, ranked for 35 months, so the cell #1–#100, 24–47 months: 1.0% (0.3–2.8).
+
+Walk-forward: each year's cell rates forecast only from observations whose 12-month window ended before that year,
+compared with the observations made in that year (cells with at least 30 different assets on both sides).
+
+| Year | Seen up to | Cells scored | Below the band | Inside | Above |
+| --- | --- | --- | --- | --- | --- |
+| 2015 | 2014-12 | 1 | 0 | 1 | 0 |
+| 2016 | 2015-12 | 3 | 1 | 1 | 1 |
+| 2017 | 2016-12 | 7 | 5 | 2 | 0 |
+| 2018 | 2017-12 | 9 | 9 | 0 | 0 |
+| 2019 | 2018-12 | 12 | 12 | 0 | 0 |
+| 2020 | 2019-12 | 15 | 13 | 2 | 0 |
+| 2021 | 2020-12 | 15 | 14 | 1 | 0 |
+| 2022 | 2021-12 | 17 | 16 | 1 | 0 |
+| 2023 | 2022-12 | 22 | 16 | 6 | 0 |
+| 2024 | 2023-12 | 23 | 16 | 3 | 4 |
+| 2025 | 2024-12 | 24 | 15 | 3 | 6 |
+| All | | 148 | 117 | 20 | 11 |
+
+20 of 148 rates fell inside the forecast's 95% band. The rates from earlier years did not hold; mostly fewer assets
+left than the earlier years suggested.
+
+| Check | Result |
+| --- | --- |
+| `tests/test_rank_hazard.py` (11 tests; FTX Token shape 4195 counted by hand, a gap closed by month 12, unknown outcomes left out, interval by different assets) | OK |
+| Leak check: the forecast read with every snapshot (no cut) | `test_the_forecast_for_a_year_reads_nothing_from_that_year_or_later` fails |
+| Exit rule changed to "missing from all 12 next snapshots" | 4 tests fail |
+
 ## Tag coverage and findings without the no-tag group (release 1.1.24, 2026-12-08, ADR 0037)
 
 Command: `make check` on the host: 436 tests, OK, and the sample site builds in the same run. Live numbers from

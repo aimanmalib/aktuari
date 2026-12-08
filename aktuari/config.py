@@ -199,6 +199,10 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "life_table.compare.p_max": float,
     "life_table.compare.skip_groups": list,
     "life_table.backtest.months": int,
+    "rank_hazard.window_months": int,
+    "rank_hazard.rank_bands": list,
+    "rank_hazard.age_bands_months": list,
+    "rank_hazard.min_assets": int,
     "rank_chart.max_rank": int,
     "rank_chart.rank_ticks": list,
     "rank_chart.exit_window_months": int,
@@ -299,6 +303,9 @@ def validate(cfg: dict) -> list[str]:
             except ValueError:
                 errors.append(f"{dotted}: not a network: {text}")
     errors += _site_errors(cfg)
+    from aktuari import rank_hazard  # imports this module; loaded here to avoid an import cycle
+
+    errors += rank_hazard.config_errors(cfg)
     if len(get(cfg, "fixtures.keyless")) > get(cfg, "api.keyless_max_calls_per_run"):
         errors.append("fixtures.keyless lists more calls than api.keyless_max_calls_per_run allows")
     return errors

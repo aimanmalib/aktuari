@@ -309,6 +309,13 @@
       "months": 24
     }
   },
+  "rank_hazard": {
+    "note": "Leaving the ranking within window_months, by rank band and age (ADR 0038). One observation = one asset in one monthly snapshot where it is ranked; rank_bands and age_bands_months are lower bounds (the last band is open); age = months since its first ranked month. Leaving uses the life table's exit rule. The 95% Wilson interval uses n = different assets in the cell (not observations); a cell with fewer than min_assets different assets gets no number. Read from the life-table document's ranks part; no API call.",
+    "window_months": 12,
+    "rank_bands": [1, 101, 501, 1001, 2501, 5001],
+    "age_bands_months": [0, 12, 24, 48],
+    "min_assets": 30
+  },
   "rank_chart": {
     "note": "Each asset page draws its monthly rank (ADR 0034) on one shared timeline, from the first to the last monthly snapshot, with the rank on a log scale from 1 (top) to max_rank (no rank in the stored snapshots is above it). rank_ticks are the gridlines. exit_window_months is the window of the chance that an asset ranked as long leaves the ranking. Read from the life-table document's ranks part; no API call.",
     "max_rank": 20000,

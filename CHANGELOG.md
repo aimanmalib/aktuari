@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.25] - 2026-12-08
+
+### Added
+
+- `aktuari/rank_hazard.py` (ADR 0038): from the stored monthly rankings, the share of assets that left the ranking
+  within the next 12 months, by rank band and by months in the ranking, with a 95% Wilson interval over different
+  assets, and a walk-forward test per year (20 of 148 rates inside the forecast's band). Bands in config
+  `rank_hazard`. No page change yet; numbers in `docs/TEST-RESULTS.md`, "Rank-band hazard".
+
 ## [1.1.24] - 2026-12-08
 
 ### Changed
