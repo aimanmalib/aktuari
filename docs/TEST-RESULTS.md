@@ -76,6 +76,29 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## List check /semak/ (release 1.1.47, 2026-12-08, ADR 0048)
+
+`/semak/` matches up to 20 symbols or CoinMarketCap ids in the browser against the static search index and prints,
+per line, the CoinMarketCap status, the latest monthly rank and the rate the coin's "Coins like this one" card prints.
+0 API calls. Preview built from the live model and life table (2026-12-08) with a catalogue cut to nine symbols;
+entries `BTC, ETH, PEPE, TRUMP, LUNA, 1027, NOPEXYZ`:
+
+| Entry | Matched | Latest rank | Left within 12 months, coins like it |
+|---|---|---|---|
+| BTC | Bitcoin (id 1) | #1 (2026-12) | no rate: ranked in the first monthly ranking |
+| ETH | Ethereum (id 1027) | #2 (2026-12) | 0.7% |
+| PEPE | Pepe (id 24478) | #43 (2026-12) | 1.0% |
+| TRUMP | OFFICIAL TRUMP (id 35336) | #105 (2026-12) | 9.6% |
+| LUNA | Terra (id 20314) | #638 (2026-12) | 6.1% |
+| 1027 | Ethereum, by id | #2 (2026-12) | 0.7% |
+| NOPEXYZ | not found | | |
+
+`tests/test_portfolio.py`: 9 tests (page and setup in EN and MS, example list from config, index rank fields, home
+link, no page without the life table, no advice words, and `pick` run under Node on the frozen search-order rows).
+`make check`: 524 tests, OK. `e2e/portfolio.py` on the preview: 10 of 10 runs OK (Chromium 1440 light; WebKit
+iPhone 13 and WebKit 320 px, light and dark; EN and MS): every line links to the expected id, the list is kept in the
+address, no horizontal overflow, no console error.
+
 ## Fate chart: still in today's top 100 (release 1.1.44, 2026-12-08, ADR 0047)
 
 `/nasib/` built from the live model (`state/data/model.json`, 37 snapshots): every bar carries a `still-top` band,

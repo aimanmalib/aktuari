@@ -139,7 +139,9 @@ def opening(ctx: Context) -> str:
         lede.append(t("home.lede_active", value=pages_cohorts.share_text(ctx, whole)))
     finder, a = "", pages_assets
     if ctx.assets is not None:  # the search, its examples and the example asset's card (ADR 0041)
-        finder = a.search_box(ctx, label=t("home.question")) + a.examples(ctx) + likethis.home_card(ctx)
+        many = f'<p class="pf-link"><a href="{ctx.href("portfolio")}">{t("home.portfolio_link")}</a></p>'
+        many = many if "portfolio" in ctx.built else ""  # the list check (ADR 0048)
+        finder = a.search_box(ctx, label=t("home.question")) + a.examples(ctx) + many + likethis.home_card(ctx)
     method_link = f'<a href="{ctx.href("method")}">{t("home.method_link")}</a>'
     glossary_link = f'<a href="{ctx.href("method", anchor="m-words")}">{t("home.glossary_link")}</a>'
     return f"""

@@ -195,6 +195,11 @@
     "id_dir": "id",
     "id_bucket": 500
   },
+  "portfolio": {
+    "note": "The list check at /semak/ (ADR 0048): at most max_items symbols or CoinMarketCap ids per check; example = the list behind the page's example link and the empty field's hint.",
+    "max_items": 20,
+    "example": ["BTC", "ETH", "PEPE", "TRUMP", "LUNA"]
+  },
   "share": {
     "birth_field": "date_added",
     "inactive_status": "inactive",

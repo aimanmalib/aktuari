@@ -13,6 +13,7 @@ from aktuari.site import (
     pages_home,
     pages_lifetable,
     pages_notfound,
+    pages_portfolio,
     pages_receipts,
     pages_symbols,
 )
@@ -135,6 +136,7 @@ PAGES = {
     "method": method,
     "symbols": pages_symbols.symbols,
     "lifetable": pages_lifetable.page,
+    "portfolio": pages_portfolio.page,
     "receipts": pages_receipts.receipts,
     "feedback": pages_fate.feedback,
     "notfound": pages_notfound.page,
@@ -163,6 +165,8 @@ def instances(document: dict, assets: Assets | None = None, life: object | None 
             out += [(page, slug) for slug in pages_cohorts.instances(document)]
         elif page == "lifetable":
             out += [(page, "")] if life is not None else []
+        elif page == "portfolio":  # reads the search index's rank fields (ADR 0048)
+            out += [(page, "")] if life is not None and assets else []
         elif page == "finding":
             out += [(page, f["id"]) for f in document["findings"]]
         elif "{slug}" not in path:

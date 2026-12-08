@@ -1,0 +1,175 @@
+/* Aktuari list check, /semak/ (ADR 0048): a ruled entry field for the list, then one ledger line per coin. The rate
+   bar is the "Coins like this one" bar (assets.css .like-track), scaled to the highest rate in the list, so the lines
+   compare at a glance. Tokens: base.css. */
+
+.pf-form {
+  max-width: var(--measure);
+  margin-top: calc(var(--jarak-unit) * 2);
+}
+.pf-form label {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: calc(var(--jarak-unit) * 0.5);
+}
+.pf-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  font-family: var(--fon-mono);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: var(--jejari) var(--jejari) 0 0;
+  padding: calc(var(--jarak-unit) * 1) calc(var(--jarak-unit) * 1.5);
+}
+.pf-form textarea::placeholder {
+  color: var(--ink-3);
+}
+.pf-form textarea:focus-visible {
+  outline: none;
+  border-bottom-color: var(--active);
+}
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 1.5) calc(var(--jarak-unit) * 3);
+  margin: calc(var(--jarak-unit) * 2) 0 0;
+}
+.pf-actions .button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pf-scroll[hidden] {
+  display: none;
+}
+.pf-table {
+  border-top: 2px solid var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.pf-table thead th {
+  color: var(--ink-2);
+  vertical-align: bottom;
+}
+.pf-table .pf-rate {
+  width: 40%;
+}
+.pf-asset .head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  text-decoration: none;
+}
+.pf-asset .sym {
+  font-weight: 700;
+}
+.pf-asset .head:hover .name {
+  text-decoration: underline;
+}
+.pf-more {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+td.pf-rate {
+  min-width: 11rem;
+}
+.pf-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--jarak-unit) * 1.5);
+}
+.pf-rate .like-track {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.pf-rate .like-track i {
+  display: block;
+  height: 100%;
+  background: var(--inactive);
+}
+.pf-rate .like-value {
+  min-width: 3.2em;
+  text-align: right;
+  font-weight: 600;
+}
+.pf-why {
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+.pf-missing .sym {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.pf-note {
+  max-width: var(--measure);
+}
+
+/* Phones: each coin becomes a short block (name; status and rank; the rate with its heading), no sideways scroll. */
+@media (max-width: 600px) {
+  .pf-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .pf-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc(var(--jarak-unit) * 0.5) calc(var(--jarak-unit) * 1.5);
+    padding: calc(var(--jarak-unit) * 1.5) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pf-table td {
+    padding: 0;
+    border: 0;
+  }
+  .pf-table .pf-asset,
+  .pf-table td.pf-rate,
+  .pf-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .pf-table .pf-rank {
+    text-align: right;
+  }
+  .pf-table .pf-rate {
+    width: auto;
+    min-width: 0;
+  }
+  td.pf-rate::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: calc(var(--jarak-unit) * 0.5);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+}
+
+/* The home hero's link here sits under the search examples, in the same small type (home.css .examples). */
+.hero .examples:has(+ .pf-link) {
+  margin-bottom: calc(var(--jarak-unit) * 1);
+}
+.pf-link {
+  margin: 0 0 calc(var(--jarak-unit) * 3);
+  font-size: 0.95rem;
+}
+.pf-link a {
+  font-weight: 550;
+  padding-block: calc(var(--jarak-unit) * 0.5);
+}
+@media (max-width: 959.98px) {
+  .hero-text > .pf-link {
+    order: 0;
+  }
+}

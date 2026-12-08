@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.47] - 2026-12-08
+
+### Added
+
+- List check (ADR 0048): `/semak/` (and `/ms/semak/`) takes up to 20 symbols or CoinMarketCap ids and shows, per
+  line, the coin's CoinMarketCap status, its latest monthly rank and the "Coins like this one" rate its own page
+  prints, matched in the browser from the static search index; 0 API calls. The list is kept in the address (`?q=`).
+  The home hero links to it under the search examples. EN and MS text; `portfolio` block in the config.
+- `tests/test_portfolio.py` (9 tests) and `e2e/portfolio.py`; 524 tests.
+
 ## [1.1.46] - 2026-12-08
 
 ### Changed

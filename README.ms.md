@@ -43,6 +43,9 @@ panggilan API di belakangnya.
 4. [Cari](https://aktuari.sasateguh.com/ms/cari/) satu simbol, buka halaman aset dan tekan butang panggilan
    CoinMarketCap hidup. Pelayan memanggil `GET /v2/cryptocurrency/info` dan memulangkan permintaan (dengan
    `$CMC_API_KEY`, bukan kunci), status HTTP, `credit_count`, masa dan medan yang dibaca.
+5. [Semak senarai](https://aktuari.sasateguh.com/ms/semak/?q=BTC+ETH+PEPE+TRUMP+LUNA) sehingga 20 simbol atau id:
+   setiap baris memaparkan status syiling, kedudukan bulanan terkini dan kadar yang dicetak halamannya sendiri
+   (ADR 0048). Ia berjalan dalam pelayar dari indeks statik; tiada panggilan API.
 
 ## Keadaan hari ini
 
@@ -85,7 +88,7 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 515 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 524 ujian lulus (8 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
 jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`): 1,861 angka dan 175 angka jadual hayat, 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).

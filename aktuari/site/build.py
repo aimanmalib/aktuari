@@ -35,6 +35,7 @@ STYLESHEETS = (
     "home.css",
     "bands.css",
     "life.css",
+    "portfolio.css",
 )
 
 
@@ -215,7 +216,12 @@ def build(
             "font": f"/static/{PRELOAD_FONT}",
         }
         codes = list(config.get(cfg, "site.locales"))
-        built = tuple(p for p in pages.PAGES if p != "lifetable" or life is not None)
+        built = tuple(
+            p
+            for p in pages.PAGES
+            if (p != "lifetable" or life is not None)
+            and (p != "portfolio" or (life is not None and assets is not None))
+        )
         written = []
         for code in codes:
             base = pages.Context(

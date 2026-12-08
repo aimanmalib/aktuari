@@ -24,6 +24,7 @@ PATHS = {
     "method": "kaedah/",
     "symbols": "simbol/",
     "lifetable": "jadual-hayat/",
+    "portfolio": "semak/",
     "receipts": "resit/",
     "feedback": "maklum-balas/",
     "notfound": "404/",  # served with status 404 for any address without a file (aktuari.server)

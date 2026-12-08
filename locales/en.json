@@ -111,7 +111,8 @@
     "examples_label": "Try",
     "example_symbol": "{symbol} ({n} assets)",
     "glossary_line": "What inactive, untracked and the 95% range mean: {link}.",
-    "glossary_link": "the words explained"
+    "glossary_link": "the words explained",
+    "portfolio_link": "Check a list of coins at once"
   },
   "method": {
     "title": "Method",
@@ -559,7 +560,35 @@
     "none_gone": "No rate for this one: it is not in the latest monthly ranking ({month}), so it has no rank band today. Last ranked {rank} in {last}.",
     "none_before": "No rate for this one: it was already ranked in the first monthly ranking ({first}), so how long it has been ranked is not known.",
     "none_few": "No rate for this one: fewer than {min} different assets have held a rank in {ranks} after being ranked for {ages}."
-  },  "surv": {
+  },
+  "portfolio": {
+    "title": "Check a list of coins",
+    "lede": "Paste up to {max} symbols or CoinMarketCap ids. Each line shows the coin's status on CoinMarketCap, its rank in the latest monthly ranking and the share of past coins at the same rank and age that left the ranking within {window} months.",
+    "label": "Symbols or CoinMarketCap ids, up to {max}, separated by spaces or commas",
+    "submit": "Check list",
+    "example": "Try an example list",
+    "noscript": "The check runs in your browser and needs JavaScript. Each coin's own page shows the same rate.",
+    "col_asset": "Coin",
+    "col_status": "On CoinMarketCap",
+    "col_rank": "Latest rank",
+    "col_rate": "Left the ranking within {window} months, coins like it",
+    "note": "Each rate is the one the coin's own page prints: the share of past coins of its rank band and age that left the ranking within {window} months. A base rate from past rankings, not a forecast and not advice. Where a symbol is shared, the active coin with the highest rank is shown. How well these rates held up: {link}.",
+    "method_link": "the walk-forward check",
+    "loading": "Checking…",
+    "failed": "The index could not be loaded. Try again.",
+    "empty": "Type at least one symbol or id.",
+    "summary": "{n} checked: {found} found, {rated} with a rate.",
+    "range": "Rates run from {low} to {high}.",
+    "cut": "Only the first {max} were checked.",
+    "missing": "No coin with this symbol, name or id.",
+    "shared": "{n} coins share this symbol",
+    "id_note": "id {id}",
+    "no_rate_gone": "No rate: not in the latest ranking",
+    "no_rate_other": "No rate: ranked before the first monthly ranking, or too few coins like it",
+    "rank": "#{rank} ({month})",
+    "unranked": "Not ranked"
+  },
+  "surv": {
     "title": "Counting only the survivors",
     "text": "A life table drawn from a list of coins that exist today sees almost no exits, because most assets that left the ranking are no longer listed as active. Aktuari counts every asset that has been in a monthly ranking since {first}, including those that left.",
     "line": "Count only the assets active on CoinMarketCap today: {s} per 1,000 still ranked at {months} months ({lo}–{hi}). Count every asset, including those that left: {a} per 1,000 ({alo}–{ahi}).",

@@ -63,6 +63,9 @@ The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 secon
    call**. The server calls `GET /v2/cryptocurrency/info` for that asset and returns the request (with
    `$CMC_API_KEY`, never the key), HTTP status, `credit_count`, time and the fields read. A repeat within the cache
    window returns the stored answer, labelled cached.
+6. [Check a list](https://aktuari.sasateguh.com/semak/?q=BTC+ETH+PEPE+TRUMP+LUNA) of up to 20 symbols or ids: each
+   line shows the coin's status, latest monthly rank and the rate its own page prints (ADR 0048). It runs in the
+   browser from the static index; no API call.
 
 ## Where it stands today
 
@@ -190,7 +193,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 515 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 524 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |

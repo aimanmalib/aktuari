@@ -111,7 +111,8 @@
     "examples_label": "Cuba",
     "example_symbol": "{symbol} ({n} aset)",
     "glossary_line": "Maksud tidak aktif, tidak dijejak dan julat 95%: {link}.",
-    "glossary_link": "istilah diterangkan"
+    "glossary_link": "istilah diterangkan",
+    "portfolio_link": "Semak senarai syiling sekali gus"
   },
   "method": {
     "title": "Kaedah",
@@ -559,7 +560,35 @@
     "none_gone": "Tiada kadar untuk aset ini: ia tiada dalam kedudukan bulanan terkini ({month}), jadi tiada jalur kedudukan hari ini. Kali terakhir berkedudukan {rank} pada {last}.",
     "none_before": "Tiada kadar untuk aset ini: ia sudah berkedudukan dalam kedudukan bulanan pertama ({first}), jadi tempoh ia berkedudukan tidak diketahui.",
     "none_few": "Tiada kadar untuk aset ini: kurang daripada {min} aset berbeza pernah berkedudukan {ranks} selepas berkedudukan selama {ages}."
-  },  "surv": {
+  },
+  "portfolio": {
+    "title": "Semak senarai syiling",
+    "lede": "Tampal sehingga {max} simbol atau id CoinMarketCap. Setiap baris menunjukkan status syiling di CoinMarketCap, kedudukannya dalam kedudukan bulanan terkini dan bahagian syiling lampau pada kedudukan dan umur yang sama yang keluar dari kedudukan dalam {window} bulan.",
+    "label": "Simbol atau id CoinMarketCap, sehingga {max}, dipisah dengan ruang atau koma",
+    "submit": "Semak senarai",
+    "example": "Cuba senarai contoh",
+    "noscript": "Semakan berjalan dalam pelayar anda dan memerlukan JavaScript. Halaman setiap syiling memaparkan kadar yang sama.",
+    "col_asset": "Syiling",
+    "col_status": "Di CoinMarketCap",
+    "col_rank": "Kedudukan terkini",
+    "col_rate": "Keluar dari kedudukan dalam {window} bulan, syiling seumpamanya",
+    "note": "Setiap kadar ialah kadar yang dicetak halaman syiling itu sendiri: bahagian syiling lampau dalam jalur kedudukan dan umurnya yang keluar dari kedudukan dalam {window} bulan. Kadar asas daripada kedudukan lampau, bukan ramalan dan bukan nasihat. Bila simbol dikongsi, syiling aktif dengan kedudukan tertinggi ditunjukkan. Sejauh mana kadar ini bertahan: {link}.",
+    "method_link": "semakan walk-forward",
+    "loading": "Menyemak…",
+    "failed": "Indeks tidak dapat dimuat. Cuba lagi.",
+    "empty": "Taip sekurang-kurangnya satu simbol atau id.",
+    "summary": "{n} disemak: {found} ditemui, {rated} dengan kadar.",
+    "range": "Kadar dari {low} hingga {high}.",
+    "cut": "Hanya {max} yang pertama disemak.",
+    "missing": "Tiada syiling dengan simbol, nama atau id ini.",
+    "shared": "{n} syiling berkongsi simbol ini",
+    "id_note": "id {id}",
+    "no_rate_gone": "Tiada kadar: tiada dalam kedudukan terkini",
+    "no_rate_other": "Tiada kadar: berkedudukan sebelum kedudukan bulanan pertama, atau terlalu sedikit syiling seumpamanya",
+    "rank": "#{rank} ({month})",
+    "unranked": "Tiada kedudukan"
+  },
+  "surv": {
     "title": "Mengira yang masih hidup sahaja",
     "text": "Jadual hayat yang dilukis daripada senarai syiling yang wujud hari ini hampir tidak melihat sebarang keluar, kerana kebanyakan aset yang keluar daripada kedudukan tidak lagi tersenarai aktif. Aktuari mengira setiap aset yang pernah berada dalam kedudukan bulanan sejak {first}, termasuk yang sudah keluar.",
     "line": "Kira hanya aset yang aktif di CoinMarketCap hari ini: {s} per 1,000 masih berkedudukan pada {months} bulan ({lo}–{hi}). Kira setiap aset, termasuk yang sudah keluar: {a} per 1,000 ({alo}–{ahi}).",

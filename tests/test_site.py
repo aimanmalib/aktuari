@@ -82,7 +82,7 @@ class SiteBuildTest(unittest.TestCase):
         instances = self.instances
         self.assertEqual(len(self.written), len(self.codes) * len(instances))
         # The life table page is built only with a life table (tests/test_site_lifetable.py).
-        self.assertEqual({key for key, _ in instances}, set(pages.PAGES) - {"lifetable"})
+        self.assertEqual({key for key, _ in instances}, set(pages.PAGES) - {"lifetable", "portfolio"})
         for code in self.codes:
             for key, slug in instances:
                 text = self.page(code, key, slug)
