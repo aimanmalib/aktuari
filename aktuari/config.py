@@ -303,9 +303,9 @@ def validate(cfg: dict) -> list[str]:
             except ValueError:
                 errors.append(f"{dotted}: not a network: {text}")
     errors += _site_errors(cfg)
-    from aktuari import rank_hazard, survivorship  # import this module; loaded here to avoid an import cycle
+    from aktuari import drawdown, rank_hazard, survivorship  # import this module; loaded here to avoid a cycle
 
-    errors += rank_hazard.config_errors(cfg) + survivorship.config_errors(cfg)
+    errors += rank_hazard.config_errors(cfg) + survivorship.config_errors(cfg) + drawdown.config_errors(cfg)
     if len(get(cfg, "fixtures.keyless")) > get(cfg, "api.keyless_max_calls_per_run"):
         errors.append("fixtures.keyless lists more calls than api.keyless_max_calls_per_run allows")
     return errors

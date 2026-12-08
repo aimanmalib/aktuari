@@ -44,6 +44,30 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## Price drawdown and leaving the ranking (release 1.1.42, 2026-12-08, ADR 0045)
+
+Command: `aktuari.drawdown.compute` on the stored rankings (164 monthly `listings/historical` snapshots,
+2013-05..2026-12, read from the stored bodies on the host) and the live `lifetable.json`; the same as the
+`/jadual-hayat/#drawdown` section prints. 0 API calls. 602,622 asset-months qualify (a price in at least one earlier
+ranked month); 7,626 assets ranked in the latest snapshot have a drawdown band. Rate = left the ranking within 12
+months; 95% Wilson interval on different assets.
+
+| Rank | Less than 50% below the earlier high | 50–89% | 90% or more |
+| --- | --- | --- | --- |
+| #1–#100 | 2.2% (1.4–3.5) | 1.7% (0.9–3.1) | 0.8% (0.2–2.8) |
+| #101–#500 | 7.7% (6.8–8.7) | 7.9% (6.9–9.0) | 10% (8.6–12) |
+| #501–#1,000 | 13% (12–14) | 8.4% (7.5–9.4) | 8.1% (7.1–9.2) |
+| #1,001–#2,500 | 16% (15–18) | 16% (15–17) | 19% (18–20) |
+| #2,501–#5,000 | 19% (18–19) | 19% (18–20) | 26% (25–27) |
+| #5,001 or lower | 50% (49–51) | 49% (48–49) | 48% (47–49) |
+| Every rank | 24.8% (24.2–25.4) | 25.8% (25.3–26.4) | 30.5% (29.9–31.2) |
+
+Over every rank the deepest drawdown leaves more often; inside one rank band its interval lies above the shallowest
+band's in 2 of 6 bands, below it in 2 and overlaps in 2. `tests/test_drawdown.py`: 15 tests (hand-counted fixtures,
+reuse of the stored part, the page and card in EN and MS); with the peak taken over the whole series instead of up
+to month t, the suite fails. `make check`: 502 tests, OK. Browser check of a preview built from the live life table:
+no horizontal overflow and no console error on Chromium 1440, WebKit iPhone 13 and WebKit 320 px, EN and MS.
+
 ## Cohorts page: share active out of every listed status (release 1.1.41, 2026-12-08, ADR 0044)
 
 Model recomputed from the stored catalogue snapshot 2026-12-07T19:00:55Z (no new call); site built with a small

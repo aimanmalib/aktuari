@@ -24,24 +24,28 @@ from aktuari import config, lifetable
 from aktuari.stats.km import KMCurve, kaplan_meier, loglog_band, z_value
 
 
-def read_ranks(store, cfg: dict, receipts: list, dates: list[str]) -> dict[int, dict[int, int]]:
-    """{asset id: {snapshot index: cmc_rank}} from the stored bodies (the best rank when an id appears twice)."""
+def snapshot_rows(store, receipts: list, dates: list[str]):
+    """(snapshot index, row, cmc_rank) for every ranked row of the stored bodies whose date is in `dates`."""
     index = {day: i for i, day in enumerate(dates)}
-    out: dict[int, dict[int, int]] = defaultdict(dict)
     for receipt in receipts:
         day = str(receipt.params["date"])
         if day not in index:
             continue
         body = json.loads(store.read_raw(receipt).decode("utf-8"))
-        at = index[day]
         for row in body.get("data") or []:
             if not isinstance(row, dict) or not isinstance(row.get("id"), int):
                 continue
             rank = row.get("cmc_rank")
-            if not isinstance(rank, int) or rank < 1:
-                continue
-            known = out[row["id"]].get(at)
-            out[row["id"]][at] = rank if known is None else min(known, rank)
+            if isinstance(rank, int) and rank >= 1:
+                yield index[day], row, rank
+
+
+def read_ranks(store, cfg: dict, receipts: list, dates: list[str]) -> dict[int, dict[int, int]]:
+    """{asset id: {snapshot index: cmc_rank}} from the stored bodies (the best rank when an id appears twice)."""
+    out: dict[int, dict[int, int]] = defaultdict(dict)
+    for at, row, rank in snapshot_rows(store, receipts, dates):
+        known = out[row["id"]].get(at)
+        out[row["id"]][at] = rank if known is None else min(known, rank)
     return out
 
 

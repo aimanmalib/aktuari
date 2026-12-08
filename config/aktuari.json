@@ -322,6 +322,11 @@
     "statuses": ["active"],
     "months": 24
   },
+  "drawdown": {
+    "note": "Price drawdown and leaving the ranking within a year (ADR 0045). The drawdown of an asset in month t = 1 - its USD price at t / its highest price in its ranked months up to and including t, read from the stored monthly bodies inside kira (no API call; only counts per cell and each latest-ranked asset's band are kept, no price). bands_percent are lower bounds in percent (the last band is open); an observation needs a price in at least min_prior_months earlier ranked months. Rank bands, window, exit rule and min_assets are those of rank_hazard.",
+    "bands_percent": [0, 50, 90],
+    "min_prior_months": 1
+  },
   "rank_chart": {
     "note": "Each asset page draws its monthly rank (ADR 0034) on one shared timeline, from the first to the last monthly snapshot, with the rank on a log scale from 1 (top) to max_rank (no rank in the stored snapshots is above it). rank_ticks are the gridlines. exit_window_months is the window of the chance that an asset ranked as long leaves the ranking. Read from the life-table document's ranks part; no API call.",
     "max_rank": 20000,

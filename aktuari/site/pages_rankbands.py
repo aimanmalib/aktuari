@@ -229,3 +229,130 @@ def survivorship_link(ctx) -> str:
         return ""
     link = f'<a href="{ctx.href("lifetable", anchor=SURVIVORSHIP)}">{ctx.t("surv.card_link")}</a>'
     return ctx.t("surv.card", first=esc(ctx.life.doc["dates"][0]), link=link)
+
+
+DRAWDOWN = "drawdown"
+
+
+def drawdown_found(ctx) -> dict | None:
+    """The `drawdown` part of the life-table document (`aktuari.drawdown`, ADR 0045) with the rank-band table it
+    shares bounds with, or None; the latest bands by id are kept on the `Life` object."""
+    life = ctx.life
+    part = life.doc.get("drawdown") if life is not None else None
+    if not part or not part.get("every") or found(ctx) is None:
+        return None
+    if not hasattr(life, "drawdown_latest"):
+        from aktuari import drawdown as model
+
+        life.drawdown_latest = model.latest_bands(part)
+    return part
+
+
+def drawdown_words(ctx, part: dict, band: int) -> str:
+    bounds = part["settings"]["drawdown.bands_percent"]
+    if band == 0:
+        return ctx.t("dd.band_first", hi=integer(bounds[1])) if len(bounds) > 1 else ctx.t("dd.band_any")
+    if band + 1 < len(bounds):
+        return ctx.t("dd.band_range", lo=integer(bounds[band]), hi=integer(bounds[band + 1] - 1))
+    return ctx.t("dd.band_open", lo=integer(bounds[band]))
+
+
+def _rate(row: list) -> str:
+    return f"{pct(row[5])}% <small>{pct(row[6])}–{pct(row[7])}</small>"
+
+
+def _apart(by_key: dict, bands: int, deep: int) -> dict[str, int]:
+    """Per rank band with a number in both: is the deepest drawdown band's rate above, below or level with (the
+    95% intervals overlap) the shallowest band's?"""
+    out = {"higher": 0, "lower": 0, "same": 0}
+    for b in range(bands):
+        low, high = by_key.get((b, 0)), by_key.get((b, deep))
+        if low is None or high is None or low[5] is None or high[5] is None:
+            continue
+        side = "higher" if high[6] > low[7] else ("lower" if high[7] < low[6] else "same")
+        out[side] += 1
+    return out
+
+
+def drawdown(ctx) -> str:
+    """The section `id="drawdown"` of `/jadual-hayat/`: the rank-band exit rate by how far the price stood below the
+    asset's earlier monthly high; empty without the part."""
+    from aktuari.site.pages_lifetable import _num, _source
+
+    part = drawdown_found(ctx)
+    if part is None:
+        return ""
+    t, table = ctx.t, found(ctx)
+    by_key = {(r[0], r[1]): r for r in part["cells"]}
+    every = {r[1]: r for r in part["every"]}
+    deep = len(part["settings"]["drawdown.bands_percent"]) - 1
+    dds = range(deep + 1)
+    head = f'<th scope="col">{t("bands.col_rank")}</th>' + "".join(
+        f'<th scope="col">{drawdown_words(ctx, part, d)}</th>' for d in dds
+    )
+
+    def cell(row: list | None) -> str:
+        if row is None or row[5] is None:
+            return f'<td><span class="muted">{t("bands.too_few")}</span></td>'
+        return f"<td>{_rate(row)}</td>"
+
+    rows = "".join(
+        f'<tr><th scope="row">{rank_words(ctx, table, b, keep_whole=True)}</th>'
+        + "".join(cell(by_key.get((b, d))) for d in dds)
+        + "</tr>"
+        for b in range(len(table["rank_bands"]))
+    )
+    rows += (
+        f'<tr class="dd-every"><th scope="row">{t("dd.row_every")}</th>'
+        + "".join(cell(every.get(d)) for d in dds)
+        + "</tr>"
+    )
+    window = integer(table["window_months"])
+    lines = []
+    low, high = every.get(0), every.get(deep)
+    if low and high and low[5] is not None and high[5] is not None:
+        lines.append(t("dd.every", deep=drawdown_words(ctx, part, deep), shallow=drawdown_words(ctx, part, 0),
+                       window=window, d=_num(ctx, pct(high[5]) + "%"), dlo=pct(high[6]), dhi=pct(high[7]) + "%",
+                       s=_num(ctx, pct(low[5]) + "%"), slo=pct(low[6]), shi=pct(low[7]) + "%"))  # fmt: skip
+        sides = _apart(by_key, len(table["rank_bands"]), deep)
+        lines.append(t("dd.mixed", bands=integer(sum(sides.values())), **{k: integer(v) for k, v in sides.items()}))
+    least = integer(part["settings"]["rank_hazard.min_assets"])
+    prior = integer(part["settings"]["drawdown.min_prior_months"])
+    return f"""
+<section aria-labelledby="{DRAWDOWN}">
+  <h2 id="{DRAWDOWN}">{t("dd.title", window=window)}</h2>
+  <p>{t("dd.text", window=window, n=integer(part["observations"]))}</p>
+  {"".join(f"<p>{line}</p>" for line in lines)}
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="{DRAWDOWN}">
+  <table class="groups rank-bands dd-table" aria-describedby="l-dd-note"><thead><tr>{head}</tr></thead>
+  <tbody>{rows}</tbody></table></div>
+  <p class="caption" id="l-dd-note">{t("dd.caption", prior=prior, min=least, link=_source(ctx))}</p>
+</section>"""
+
+
+def drawdown_line(ctx, asset_id: int, rank: int) -> str:
+    """One sentence for the "Coins like this one" card of an asset ranked `rank` in the latest snapshot: its drawdown
+    band there and the exit rate of its cell; empty when either is missing."""
+    from aktuari import drawdown as model
+
+    part = drawdown_found(ctx)
+    if part is None:
+        return ""
+    table = found(ctx)
+    band = ctx.life.drawdown_latest.get(int(asset_id))
+    cell = model.lookup(part, band, rank, table["rank_bands"])
+    if cell is None:
+        return ""
+    link = f'<a href="{ctx.href("lifetable", anchor=DRAWDOWN)}">{ctx.t("dd.card_link")}</a>'
+    return ctx.t(
+        "dd.card",
+        month=esc(ctx.life.doc["dates"][-1]),
+        band=drawdown_words(ctx, part, band),
+        ranks=rank_words(ctx, table, cell["rank_band"]),
+        window=integer(table["window_months"]),
+        q=ctx.num(pct(cell["rate"]) + "%", anchor=RANKINGS_ANCHOR),
+        lo=pct(cell["lo"]),
+        hi=pct(cell["hi"]) + "%",
+        n=integer(cell["assets"]),
+        link=link,
+    )

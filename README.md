@@ -203,7 +203,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 487 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 502 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |

@@ -1,5 +1,6 @@
 """Write the offline life-table fixture (ADR 0031): spells drawn from a seed for the synthetic site catalogue, never
-from CoinMarketCap rows, then summarised by the same `aktuari.lifetable.build` the real table uses.
+from CoinMarketCap rows, then summarised by the same `aktuari.lifetable.build` the real table uses. The prices of the
+drawdown part (ADR 0045) are a seeded random walk too.
 
     python tools/make_life_fixture.py            # writes config paths.fixture_life_table
     python tools/make_life_fixture.py --check    # exit 1 if the committed fixture differs from a fresh build
@@ -16,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from aktuari import config, lifetable, rank_history, rankings  # noqa: E402
+from aktuari import config, drawdown, lifetable, rank_history, rankings  # noqa: E402
 
 SEED = 20261206
 RANKED = 0.85  # share of catalogue assets given a spell
@@ -46,7 +47,22 @@ def make(cfg: dict) -> dict:
     spell_list = spells(catalogue, len(dates), rng)
     document = lifetable.build(spell_list, dates, catalogue, cfg, source=[])
     document["ranks"] = rank_history.part(rank_rows(spell_list, rng))
+    prices = price_walks(document["ranks"]["rows"], random.Random(SEED + 1))  # noqa: S311 - test data
+    document["drawdown"] = drawdown.table(document, prices, cfg)  # counts only, as the real part (ADR 0045)
     return document
+
+
+def price_walks(rows: list[list], rng: random.Random) -> dict[int, dict[int, float]]:
+    """A synthetic USD price (log random walk with a downward drift) in every ranked month of each rank row."""
+    out = {}
+    for asset_id, first, series in rows:
+        level, prices = rng.uniform(-3, 2), {}
+        for i, rank in enumerate(series):
+            level += rng.gauss(-0.03, 0.25)
+            if rank:
+                prices[first + i] = 10**level
+        out[asset_id] = prices
+    return out
 
 
 def rank_rows(spell_list: list[lifetable.Spell], rng: random.Random) -> list[list]:

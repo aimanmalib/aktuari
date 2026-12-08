@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.42] - 2026-12-08
+
+### Added
+
+- Price drawdown (ADR 0045): `aktuari/drawdown.py` reads each ranked asset's USD price from the stored monthly
+  rankings inside `kira` (no API call) and splits the rank-band exit rate by how far the price stood below the
+  asset's earlier monthly high (less than 50%, 50–89%, 90% or more; `drawdown` in the config). Only counts are kept in
+  the life-table document. `/jadual-hayat/` gets the section `id="drawdown"`; the "Coins like this one" card on a
+  static asset page gets one sentence with the asset's drawdown band and its cell. EN and MS text.
+- `tests/test_drawdown.py`; the life-table fixture carries a seeded price walk for the part; 502 tests.
+
 ## [1.1.41] - 2026-12-08
 
 ### Changed

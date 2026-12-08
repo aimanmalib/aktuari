@@ -318,7 +318,7 @@ def page(ctx: Context) -> str:
   <h2 id="l-hazard">{t("life.hazard_title")}</h2>
   <p>{t("life.hazard_text")}</p>
   {hazard(ctx)}
-</section>{lifetable_backtest.section(ctx)}{pages_rankbands.section(ctx)}
+</section>{lifetable_backtest.section(ctx)}{pages_rankbands.section(ctx)}{pages_rankbands.drawdown(ctx)}
 <p class="caption">{t("life.limits", date=esc(doc["dates"][-1]), link=_source(ctx))}</p>
 """
 

@@ -571,6 +571,21 @@
     "card_link": "why that matters"
   },
 
+  "dd": {
+    "title": "Price below its earlier high, and leaving the ranking within {window} months",
+    "text": "The same {window}-month exit as the table above, split by price: in each month an asset held a rank, how far its USD price stood below its highest monthly price since it was first ranked. The prices are read from the same stored monthly rankings; only the counts are kept, no price is published. {n} asset-months qualify.",
+    "every": "Over every rank, assets {deep} below their earlier monthly high left within {window} months at {d} (95% interval {dlo}–{dhi}), against {s} ({slo}–{shi}) for those {shallow} below.",
+    "mixed": "Inside one rank band the gap is not steady: of {bands} rank bands, the deepest drawdown left more often in {higher}, less often in {lower}, and in {same} the two intervals overlap.",
+    "row_every": "Every rank",
+    "band_first": "less than {hi}%",
+    "band_range": "{lo}–{hi}%",
+    "band_open": "{lo}% or more",
+    "band_any": "any drawdown",
+    "caption": "Columns: how far the price stood below the asset's earlier monthly high. One observation = one asset in one month, as in the table above; it needs a price in at least {prior} earlier ranked month. 95% Wilson interval counting each asset once; a cell with fewer than {min} different assets gets no number. Read from {link}.",
+    "card": "In the latest ranking ({month}) its price stood {band} below its highest monthly price since it was first ranked. Of assets ranked {ranks} that far below their high, {q} left the ranking within {window} months (95% interval {lo}–{hi}; {n} different assets). {link}",
+    "card_link": "Price drawdown compared"
+  },
+
   "bands": {
     "title": "Leaving the ranking within {window} months, by rank and age",
     "text": "Each cell takes every month in which an asset held a rank in that band and had been ranked for that long, and counts how often it left the ranking within the next {window} months: missing from the last {missing} monthly rankings of that window, the exit rule of the table above. The 95% interval counts each asset once, not each month, so it is wider than the number of months alone would give.",

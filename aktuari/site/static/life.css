@@ -228,3 +228,8 @@
     overflow-wrap: normal;
   }
 }
+/* Drawdown table (ADR 0045): the every-rank row sums the rows above it, so it sits under a full ink rule. */
+.groups.dd-table tr.dd-every > * {
+  border-top: 2px solid var(--ink);
+  font-weight: 600;
+}

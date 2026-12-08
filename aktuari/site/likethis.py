@@ -7,7 +7,9 @@ long, how many left the ranking within a year? The number is the asset's cell of
 - two references on one scale: the top 100 at the same age (or, for a top 100 asset, the lowest rank band at the
   same age), and assets of any rank ranked at least as long (the age-only chance of the rank section, ADR 0034), so
   the card says which of the two rates printed on the page applies;
-- the sentence "A base rate from past rankings, not a forecast."
+- the sentence "A base rate from past rankings, not a forecast.";
+- on a static page, one sentence on how far its price stood below its earlier monthly high in the latest ranking and
+  the exit rate of assets of its rank band that far below (ADR 0045; the client page leaves it out).
 
 An asset with no rate gets the reason (never ranked, not in the latest ranking, age unknown, too few assets) and its
 year-added line from the census instead. The client page (`/aset/?id=`) fills the same card from `client_data`.
@@ -107,13 +109,16 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compa
     bars = _bar(this, cell["rate"], top, "this") + "".join(_bar(label, rate, top, value=v) for label, rate, v in others)
     surv = pages_rankbands.survivorship_link(ctx)
     surv = f'<span class="like-surv">{surv}</span>' if surv else ""
-    line = pages_rankbands.asset_line(ctx, ctx.life.ranks.facts(int(asset_id))["last_rank"], months)
+    rank = ctx.life.ranks.facts(int(asset_id))["last_rank"]
+    line = pages_rankbands.asset_line(ctx, rank, months)
+    dd = "" if compact else pages_rankbands.drawdown_line(ctx, int(asset_id), rank)
+    dd = f'\n  <p class="rank-band like-dd">{dd}</p>' if dd else ""
     return f"""<section class="like" id="{ANCHOR}" aria-labelledby="{ANCHOR}-h">
   <h2 id="{ANCHOR}-h">{title}</h2>
   <p class="like-q"><span class="like-num">{pages_rankbands.pct(cell["rate"])}%</span>
   <span class="like-what">{t("like.what", window=window)}</span></p>
   <ul class="like-bars">{bars}</ul>
-  {"" if compact else f'<p class="rank-band" data-isi="rank-band">{line}</p>'}
+  {"" if compact else f'<p class="rank-band" data-isi="rank-band">{line}</p>'}{dd}
   <p class="like-note">{t("like.note")} {"" if compact else t("like.bars_note")} {surv}</p>
 </section>"""
 

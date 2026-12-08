@@ -571,6 +571,21 @@
     "card_link": "kenapa itu penting"
   },
 
+  "dd": {
+    "title": "Harga di bawah paras tertinggi terdahulu, dan keluar daripada kedudukan dalam {window} bulan",
+    "text": "Keluar dalam {window} bulan yang sama seperti jadual di atas, dipecahkan ikut harga: pada setiap bulan aset memegang kedudukan, sejauh mana harga USD-nya berada di bawah harga bulanan tertinggi sejak ia mula berkedudukan. Harga dibaca daripada kedudukan bulanan tersimpan yang sama; hanya kiraan disimpan, tiada harga diterbitkan. {n} bulan-aset layak.",
+    "every": "Merentas semua kedudukan, aset yang {deep} di bawah paras tertinggi bulanan terdahulu keluar dalam {window} bulan pada kadar {d} (selang 95% {dlo}–{dhi}), berbanding {s} ({slo}–{shi}) bagi yang {shallow} di bawah.",
+    "mixed": "Dalam satu jalur kedudukan, jurangnya tidak tetap: daripada {bands} jalur kedudukan, kejatuhan paling dalam keluar lebih kerap dalam {higher}, kurang kerap dalam {lower}, dan dalam {same} kedua-dua selang bertindih.",
+    "row_every": "Semua kedudukan",
+    "band_first": "kurang daripada {hi}%",
+    "band_range": "{lo}–{hi}%",
+    "band_open": "{lo}% atau lebih",
+    "band_any": "apa-apa kejatuhan",
+    "caption": "Lajur: sejauh mana harga berada di bawah paras tertinggi bulanan terdahulu aset itu. Satu pemerhatian = satu aset dalam satu bulan, seperti jadual di atas; ia memerlukan harga dalam sekurang-kurangnya {prior} bulan berkedudukan sebelumnya. Selang Wilson 95% mengira setiap aset sekali; sel dengan kurang daripada {min} aset berbeza tiada angka. Dibaca daripada {link}.",
+    "card": "Dalam kedudukan terkini ({month}) harganya berada {band} di bawah harga bulanan tertinggi sejak ia mula berkedudukan. Daripada aset berkedudukan {ranks} yang sejauh itu di bawah paras tertingginya, {q} keluar daripada kedudukan dalam {window} bulan (selang 95% {lo}–{hi}; {n} aset berbeza). {link}",
+    "card_link": "Kejatuhan harga dibandingkan"
+  },
+
   "bands": {
     "title": "Keluar daripada kedudukan dalam {window} bulan, ikut kedudukan dan umur",
     "text": "Setiap sel mengambil setiap bulan aset memegang kedudukan dalam jalur itu dan sudah berkedudukan selama tempoh itu, lalu mengira berapa kerap ia keluar daripada kedudukan dalam {window} bulan berikutnya: tiada dalam {missing} kedudukan bulanan terakhir tetingkap itu, peraturan keluar jadual di atas. Selang 95% mengira setiap aset sekali, bukan setiap bulan, jadi ia lebih lebar daripada yang diberi bilangan bulan sahaja.",

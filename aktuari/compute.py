@@ -61,7 +61,7 @@ def life_table(cfg: dict, catalogue_document: dict, resolve) -> tuple[dict | Non
 
     The life table never stops `kira`: without the rankings store, or when it cannot be read, the census is still
     written and the last life table on disk is kept."""
-    from aktuari import config, lifetable, rank_history
+    from aktuari import config, drawdown, lifetable, rank_history
     from aktuari.store import Store
 
     database = resolve(config.get(cfg, "paths.rankings_database"))
@@ -73,6 +73,9 @@ def life_table(cfg: dict, catalogue_document: dict, resolve) -> tuple[dict | Non
             previous = lifetable.read(target)
             document = lifetable.compute(store, catalogue_document, cfg, previous)
             document["ranks"] = rank_history.compute(store, cfg, document, previous)
+            price_part = drawdown.compute(store, cfg, document, previous)  # counts only, no price (ADR 0045)
+            if price_part:
+                document["drawdown"] = price_part
     except (OSError, ValueError, ArithmeticError) as exc:
         return None, f"the rankings store cannot be used: {exc}"
     problems = lifetable.check(document) + rank_history.check(document)
