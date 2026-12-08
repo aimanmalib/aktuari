@@ -615,5 +615,30 @@
     "col_active": "Active",
     "col_share": "Percentage active (95% range)",
     "table_caption": "Listed assets and the share active out of all three statuses, per primary tag and per chain. Per year added: the table under the next chart. Source: {link}."
+  },
+  "cal": {
+    "title": "How good is this number?",
+    "text": "The rates above are base rates, not forecasts, and this is how they held up. For every year from {first} to {last}, each rank-and-age rate was worked out again from the rankings before that year began, then set against the share of that year's assets that actually left within {window} months. Each dot is one of those yearly rates. Across: the rate the earlier years gave. Up: what happened. A dot on the diagonal means the earlier rate was exact; a dot under it means fewer assets left than the earlier rate said.",
+    "chart_title": "Rate from earlier years against what happened, one dot per rank band, age band and year",
+    "chart_desc": "{inside} of {cells} dots fell inside the earlier rate's 95% interval, {below} below it and {above} above it.",
+    "diagonal": "as the earlier rate said",
+    "axis_x": "rate from the years before",
+    "axis_y": "left within 12 months",
+    "dot": "{year}, {ranks}, ranked {ages}: earlier rate {forecast}% ({lo}–{hi}%), happened {actual}%, {side}",
+    "side_inside": "inside the interval",
+    "side_below": "lower than the interval",
+    "side_above": "higher than the interval",
+    "key_inside": "inside the 95% interval of the earlier rate ({n})",
+    "key_outside": "outside it: {below} lower, {above} higher",
+    "read_lower": "So read a rate on an asset page as what happened to coins like it in the past: most years, fewer left than that.",
+    "read": "{below} of {cells} yearly rates came in lower than the earlier rate's interval, {above} higher.",
+    "years": "Year by year",
+    "col_year": "Year",
+    "col_cells": "Rates scored",
+    "col_below": "Lower",
+    "col_inside": "Inside",
+    "col_above": "Higher",
+    "caption": "Same test, same cells and same 95% intervals as the table above (ADR 0038); a cell is scored only when it has enough assets on both sides. Read from the stored monthly rankings ({link}).",
+    "card_link": "How well rates like this held up"
   }
 }

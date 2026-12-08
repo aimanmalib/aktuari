@@ -18,9 +18,14 @@ Brier score (mean squared error of a probability, lower is better), per asset, o
   can do better, so it is the floor.
 
 Read from the life-table document (`spells` and `ranks` parts); no API call.
+
+The section `id="calibration"` (R5) shows the rank-band walk-forward test (ADR 0038) as forecast against what
+happened, one dot per scored rate (ADR 0046).
 """
 
 from __future__ import annotations
+
+import math
 
 from aktuari import config
 from aktuari.stats.km import kaplan_meier
@@ -202,3 +207,130 @@ def section(ctx) -> str:
         )
     } {t("life.wf_caption", min=integer(config.get(ctx.cfg, "life_table.min_cohort")), age=age, link=_source(ctx))}</p>
 </section>"""
+
+
+CALIBRATION = "calibration"
+CAL_SHAPE = {"size": 360, "left": 44, "right": 14, "top": 16, "bottom": 46, "step": 0.1, "dot": 4.5}
+"""The calibration chart (R5): a square, forecast across and what happened up, the same 0..top scale on both axes so
+the diagonal is "happened as forecast". life.css sets the text size per screen width, as for the rank chart."""
+
+
+def calibration_points(table: dict) -> list[dict]:
+    """Every scored (year, rank band, age band) of the rank-band walk-forward test (`rank_hazard.backtest`)."""
+    test = table.get("backtest") if table else None
+    if not test:
+        return []
+    keys = ("band", "age", "forecast", "lo", "hi", "actual", "side")
+    return [dict(zip(keys, row, strict=True), year=y["year"]) for y in test["years"] for row in y["rates"]]
+
+
+def calibration_svg(ctx, table: dict, points: list[dict]) -> str:
+    """Server-drawn SVG: one dot per scored rate, filled when it fell inside the forecast's 95% interval."""
+    test = table["backtest"]
+    counts = {side: test[side] for side in ("inside", "below", "above", "cells")}
+    from aktuari.site.fmt import esc
+    from aktuari.site.pages_rankbands import age_words, pct, rank_words
+
+    s, t = CAL_SHAPE, ctx.t
+    reach = max(max(p["hi"], p["actual"]) for p in points)
+    steps = max(1, math.ceil(round(reach / s["step"], 6)))
+    top = steps * s["step"]
+    x0, x1 = s["left"], s["size"] - s["right"]
+    y0, y1 = s["top"] + (x1 - x0), s["top"]
+    height = y0 + s["bottom"]
+
+    def at(value: float, lo: float, hi: float) -> float:
+        return round(lo + (hi - lo) * value / top, 1)
+
+    parts = [
+        f'<svg class="calib" viewBox="0 0 {s["size"]} {height:g}" role="img" aria-labelledby="cal-t cal-d">',
+        f'<title id="cal-t">{t("cal.chart_title")}</title><desc id="cal-d">{t("cal.chart_desc", **counts)}</desc>',
+    ]
+    for i in range(steps + 1):
+        value = i * s["step"]
+        gx, gy = at(value, x0, x1), at(value, y0, y1)
+        cls = "life-axis" if i == 0 else "life-grid"
+        parts.append(f'<line class="{cls}" x1="{x0}" x2="{x1}" y1="{gy:g}" y2="{gy:g}"/>')
+        parts.append(f'<line class="{cls}" x1="{gx:g}" x2="{gx:g}" y1="{y0}" y2="{y1}"/>')
+        label = f"{round(value * 100)}%"
+        parts.append(f'<text class="life-tick" x="{x0 - 5}" y="{gy:g}" dy="0.35em" text-anchor="end">{label}</text>')
+        parts.append(f'<text class="life-tick" x="{gx:g}" y="{y0 + 5}" dy="1em" text-anchor="middle">{label}</text>')
+    parts.append(f'<line class="calib-diag" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}"/>')
+    parts.append(
+        f'<text class="life-label calib-diag-label" x="{x1 - 40}" y="{y1 + 30}" text-anchor="end">'
+        f"{t('cal.diagonal')}</text>"
+    )
+    parts.append(f'<text class="life-note" x="{x0}" y="{y1 - 5}">{t("cal.axis_y")}</text>')
+    parts.append(f'<text class="life-note" x="{x1}" y="{y0 + 5}" dy="2.3em" text-anchor="end">{t("cal.axis_x")}</text>')
+    # Outside dots first, so the few inside the interval sit on top where they overlap.
+    for p in sorted(points, key=lambda p: p["side"] == "inside"):
+        tip = t(
+            "cal.dot",
+            year=esc(p["year"]),
+            ranks=rank_words(ctx, table, p["band"]),
+            ages=age_words(ctx, table, p["age"]),
+            forecast=pct(p["forecast"]),
+            lo=pct(p["lo"]),
+            hi=pct(p["hi"]),
+            actual=pct(p["actual"]),
+            side=t("cal.side_" + p["side"]),
+        )
+        cx, cy = at(p["forecast"], x0, x1), at(p["actual"], y0, y1)
+        parts.append(
+            f'<g class="calib-dot calib-{p["side"]}"><title>{tip}</title>'
+            f'<circle cx="{cx:g}" cy="{cy:g}" r="{s["dot"]}"/></g>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def calibration(ctx) -> str:
+    """The section `id="calibration"` of `/jadual-hayat/` (R5): how the rank-band rates did against later years,
+    every number read from the same walk-forward test as the rank-band section; empty without it."""
+    from aktuari.site.fmt import esc, integer
+    from aktuari.site.pages_lifetable import _num, _source
+    from aktuari.site.pages_rankbands import found
+
+    table = found(ctx)
+    points = calibration_points(table)
+    if not points:
+        return ""
+    t, test = ctx.t, table["backtest"]
+    years = [y["year"] for y in test["years"]]
+    counts = {side: _num(ctx, integer(test[side])) for side in ("inside", "below", "above")}
+    rows = "".join(
+        f'<tr><th scope="row">{esc(y["year"])}</th><td>{integer(y["cells"])}</td><td>{integer(y["below"])}</td>'
+        f"<td>{integer(y['inside'])}</td><td>{integer(y['above'])}</td></tr>"
+        for y in test["years"]
+    )
+    head = "".join(
+        f'<th scope="col">{t("cal.col_" + key)}</th>' for key in ("year", "cells", "below", "inside", "above")
+    )
+    window = integer(table["window_months"])
+    return f"""
+<section aria-labelledby="{CALIBRATION}">
+  <h2 id="{CALIBRATION}">{t("cal.title")}</h2>
+  <p>{t("cal.text", first=esc(years[0]), last=esc(years[-1]), window=window)}</p>
+  <figure class="calib-figure">{calibration_svg(ctx, table, points)}
+  <figcaption class="calib-key"><span class="calib-swatch calib-inside" aria-hidden="true"></span>{
+        t("cal.key_inside", n=counts["inside"])
+    } <span class="calib-swatch calib-below" aria-hidden="true"></span>{
+        t("cal.key_outside", below=counts["below"], above=counts["above"])
+    }</figcaption></figure>
+  <p><strong>{
+        t("cal.read", below=counts["below"], above=counts["above"], cells=_num(ctx, integer(test["cells"])))
+    }</strong>{" " + t("cal.read_lower") if test["below"] > test["inside"] + test["above"] else ""}</p>
+  <details class="calib-years"><summary>{t("cal.years")}</summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="{t("cal.years")}">
+  <table class="groups"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div></details>
+  <p class="caption">{t("cal.caption", link=_source(ctx))}</p>
+</section>"""
+
+
+def calibration_link(ctx) -> str:
+    """A link from the "Coins like this one" card to the section; empty without it."""
+    from aktuari.site.pages_rankbands import found
+
+    if not calibration_points(found(ctx)):
+        return ""
+    return f'<a href="{ctx.href("lifetable", anchor=CALIBRATION)}">{ctx.t("cal.card_link")}</a>'

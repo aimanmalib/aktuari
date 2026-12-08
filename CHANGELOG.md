@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.43] - 2026-12-08
+
+### Added
+
+- Calibration chart (ADR 0046): `/jadual-hayat/` gets the section `id="calibration"` ("How good is this number?"),
+  one dot per rank-band rate scored by the walk-forward test of ADR 0038, rate from earlier years against what
+  happened, with the counts and a year-by-year table. The "Coins like this one" card links to it. EN and MS text.
+- `tests/test_site_calibration.py`; 511 tests.
+
 ## [1.1.42] - 2026-12-08
 
 ### Added

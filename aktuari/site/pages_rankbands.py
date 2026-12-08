@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 
-from aktuari import config, rank_hazard
+from aktuari import config, lifetable_backtest, rank_hazard
 from aktuari.site.context import RANKINGS_ANCHOR
 from aktuari.site.fmt import esc, integer
 
@@ -134,7 +134,7 @@ def section(ctx) -> str:
   <tbody>{rows}</tbody></table></div>
   {f"<p>{verdict}</p>" if verdict else ""}
   <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>
-</section>"""
+</section>{lifetable_backtest.calibration(ctx)}"""
 
 
 def client_data(ctx) -> dict | None:

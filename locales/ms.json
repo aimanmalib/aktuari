@@ -615,5 +615,30 @@
     "col_active": "Aktif",
     "col_share": "Peratus aktif (julat 95%)",
     "table_caption": "Aset tersenarai dan bahagian aktif daripada ketiga-tiga status, bagi setiap tag utama dan setiap rantai. Ikut tahun ditambah: jadual di bawah carta seterusnya. Sumber: {link}."
+  },
+  "cal": {
+    "title": "Sejauh mana nombor ini boleh dipercayai?",
+    "text": "Kadar di atas ialah kadar asas, bukan ramalan, dan inilah prestasinya. Bagi setiap tahun dari {first} hingga {last}, setiap kadar kedudukan-dan-umur dikira semula daripada kedudukan sebelum tahun itu bermula, kemudian dibandingkan dengan bahagian aset tahun itu yang benar-benar keluar dalam {window} bulan. Setiap titik ialah satu kadar tahunan itu. Melintang: kadar daripada tahun-tahun lebih awal. Menegak: apa yang berlaku. Titik pada garis pepenjuru bermaksud kadar awal itu tepat; titik di bawahnya bermaksud lebih sedikit aset keluar daripada yang dikatakan kadar awal.",
+    "chart_title": "Kadar daripada tahun-tahun lebih awal lawan apa yang berlaku, satu titik bagi setiap jalur kedudukan, jalur umur dan tahun",
+    "chart_desc": "{inside} daripada {cells} titik jatuh dalam selang 95% kadar awal, {below} di bawahnya dan {above} di atasnya.",
+    "diagonal": "seperti kadar awal",
+    "axis_x": "kadar daripada tahun sebelumnya",
+    "axis_y": "keluar dalam 12 bulan",
+    "dot": "{year}, {ranks}, berkedudukan {ages}: kadar awal {forecast}% ({lo}–{hi}%), berlaku {actual}%, {side}",
+    "side_inside": "dalam selang",
+    "side_below": "lebih rendah daripada selang",
+    "side_above": "lebih tinggi daripada selang",
+    "key_inside": "dalam selang 95% kadar awal ({n})",
+    "key_outside": "di luarnya: {below} lebih rendah, {above} lebih tinggi",
+    "read_lower": "Jadi baca kadar pada halaman aset sebagai apa yang berlaku kepada syiling seumpamanya pada masa lalu: pada kebanyakan tahun, lebih sedikit yang keluar.",
+    "read": "{below} daripada {cells} kadar tahunan lebih rendah daripada selang kadar awal, {above} lebih tinggi.",
+    "years": "Tahun demi tahun",
+    "col_year": "Tahun",
+    "col_cells": "Kadar dinilai",
+    "col_below": "Lebih rendah",
+    "col_inside": "Dalam",
+    "col_above": "Lebih tinggi",
+    "caption": "Ujian, sel dan selang 95% yang sama dengan jadual di atas (ADR 0038); sel dinilai hanya bila ada cukup aset di kedua-dua belah. Dibaca daripada kedudukan bulanan tersimpan ({link}).",
+    "card_link": "Sejauh mana kadar seperti ini bertahan"
   }
 }

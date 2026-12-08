@@ -233,3 +233,70 @@
   border-top: 2px solid var(--ink);
   font-weight: 600;
 }
+/* Calibration (R5, ADR 0046): rate from earlier years across, what happened up, same scale on both axes. The
+   diagonal is "as the earlier rate said". Inside the interval = filled ink dot; outside = hollow ring, so the key
+   never rests on colour alone. Text size per screen width in viewBox units, as for the rank chart. */
+.calib-figure {
+  max-width: 30rem;
+  margin: calc(var(--jarak-unit) * 2) 0 calc(var(--jarak-unit) * 1.5);
+}
+.calib {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 10px;
+}
+@media (max-width: 560px) {
+  .calib {
+    font-size: 13px;
+  }
+}
+.calib-diag {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.calib-diag-label {
+  font-weight: 500;
+}
+.calib-dot circle {
+  stroke-width: 1.5;
+}
+.calib-inside circle {
+  fill: var(--ink);
+  stroke: var(--paper);
+}
+.calib-below circle,
+.calib-above circle {
+  fill: var(--paper);
+  stroke: var(--ink-3);
+}
+.calib-dot:hover circle {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.calib-key {
+  margin-top: var(--jarak-unit);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.calib-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin: 0 0.35em 0 0;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+.calib-swatch.calib-inside {
+  background: var(--ink);
+}
+.calib-swatch.calib-below {
+  margin-left: 0.6em;
+  border: 1.5px solid var(--ink-3);
+}
+.calib-years summary {
+  cursor: pointer;
+  margin-bottom: var(--jarak-unit);
+}

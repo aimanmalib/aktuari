@@ -40,7 +40,7 @@
   "links": []
  },
  {
-  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nBuild and tests\nBuilt to be checked\nPython standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.\nmake check: 502 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.\nStatic site in English and Malay, rebuilt every night from a fresh fetch.",
+  "text": "Aktuari · Build with CMC: API Hackathon Round 2\nBuild and tests\nBuilt to be checked\nPython standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.\nmake check: 511 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.\nStatic site in English and Malay, rebuilt every night from a fresh fetch.",
   "links": []
  },
  {

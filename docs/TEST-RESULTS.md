@@ -44,6 +44,23 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## Calibration of the rank-band rates (release 1.1.43, 2026-12-08, ADR 0046)
+
+`/jadual-hayat/#calibration` draws the rank-band walk-forward test (ADR 0038) as one dot per scored rate: the rate
+from earlier years across, what happened up, the diagonal as "the earlier rate was exact". Read from the stored
+rankings, 0 API calls. Preview built from the live life table (2026-12-08):
+
+| Scored yearly rates (2015–2025) | Inside the earlier rate's 95% interval | Lower | Higher |
+|---|---|---|---|
+| 148 | 20 | 117 | 11 |
+
+The "most years fewer left" sentence appears only when more than half the scored rates came in lower.
+`tests/test_site_calibration.py`: 9 tests (one dot per scored rate, side counts from the test, EN and MS text, the
+year table adds up, card link except on the home hero, nothing without monthly ranks, dot position); with the axes
+swapped (outcome across, earlier rate up) the suite fails. `make check`: 511 tests, OK. Browser check of the preview:
+no horizontal overflow and no console error on Chromium 1440, WebKit iPhone 13 and WebKit 320 px, EN and MS, with the
+year table open.
+
 ## Price drawdown and leaving the ranking (release 1.1.42, 2026-12-08, ADR 0045)
 
 Command: `aktuari.drawdown.compute` on the stored rankings (164 monthly `listings/historical` snapshots,

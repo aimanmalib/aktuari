@@ -17,7 +17,7 @@ year-added line from the census instead. The client page (`/aset/?id=`) fills th
 
 from __future__ import annotations
 
-from aktuari import config, rank_hazard
+from aktuari import config, lifetable_backtest, rank_hazard
 from aktuari.site import pages_rankbands
 from aktuari.site.context import Context
 from aktuari.site.fmt import esc, integer
@@ -109,6 +109,8 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compa
     bars = _bar(this, cell["rate"], top, "this") + "".join(_bar(label, rate, top, value=v) for label, rate, v in others)
     surv = pages_rankbands.survivorship_link(ctx)
     surv = f'<span class="like-surv">{surv}</span>' if surv else ""
+    calib = "" if compact else lifetable_backtest.calibration_link(ctx)
+    surv += f' <span class="like-calib">{calib}</span>' if calib else ""
     rank = ctx.life.ranks.facts(int(asset_id))["last_rank"]
     line = pages_rankbands.asset_line(ctx, rank, months)
     dd = "" if compact else pages_rankbands.drawdown_line(ctx, int(asset_id), rank)
@@ -153,7 +155,7 @@ def client_shell(ctx: Context) -> str:
   <p class="like-year" data-isi="like-year" hidden></p>
   <p class="rank-band" data-isi="rank-band"></p>
   <p class="like-note">{t("like.note")} <span data-isi="like-bars-note" hidden>{t("like.bars_note")}</span>
-  {pages_rankbands.survivorship_link(ctx)}</p>
+  {pages_rankbands.survivorship_link(ctx)} {lifetable_backtest.calibration_link(ctx)}</p>
 </section>"""
 
 
