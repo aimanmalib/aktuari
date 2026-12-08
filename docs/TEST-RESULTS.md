@@ -2,6 +2,17 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Months since the first ranking (release 1.1.23, 2026-12-08, 00:30–01:00 UTC)
+
+Command: `make check` on the host: 431 tests, OK, and the sample site builds in the same run.
+
+| Check | Result |
+| --- | --- |
+| `test_months_since_first_ranking_counts_calendar_months` (`tests/test_site_lifetable.py`): first ranked 2019-08, ranked in 2026-12 | 88 months; the release 1.1.22 code prints 89 (test fails on it) |
+| Same test, first ranked 2025-11 | 13 months |
+| Cohort line and chance of leaving on the same page | read at the same age as the line (88 and 13), static and client pages |
+| Life table, exit chances by age, fixtures | unchanged (`tests/test_rank_history.py`, `tools/make_life_fixture.py --check` OK) |
+
 ## Demo video v4 linked everywhere (release 1.1.20, 2026-12-07, 23:00–23:30 UTC)
 
 The v4 cut (80.0 s, sha256 `e545f0cf55b6…`, measured below) is on YouTube as https://youtu.be/jm8VGsyH4g4 (unlisted).

@@ -26,7 +26,11 @@ class Life:
         self.ranks = rank_history.History(document, cfg)  # monthly ranks and exit chances (ADR 0034)
 
     def spell(self, asset_id: int) -> dict | None:
-        """{first, last (YYYY-MM), months, state: now | recent | gone, year, before (in the first snapshot)}."""
+        """{first, last (YYYY-MM), months, state: now | recent | gone, year, before (in the first snapshot), shown}.
+
+        `months` counts the rankings from first to end month, both included (the life-table duration); `shown`, the
+        number printed, is for an asset ranked now the calendar months since its first ranking (2019-08 to 2026-12
+        is 88) and the age its cohort curve is read at; otherwise `months`."""
         row = self.by_id.get(int(asset_id))
         if row is None:
             return None
@@ -34,10 +38,12 @@ class Life:
         gone = row["last"] <= self.last - config.get(self.cfg, "life_table.exit_after_missing")
         state = "gone" if gone else ("now" if row["last"] == self.last else "recent")
         end = row["last"] if gone else self.last
+        months = end - row["first"] + 1
         return {
             "first": dates[row["first"]],
             "last": dates[row["last"]],
-            "months": end - row["first"] + 1,
+            "months": months,
+            "shown": months - 1 if state == "now" else months,
             "state": state,
             "year": dates[row["first"]][:4],
             "before": row["first"] == 0,
@@ -327,17 +333,17 @@ def asset_line(ctx: Context, asset_id: int) -> str:
         f"life.asset_{spell['state']}",
         first=first,
         last=esc(spell["last"]),
-        months=_num(ctx, integer(spell["months"])),
+        months=_num(ctx, integer(spell["shown"])),
         missing=integer(config.get(ctx.cfg, "life_table.exit_after_missing")),
     )
-    at = None if spell["before"] else ctx.life.cohort_at(spell["year"], spell["months"])
+    at = None if spell["before"] else ctx.life.cohort_at(spell["year"], spell["shown"])
     if at is not None:
         text += " " + t(
             "life.asset_cohort",
             per=integer(config.get(ctx.cfg, "life_table.per")),
             year=esc(spell["year"]),
             n=_num(ctx, integer(at)),
-            months=integer(spell["months"]),
+            months=integer(spell["shown"]),
         )
     return text
 

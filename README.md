@@ -182,8 +182,10 @@ reads. The receipts, with the SHA-256 of each full response, are in
 
 Note the inactive row: without a key, `map` sends no first or last data date for inactive assets, while all 20 active
 assets have both. The keyed answer is the same: 0 of 1,750 inactive assets carry either date. With no date for when an
-asset became inactive there is no lifetime to measure, so Aktuari reports the inactive share by group
-([ADR 0004](docs/decisions/0004-no-inactive-dates-inactive-share.md)). The receipts of every keyed call behind the
+asset became inactive, the inactive status has no lifetime to measure. Aktuari measures time in the monthly ranking
+instead, from every monthly `listings/historical` ranking since 2013 (the life table,
+[ADR 0031](docs/decisions/0031-life-table-from-monthly-rankings.md)), and reports the inactive share by group on one
+date ([ADR 0004](docs/decisions/0004-no-inactive-dates-inactive-share.md)). The receipts of every keyed call behind the
 live site are on the [receipts page](https://aktuari.sasateguh.com/resit/).
 
 ## Tests and measured results
@@ -192,7 +194,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 430 tests, OK, and the sample site builds in the same run (8 December) |
+| Unit tests (`make check`, offline) | 431 tests, OK, and the sample site builds in the same run (8 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (6 December) | 407 calls, 396 credits, 39,420 of 39,420 assets received, 19,198 pages; 15 min from the first call to the new site live |

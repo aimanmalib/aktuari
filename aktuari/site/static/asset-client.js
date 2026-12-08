@@ -107,16 +107,19 @@
         }
         var year = s[1].slice(0, 4);
         var first = s[5] ? fill(life.text.or_earlier, { month: s[1] }) : s[1];
-        var text = fill(life.text["asset_" + s[4]], { first: first, last: s[2], months: s[3], missing: life.missing });
+        // s[3] counts rankings with both ends included; an asset ranked now prints the months since its first
+        // ranking, one fewer, and its cohort is read at that age (pages_lifetable.Life.spell "shown").
+        var shown = s[4] === "now" ? s[3] - 1 : s[3];
+        var text = fill(life.text["asset_" + s[4]], { first: first, last: s[2], months: shown, missing: life.missing });
         var curve = !s[5] && life.years[year];
-        if (curve && s[3] < curve.length) {
+        if (curve && shown < curve.length) {
           text +=
             " " +
             fill(life.text.asset_cohort, {
               per: life.per.toLocaleString("en-US"),
               year: year,
-              n: curve[s[3]],
-              months: s[3],
+              n: curve[shown],
+              months: shown,
             });
         }
         target.textContent = text;
@@ -204,8 +207,8 @@
     if (s[4] === "now" && !s[5]) {
       var c = rank.chances[String(s[3])];
       slot("rank-exit").textContent = c
-        ? fill(rank.text.exit, { months: s[3], window: rank.window, q: c[0] + "%", lo: c[1], hi: c[2] + "%" })
-        : fill(rank.text.exit_few, { months: s[3], window: rank.window });
+        ? fill(rank.text.exit, { months: s[3] - 1, window: rank.window, q: c[0] + "%", lo: c[1], hi: c[2] + "%" })
+        : fill(rank.text.exit_few, { months: s[3] - 1, window: rank.window });
     }
     section.hidden = false;
   }

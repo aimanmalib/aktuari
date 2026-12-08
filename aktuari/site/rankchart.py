@@ -142,15 +142,17 @@ def facts_text(ctx: Context, facts: dict) -> str:
 
 
 def chance_words(ctx: Context, age: int) -> str:
-    """The chance an asset ranked `age` months leaves within the window, or why it is not given."""
+    """The chance an asset ranked `age` months leaves within the window, or why it is not given. `age` counts the
+    monthly rankings with both ends included (the key of `exit_chances`); the sentence prints the months since the
+    first ranking, age - 1, the same number as the life line."""
     window = config.get(ctx.cfg, "rank_chart.exit_window_months")
     row = ctx.life.ranks.chances.get(age)
     if row is None:
-        return ctx.t("rank.exit_few", months=integer(age), window=integer(window))
+        return ctx.t("rank.exit_few", months=integer(age - 1), window=integer(window))
     q, lo, hi, _ = row
     return ctx.t(
         "rank.exit",
-        months=integer(age),
+        months=integer(age - 1),
         window=integer(window),
         q=ctx.num(f"{q * 100:.0f}%", anchor=RANKINGS_ANCHOR),
         lo=f"{lo * 100:.0f}",

@@ -61,7 +61,7 @@ done
 
 ### No dates for inactive and untracked assets
 
-The same `aux` that gave dates for 20 of 20 active assets gave them for 0 of 20 inactive assets and 0 of 20 untracked assets: the `first_historical_data` and `last_historical_data` keys were absent, not null (receipts `f5a3dc3c979f`, `1d533d3098b0`). With a key over the whole catalogue it was the same: 7,889 of 7,890 active assets had both dates, 0 of 1,750 inactive assets and 1 of 29,709 untracked assets had them (receipts `02c17d1824b5`, `88a4f80e71ce`). For a survival table, the date an asset stopped is exactly the number that matters, and it is missing for the assets that stopped. Aktuari therefore reports the inactive share for each cohort instead of a lifetime, and says so on the method page.
+The same `aux` that gave dates for 20 of 20 active assets gave them for 0 of 20 inactive assets and 0 of 20 untracked assets: the `first_historical_data` and `last_historical_data` keys were absent, not null (receipts `f5a3dc3c979f`, `1d533d3098b0`). With a key over the whole catalogue it was the same: 7,889 of 7,890 active assets had both dates, 0 of 1,750 inactive assets and 1 of 29,709 untracked assets had them (receipts `02c17d1824b5`, `88a4f80e71ce`). For a survival table, the date an asset stopped is exactly the number that matters, and it is missing for the assets that stopped. Aktuari therefore measures time in CoinMarketCap's monthly ranking instead, from 164 monthly listings/historical rankings, and reports the inactive share for each cohort on one date. The method page says so.
 
 ```sh
 curl -s "https://pro-api.coinmarketcap.com/public-api/v1/cryptocurrency/map?listing_status=untracked&limit=20&aux=platform,first_historical_data,last_historical_data,is_active,status"

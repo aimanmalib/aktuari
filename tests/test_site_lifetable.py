@@ -12,8 +12,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aktuari import config
-from aktuari.site import build, lifechart, pages_lifetable
+from aktuari import config, i18n
+from aktuari.site import build, lifechart, pages_lifetable, rankchart
+from aktuari.site.context import Context
+from aktuari.site.fmt import Text
 from tests.test_site import small, small_catalogue
 
 
@@ -88,6 +90,31 @@ class On(unittest.TestCase):
         self.assertIn(f"{spell['months']} months", page)
         never = next(row for row in self.catalogue["rows"] if row[0] not in self.view.by_id and row[3] != "untracked")
         self.assertIn("Never in a monthly ranking since 2013-05", text(self.read(f"aset/{never[0]}")))
+
+    def test_months_since_first_ranking_counts_calendar_months(self):
+        # An asset ranked now says how many calendar months have passed since its first ranking: 2019-08 to 2026-12
+        # is 88 months (the page said 89, counting both ends), 2025-11 to 2026-12 is 13. The cohort line and the
+        # chance of leaving are read at the same age, so the three sentences agree.
+        life = copy.deepcopy(self.life)
+        dates, last = life["dates"], len(life["dates"]) - 1
+        self.assertEqual((dates[0], dates[-1]), ("2013-05", "2026-12"))
+        ids = {}
+        for first, expected in (("2019-08", 88), ("2025-11", 13)):
+            asset_id = max(row[0] for row in life["assets"]) + 1
+            life["assets"].append([asset_id, dates.index(first), last, last - dates.index(first) + 1, 0])
+            ids[asset_id] = (first, expected)
+        view = pages_lifetable.Life(life, self.cfg)
+        ctx = Context(Text("en", i18n.load("en")), self.cfg, self.model, config.ROOT, (), life=view)
+        for asset_id, (first, expected) in ids.items():
+            line = text(pages_lifetable.asset_line(ctx, asset_id))
+            self.assertIn(f"First ranked {first}; ranked now, {expected} months later.", line)
+            spell = view.spell(asset_id)
+            self.assertEqual((spell["state"], spell["first"], spell["shown"]), ("now", first, expected))
+            if view.cohort_at(first[:4], expected) is not None:
+                self.assertIn(f"were still ranked at {expected} months.", line)
+            exit_line = text(rankchart.chance_words(ctx, spell["months"]))
+            words = f"ranked for {expected} months" if "Too few" in exit_line else f"least {expected} months"
+            self.assertIn(words, exit_line)
 
     def test_client_page_and_life_index(self):
         page = self.read("aset")

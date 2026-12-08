@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.23] - 2026-12-08
+
+### Fixed
+
+- Asset pages of assets ranked now counted both the first and the latest month: FTX Token, first ranked 2019-08, read
+  "ranked now, 89 months later"; it is 88 calendar months to 2026-12. The line, its entry-year comparison and the
+  chance of leaving the ranking now use the months since the first ranking, on static and client pages alike. The
+  life table itself is unchanged.
+- README and FEEDBACK no longer say Aktuari reports the inactive share "instead of a lifetime": it measures time in the
+  monthly ranking (the life table) and reports the inactive share by group on one date.
+
 ## [1.1.22] - 2026-12-08
 
 ### Added
