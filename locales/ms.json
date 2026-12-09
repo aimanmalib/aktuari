@@ -685,10 +685,11 @@
     "card": "Di mana syiling seperti ini {window} bulan kemudian:"
   },
   "exits": {
-    "summary": "{n} syiling di sebalik {rate}%",
-    "text": "Setiap syiling yang berada pada kedudukan {ranks} ketika berumur {ages} dalam kedudukan, kemudian keluar ranking dalam {window} bulan: {n} daripada {all} syiling sedemikian, iaitu {rate}% dalam sel pertama jadual di atas. Disusun ikut kedudukan terbaik yang dicapai sebelum keluar. Ada yang kembali kemudian; halaman masing-masing menunjukkannya.",
+    "summary": "{n} syiling yang keluar daripada sel pertama jadual jalur kedudukan",
+    "text": "{events} daripada {observations} bulan yang {all} syiling lalui pada kedudukan {ranks} ketika berumur {ages} dalam kedudukan diikuti dengan keluar ranking dalam {window} bulan: iaitu {rate}% dalam sel pertama {link}. {n} daripada {all} syiling itu keluar sekurang-kurangnya sekali; mereka disenaraikan di sini, disusun ikut kedudukan terbaik yang dicapai sebelum keluar. Ada yang kembali kemudian; halaman masing-masing menunjukkannya.",
+    "table_link": "jadual jalur kedudukan",
     "shown": "{shown} dengan kedudukan terbaik disenaraikan di sini.",
-    "label": "{n} syiling di sebalik {rate}%",
+    "label": "{n} syiling yang keluar daripada sel pertama jadual jalur kedudukan",
     "col_name": "Syiling",
     "col_first": "Mula ranked",
     "col_best": "Kedudukan terbaik",

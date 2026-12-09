@@ -213,9 +213,9 @@
   margin-top: calc(var(--jarak-unit) * 2);
 }
 
-/* The coins behind the first cell (ADR 0052): a closed disclosure under the outcome table. Its swatch is the
-   "left the ranking" colour, so the list reads as the names inside that part of the bar. Native details, the same
-   drawn plus as the questions on the home page; nothing moves until the reader opens it. */
+/* The coins behind the first cell of the rank-band table (ADR 0052): a closed disclosure under the outcome table.
+   No colour swatch: the outcome bar's "left the ranking" colour is a share of coins, this cell is a share of months.
+   Native details, the same drawn plus as the questions on the home page; nothing moves until the reader opens it. */
 .exits {
   max-width: var(--wide);
   margin: calc(var(--jarak-unit) * 3) 0 0;
@@ -235,14 +235,6 @@
 }
 .exits summary::-webkit-details-marker {
   display: none;
-}
-.exits summary::before {
-  content: "";
-  flex: none;
-  width: 0.75em;
-  height: 0.75em;
-  border-radius: 2px;
-  background: var(--inactive);
 }
 .exits summary::after {
   content: "";

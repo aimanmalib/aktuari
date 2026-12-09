@@ -29,9 +29,19 @@ A reader who wants to check the rate, or who simply asks "who were they?", had n
 
 No rate, interval or other page number changes.
 
+### Correction (release 1.1.57)
+
+The first wording put "{n} of the {all} such coins" next to "the 4.8 %", which reads as if 4.8 % were a share of
+coins (125 / 917 is 13.6 %). The rate is a share of months: events / observations of the cell. The text now gives the
+cell's events and months, says that the rate is their ratio, counts the coins that left separately, and links to the
+rank-band table by its anchor (`#rank-bands`) instead of "the table above" (the table right above the list is the
+12-months-later table). The summary no longer carries the "left the ranking" colour swatch of that table, which is a
+share of coins. `tests/test_top100_exits.py` checks that the text holds the cell's event and month counts and is not
+shaped "n of all coins, the rate %".
+
 ## Rollback
 
 Delete `aktuari/site/top100_exits.py`, `tests/test_top100_exits.py`, `e2e/exits.py`, the `exits` keys in
 `locales/en.json` and `locales/ms.json`, `rank_hazard.top_exits_max` in `config/aktuari.json` and its line in
-`aktuari/config.py`, the `.exits` and `.top100-exits` rules in `life.css`, and the `top100_exits.section` call in
+`aktuari/config.py`, the `.exits` and `.top100-exits` rules in `bands.css`, and the `top100_exits.section` call in
 `pages_rankbands.section`, then rebuild.

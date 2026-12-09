@@ -13,6 +13,8 @@ same exit rule and the same cell (no API call, no second definition):
 
 Order: best rank first, then the month first ranked. At most `rank_hazard.top_exits_max` rows are shown; the heading
 counts all of them. The list sits in a closed `<details>` under the table `id="rank-outcomes"` of `/jadual-hayat/`.
+The cell's rate is a share of MONTHS (events / observations), not of coins, so the text gives both counts of the cell
+and the number of coins separately, and links to the rank-band table by its anchor.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from aktuari import config, rank_hazard
 from aktuari.site.fmt import esc, integer
 
 ANCHOR = "top100-exits"
+ANCHOR_TABLE = "rank-bands"  # the rank-band table whose first cell this list explains (pages_rankbands.ANCHOR)
 
 
 def compute(document: dict, cfg: dict) -> list[dict]:
@@ -79,11 +82,14 @@ def section(ctx, table: dict) -> str:
     words = {
         "n": integer(len(listed)),
         "all": integer(cell[4]),
+        "observations": integer(cell[2]),
+        "events": integer(cell[3]),
         "rate": pct(cell[5]),
         "ranks": rank_words(ctx, table, 0),
         "ages": age_words(ctx, table, 0),
         "window": integer(table["window_months"]),
     }
+    table_link = f'<a href="#{ANCHOR_TABLE}">{t("exits.table_link")}</a>'
     more = "" if len(shown) == len(listed) else t("exits.shown", shown=integer(len(shown)), **words)
     head = "".join(f'<th scope="col">{t(f"exits.col_{k}")}</th>' for k in ("name", "first", "best", "last"))
     rows = "".join(
@@ -94,7 +100,7 @@ def section(ctx, table: dict) -> str:
     return f"""
   <details class="exits" id="{ANCHOR}">
   <summary>{t("exits.summary", **words)}</summary>
-  <p>{t("exits.text", **words)}{f" {more}" if more else ""}</p>
+  <p>{t("exits.text", link=table_link, **words)}{f" {more}" if more else ""}</p>
   <div class="scroll" tabindex="0" role="region" aria-label="{esc(t("exits.label", **words))}">
   <table class="groups top100-exits"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>
   </details>"""

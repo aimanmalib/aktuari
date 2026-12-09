@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.57] - 2026-12-09
+
+### Fixed
+
+- The list under the rank-band tables of `/jadual-hayat/` (ADR 0052) said "125 of the 917 such coins, the 4.8 %",
+  which reads as a share of coins (125 / 917 is 13.6 %). The 4.8 % is a share of months: the text now gives the
+  cell's events and months, links to the rank-band table instead of "the table above", and counts the coins that
+  left separately, in EN and MS. The colour swatch of the 12-months-later table is gone from the list's summary.
+
 ## [1.1.56] - 2026-12-09
 
 ### Added

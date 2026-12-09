@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import re
 import unittest
 
 from aktuari import config, i18n, rank_hazard
 from aktuari.site import pages_lifetable, pages_rankbands, top100_exits
 from aktuari.site.context import Context
-from aktuari.site.fmt import Text
+from aktuari.site.fmt import Text, integer
 from tests.test_rank_hazard import FTX, document, settings
 from tests.test_site import small
 from tests.test_site_lifetable import load_life, text
@@ -79,7 +80,8 @@ class OnTheFixture(unittest.TestCase):
 
     def test_the_section_links_every_listed_asset_in_both_languages(self):
         n = len(top100_exits.compute(self.life, self.cfg))
-        for code, word in (("en", "coins behind the"), ("ms", "syiling di sebalik")):
+        words = (("en", "coins that left from the first cell"), ("ms", "syiling yang keluar daripada sel pertama"))
+        for code, word in words:
             page = pages_rankbands.section(self.ctx(code))
             self.assertIn('id="top100-exits"', page)
             self.assertIn(word, text(page))
@@ -101,9 +103,24 @@ class OnTheFixture(unittest.TestCase):
         cfg["rank_hazard"]["top_exits_max"] = 1
         page = top100_exits.section(self.ctx("en", cfg), rank_hazard.compute(self.life, cfg))
         self.assertEqual(page.count('<tr><th scope="row">'), 1)
-        self.assertIn(f"The {n} coins behind", text(page))
+        self.assertIn(f"The {n} coins that left from the first cell", text(page))
         if n > 1:
             self.assertIn("The 1 with the best rank are listed here.", text(page))
+
+    def test_the_rate_is_given_as_months_of_the_cell_not_as_a_share_of_coins(self):
+        table = rank_hazard.compute(self.life, self.cfg)
+        cell = next(r for r in table["cells"] if r[0] == 0 and r[1] == 0 and r[5] is not None)
+        n = len(top100_exits.compute(self.life, self.cfg))
+        rate = pages_rankbands.pct(cell[5])
+        for code, months in (("en", "months"), ("ms", "bulan")):
+            page = top100_exits.section(self.ctx(code), table)
+            words = text(page)
+            self.assertIn(f"{integer(cell[3])} ", words)
+            self.assertIn(f"{integer(cell[2])} {months}", words)
+            self.assertIn(f'href="#{pages_rankbands.ANCHOR}"', page)
+            self.assertNotRegex(words, rf"{n} (of the|daripada) {integer(cell[4])} [^.]*{re.escape(rate)}%")
+            self.assertNotIn("table above", words)
+            self.assertNotIn("jadual di atas", words)
 
 
 if __name__ == "__main__":
