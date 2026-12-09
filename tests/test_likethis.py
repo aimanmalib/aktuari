@@ -116,9 +116,6 @@ class Card(unittest.TestCase):
         words = text(likethis.card(ctx, gone))
         self.assertIn("it is not in the latest monthly ranking", words)
         self.assertIn("Last ranked #", words)
-        before = next((r[0] for r in life["assets"] if r[1] == 0 and r[2] == len(life["dates"]) - 1), None)
-        if before is not None and ctx.life.ranks.facts(before):
-            self.assertIn("so how long it has been ranked is not known", text(likethis.card(ctx, before)))
         card = likethis.card(ctx, never, year_line="Added that year: 3 of 9 active.")
         self.assertIn('<p class="like-year">Added that year: 3 of 9 active.</p>', card)
         self.assertIn("not a forecast", card)

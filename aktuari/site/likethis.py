@@ -11,8 +11,11 @@ long, how many left the ranking within a year? The number is the asset's cell of
 - on a static page, one sentence on how far its price stood below its earlier monthly high in the latest ranking and
   the exit rate of assets of its rank band that far below (ADR 0045; the client page leaves it out).
 
-An asset with no rate gets the reason (never ranked, not in the latest ranking, age unknown, too few assets) and its
-year-added line from the census instead. The client page (`/aset/?id=`) fills the same card from `client_data`.
+An asset already ranked in the first monthly ranking and still ranked today has been ranked for at least the months
+since that ranking (left-censored, ADR 0049): its cell is read at that age, which in the stored rankings is the last,
+open age band, and the card says so in one sentence (`first_sentence`). An asset with no rate gets the reason (never
+ranked, not in the latest ranking, too few assets) and its year-added line from the census instead. The client page
+(`/aset/?id=`) fills the same card from `client_data`.
 """
 
 from __future__ import annotations
@@ -61,8 +64,6 @@ def reason(ctx: Context, asset_id: int) -> tuple[str, dict | None, int]:
     if spell["state"] != "now" or facts is None or not facts["ranked_now"]:
         last = f"#{integer(facts['last_rank'])}" if facts else ""
         return ctx.t("like.none_gone", month=esc(life.doc["dates"][-1]), rank=last, last=esc(spell["last"])), None, 0
-    if spell["before"]:
-        return ctx.t("like.none_before", first=esc(life.doc["dates"][0])), None, 0
     table = pages_rankbands.found(ctx)
     months = spell["months"] - 1
     cell = rank_hazard.lookup(table, facts["last_rank"], months) if table else None
@@ -78,6 +79,14 @@ def reason(ctx: Context, asset_id: int) -> tuple[str, dict | None, int]:
         least = integer(config.get(ctx.cfg, "rank_hazard.min_assets"))
         return ctx.t("like.none_few", min=least, **words), None, months
     return "", cell, months
+
+
+def first_sentence(ctx: Context, asset_id: int, months: int) -> str:
+    """For an asset ranked in the first monthly ranking: its age is only known to be at least `months` (ADR 0049)."""
+    spell = ctx.life.spell(asset_id)
+    if not spell or not spell["before"]:
+        return ""
+    return ctx.t("like.first_ranking", first=esc(ctx.life.doc["dates"][0]), months=integer(months))
 
 
 def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compact: bool = False) -> str:
@@ -113,13 +122,15 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compa
     surv += f' <span class="like-calib">{calib}</span>' if calib else ""
     rank = ctx.life.ranks.facts(int(asset_id))["last_rank"]
     line = pages_rankbands.asset_line(ctx, rank, months)
+    first = first_sentence(ctx, int(asset_id), months)
+    first = f'\n  <p class="like-why like-first">{first}</p>' if first else ""
     dd = "" if compact else pages_rankbands.drawdown_line(ctx, int(asset_id), rank)
     dd = f'\n  <p class="rank-band like-dd">{dd}</p>' if dd else ""
     return f"""<section class="like" id="{ANCHOR}" aria-labelledby="{ANCHOR}-h">
   <h2 id="{ANCHOR}-h">{title}</h2>
   <p class="like-q"><span class="like-num">{pages_rankbands.pct(cell["rate"])}%</span>
   <span class="like-what">{t("like.what", window=window)}</span></p>
-  <ul class="like-bars">{bars}</ul>
+  <ul class="like-bars">{bars}</ul>{first}
   {"" if compact else f'<p class="rank-band" data-isi="rank-band">{line}</p>'}{dd}
   <p class="like-note">{t("like.note")} {"" if compact else t("like.bars_note")} {surv}</p>
 </section>"""
@@ -151,6 +162,7 @@ def client_shell(ctx: Context) -> str:
   <h2 id="{ANCHOR}-h">{t("like.title")}</h2>
   <p class="like-q" data-isi="like-q" hidden><span class="like-num"></span> <span class="like-what"></span></p>
   <ul class="like-bars" data-isi="like-bars"></ul>
+  <p class="like-why like-first" data-isi="like-first" hidden></p>
   <p class="like-why" data-isi="like-why"></p>
   <p class="like-year" data-isi="like-year" hidden></p>
   <p class="rank-band" data-isi="rank-band"></p>
@@ -163,7 +175,7 @@ def client_data(ctx: Context) -> dict | None:
     """The raw sentences the client card needs; the numbers come from the `bands` and `rank` blocks."""
     if ctx.life is None:
         return None
-    keys = ("what", "bar_this", "bar_band", "bar_age", "none_never", "none_gone", "none_before", "none_few")
+    keys = ("what", "bar_this", "bar_band", "bar_age", "none_never", "none_gone", "first_ranking", "none_few")
     return {
         "start": ctx.life.doc["dates"][0],
         "latest": ctx.life.doc["dates"][-1],

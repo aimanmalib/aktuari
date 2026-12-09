@@ -4,7 +4,8 @@ Each entry is `[id, symbol, name, status, birth date or "", chain group key]`: w
 assets with the same symbol apart, and nothing else from the catalogue. With the life table, two more fields follow:
 the asset's rank in the latest monthly ranking and that month (`YYYY-MM`), or `0, ""` when it is not ranked in that
 month (never ranked, or no longer). The client orders results by them (ADR 0040). A third follows: the share of assets
-at its rank and age that left the ranking within a year, as its card prints it (ADR 0041), or "".
+at its rank and age that left the ranking within a year, as its card prints it (ADR 0041; an asset ranked in the first
+monthly ranking at its least age, ADR 0049), or "".
 
 The id index (`search.id_dir`, ADR 0030) holds one file per block of `search.id_bucket` ids, each row in
 `catalogue.ID_FIELDS` order: the client-rendered asset page `/aset/?id=<id>` reads the one file its id falls in.
@@ -38,7 +39,7 @@ def _rank_now(life, asset_id: int, table: dict | None) -> list:
         return [0, "", ""]
     spell = life.spell(asset_id)
     cell = None
-    if table and spell and spell["state"] == "now" and not spell["before"]:
+    if table and spell and spell["state"] == "now":  # first-ranking assets at their least age (ADR 0049)
         cell = rank_hazard.lookup(table, facts["last_rank"], spell["months"] - 1)
     return [facts["last_rank"], facts["last_month"], pct(cell["rate"]) if cell else ""]
 

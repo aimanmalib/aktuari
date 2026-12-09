@@ -558,7 +558,7 @@
     "bars_note": "Bar pertama ialah kadar bagi kedudukan dan umurnya, yang terpakai di sini; bar terakhir tidak mengambil kira kedudukan, sebab itu bahagian kedudukan di bawah memberi angka lain.",
     "none_never": "Tiada kadar untuk aset ini: ia tidak pernah berkedudukan dalam kedudukan bulanan sejak {first}, jadi tiada kedudukan atau umur untuk dibandingkan.",
     "none_gone": "Tiada kadar untuk aset ini: ia tiada dalam kedudukan bulanan terkini ({month}), jadi tiada jalur kedudukan hari ini. Kali terakhir berkedudukan {rank} pada {last}.",
-    "none_before": "Tiada kadar untuk aset ini: ia sudah berkedudukan dalam kedudukan bulanan pertama ({first}), jadi tempoh ia berkedudukan tidak diketahui.",
+    "first_ranking": "Berkedudukan sejak sebelum kedudukan bulanan pertama ({first}), jadi sekurang-kurangnya {months} bulan.",
     "none_few": "Tiada kadar untuk aset ini: kurang daripada {min} aset berbeza pernah berkedudukan {ranks} selepas berkedudukan selama {ages}."
   },
   "portfolio": {
@@ -584,7 +584,7 @@
     "shared": "{n} syiling berkongsi simbol ini",
     "id_note": "id {id}",
     "no_rate_gone": "Tiada kadar: tiada dalam kedudukan terkini",
-    "no_rate_other": "Tiada kadar: berkedudukan sebelum kedudukan bulanan pertama, atau terlalu sedikit syiling seumpamanya",
+    "no_rate_other": "Tiada kadar: terlalu sedikit syiling sepertinya",
     "rank": "#{rank} ({month})",
     "unranked": "Tiada kedudukan"
   },

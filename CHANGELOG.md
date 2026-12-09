@@ -5,8 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.52] - 2026-12-09
+
 ### Changed
 
+- Assets ranked since the first monthly ranking (2013-05) and still ranked today, such as Bitcoin and Litecoin, now
+  get a rate (ADR 0049). They have been ranked for at least the months since that ranking, so the "Coins like this
+  one" card, the search result and the list check `/semak/` read the cell of their rank band today in the last, open
+  age band (48 months or more), and the card says "Ranked since before the first monthly ranking (2013-05), so for at
+  least 163 months." The rank-band table itself is unchanged. `tests/test_first_ranking.py` (5 tests); 530 tests.
 - Build log and test results: shorter tool notes.
 
 ## [1.1.51] - 2026-12-08

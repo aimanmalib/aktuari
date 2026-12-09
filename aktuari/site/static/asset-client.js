@@ -239,7 +239,6 @@
       var last = ranked.length ? "#" + ranked[ranked.length - 1].toLocaleString("en-US") : "";
       return why(fill(like.text.none_gone, { month: like.latest, rank: last, last: s[2] }));
     }
-    if (s[5]) return why(fill(like.text.none_before, { first: like.start }));
     var age = s[3] - 1;
     function at(value, bounds) {
       var found = 0;
@@ -259,6 +258,11 @@
     var ages = words(b.ages, ab, b.text.age_range, b.text.age_open);
     var c = b.cells[rb + "," + ab];
     if (!c) return why(fill(like.text.none_few, { min: like.min, ranks: ranks, ages: ages }));
+    // Ranked in the first monthly ranking: ranked for at least the months since then (ADR 0049); same cell lookup.
+    if (s[5]) {
+      slot("like-first").textContent = fill(like.text.first_ranking, { first: like.start, months: age.toLocaleString("en-US") });
+      slot("like-first").hidden = false;
+    }
     var other = rb === 0 ? b.ranks.length - 1 : 0;
     var bars = [[fill(like.text.bar_this, { ranks: ranks, ages: ages }), c[0], "this"]];
     var o = b.cells[other + "," + ab];

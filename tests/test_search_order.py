@@ -117,8 +117,9 @@ class RankFieldsTest(unittest.TestCase):
         }
         life.spell = lambda asset_id: {"state": "now", "before": False, "months": 30}
         self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", "1.0"])
-        life.spell = lambda asset_id: {"state": "now", "before": True, "months": 30}  # age unknown: no rate
-        self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", ""])
+        # ranked in the first ranking: at least 29 months, same cell (ADR 0049)
+        life.spell = lambda asset_id: {"state": "now", "before": True, "months": 30}
+        self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", "1.0"])
         life.spell = lambda asset_id: {"state": "now", "before": False, "months": 5}  # cell without a number
         self.assertEqual(search_index._rank_now(life, 1, table), [43, "2026-12", ""])
 

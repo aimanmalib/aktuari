@@ -558,7 +558,7 @@
     "bars_note": "The first bar is the rate for its rank and age, the one that applies here; the last bar leaves rank out, which is why the rank section below gives a different number.",
     "none_never": "No rate for this one: it has not held a monthly rank since {first}, so it has no rank or age to compare.",
     "none_gone": "No rate for this one: it is not in the latest monthly ranking ({month}), so it has no rank band today. Last ranked {rank} in {last}.",
-    "none_before": "No rate for this one: it was already ranked in the first monthly ranking ({first}), so how long it has been ranked is not known.",
+    "first_ranking": "Ranked since before the first monthly ranking ({first}), so for at least {months} months.",
     "none_few": "No rate for this one: fewer than {min} different assets have held a rank in {ranks} after being ranked for {ages}."
   },
   "portfolio": {
@@ -584,7 +584,7 @@
     "shared": "{n} coins share this symbol",
     "id_note": "id {id}",
     "no_rate_gone": "No rate: not in the latest ranking",
-    "no_rate_other": "No rate: ranked before the first monthly ranking, or too few coins like it",
+    "no_rate_other": "No rate: too few coins like it",
     "rank": "#{rank} ({month})",
     "unranked": "Not ranked"
   },
