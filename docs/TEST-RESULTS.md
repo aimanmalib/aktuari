@@ -2,6 +2,17 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## The 4.8 % under the rank-band table is a share of months (release 1.1.57, 2026-12-09, 16:10–16:30 UTC, ADR 0052)
+
+| Check | Result |
+|---|---|
+| Live text, `/jadual-hayat/` | "211 of the 4,379 months that 917 coins spent ranked #1–#100 while 0–11 months into their ranked life were followed by leaving the ranking within 12 months: the 4.8% in the first cell of the rank-band table. 125 of those 917 coins left at least once" (211 / 4,379 = 4.82 %); the link points to `#rank-bands` on the same page |
+| Live text, `/ms/jadual-hayat/` | the same counts: 211 of 4,379 months, 917 coins, 4.8 %, 125 coins |
+| `tests/test_top100_exits.py` | 9 tests OK; with the 1.1.56 locale text restored, 4 fail |
+| Deploy `8e20646-202612091610`, then the live site rebuilt from the stored data | 19,198 pages |
+| `e2e/exits.py` on the live site | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): 125 rows = the count in the summary, 121 links, no page overflow, no console errors |
+| `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
+
 ## The coins behind the first rank-band cell (release 1.1.56, 2026-12-09, 13:00–14:30 UTC, ADR 0052)
 
 Built from the stored monthly rankings (no API call), the same walk and cell as the rank-band rate (#1–#100, 0–11
