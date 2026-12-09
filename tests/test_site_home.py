@@ -244,6 +244,30 @@ class HomePageTest(unittest.TestCase):
                     words = i18n.load(code)["home.check_video"].replace("{seconds}", "42")
                     self.assertIn(words, first, code)
 
+    def test_the_check_is_for_judges_and_links_the_deck_build_and_tests(self):
+        items = config.get(self.cfg, "site.for_judges")
+        self.assertTrue(any(i["url"].endswith("/docs/deck.pdf") for i in items))
+        for code, html in self.homes.items():
+            words = i18n.load(code)
+            section = re.search(r'<section class="band" id="for-judges".*?</section>', html, re.S)
+            self.assertIsNotNone(section, code)
+            row = re.search(r'<p class="links judges">(.*?)</p>', section.group(0), re.S).group(1)
+            self.assertEqual(row.count('target="_blank" rel="noopener"'), len(items), code)
+            for item in items:
+                self.assertIn(f'href="{item["url"]}"', row, code)
+                self.assertIn(words["home." + item["key"]], row, code)
+            self.assertEqual(row.count(words["home.judges_new_tab"]), len(items), code)
+
+    def test_judge_links_drop_without_config_or_https(self):
+        cfg = copy.deepcopy(self.cfg)
+        for value in ([], [{"key": "judges_deck", "url": "http://example.com/deck.pdf"}]):
+            cfg["site"]["for_judges"] = value
+            with tempfile.TemporaryDirectory() as tmp:
+                _build(cfg, self.model, Path(tmp) / "s")
+                html = (Path(tmp) / "s" / "index.html").read_text("utf-8")
+                self.assertIn('id="for-judges"', html)
+                self.assertNotIn('class="links judges"', html, value)
+
     def test_config_rejects_a_bad_demo_video(self):
         for value in (
             {"url": "http://youtu.be/x", "seconds": 9},

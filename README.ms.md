@@ -51,6 +51,10 @@ belakangnya.
    setiap baris memaparkan status syiling, kedudukan bulanan terkini dan kadar yang dicetak halamannya sendiri
    (ADR 0048). Ia berjalan dalam pelayar dari indeks statik; tiada panggilan API.
 
+Juga untuk juri, dipaut dari bahagian yang sama di [laman utama](https://aktuari.sasateguh.com/ms/#for-judges):
+[dek slaid](docs/deck.pdf) (PDF, 10 slaid), [cara ia dibina](README.md#how-it-is-built) dan ujian. `make check`
+menjalankan 553 ujian unit tanpa talian dengan Python 3.12; `demo/run.sh --check` hanya perlukan Docker.
+
 ## Keadaan hari ini
 
 Laman hidup memakai data CoinMarketCap (kunci yang bermula pada pelan Basic percuma dan menjawab sebagai pelan Startup
@@ -92,7 +96,7 @@ demo/run.sh --check    # mula, semak /, /ms/ dan /api/bukti/24478, henti
 
 ## Ujian
 
-`make check` (luar talian): 551 ujian lulus (9 Disember) dan laman sampel dibina. Laman hidup dengan data
+`make check` (luar talian): 553 ujian lulus (9 Disember) dan laman sampel dibina. Laman hidup dengan data
 CoinMarketCap: 113 semakan pelayar (Chromium, WebKit iPhone 13, WebKit 320 px), 0 gagal. Kiraan semula bebas dari
 jawapan mentah (`tools/recompute.py`, `tools/recompute_lifetable.py`, `tools/recompute_outcomes.py`): 1,861 angka, 175 angka jadual hayat dan 120 kiraan «di mana mereka 12 bulan kemudian», 0 percanggahan; setiap angka pada halaman dapatan memaut resitnya. Angka penuh dalam
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).

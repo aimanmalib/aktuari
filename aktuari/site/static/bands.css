@@ -118,12 +118,14 @@
   text-decoration-color: var(--aksen);
   text-decoration-thickness: 2px;
 }
-/* The video step leaves the site: a drawn mark, and the new-tab note for screen readers only. */
-.path .ext {
+/* The video step and the judge links leave the site: a drawn mark, and the new-tab note for screen readers only. */
+.path .ext,
+.links .ext {
   flex: none;
   margin-inline-start: calc(var(--jarak-unit) * 0.75);
 }
-.path .vh {
+.path .vh,
+.links .vh {
   position: absolute;
   width: 1px;
   height: 1px;

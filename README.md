@@ -41,7 +41,7 @@ Aktuari reads those rankings and the whole catalogue through the CoinMarketCap A
 
 ## For judges: check it in 60 seconds
 
-The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 seconds" list. The same path:
+The [home page](https://aktuari.sasateguh.com/#for-judges) has the same "For judges: check it in 60 seconds" list. The path:
 
 1. Read the headline. Each number links to the calls behind it.
 2. Open the [method page](https://aktuari.sasateguh.com/kaedah/): every definition is printed from
@@ -57,6 +57,10 @@ The [home page](https://aktuari.sasateguh.com) has a short "Check it in 60 secon
 6. [Check a list](https://aktuari.sasateguh.com/semak/?q=BTC+ETH+PEPE+TRUMP+LUNA) of up to 20 symbols or ids: each
    line shows the coin's status, latest monthly rank and the rate its own page prints (ADR 0048). It runs in the
    browser from the static index; no API call.
+
+Also for judges, linked from the same section of the home page: the [slide deck](docs/deck.pdf) (PDF, 10 slides),
+[how it is built](#how-it-is-built), and the tests. `make check` runs the 553 unit tests offline with Python 3.12;
+`demo/run.sh --check` needs Docker only ([Run it](#run-it)).
 
 ## Where it stands today
 
@@ -184,7 +188,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 551 tests, OK, and the sample site builds in the same run (9 December) |
+| Unit tests (`make check`, offline) | 553 tests, OK, and the sample site builds in the same run (9 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |

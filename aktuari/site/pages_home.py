@@ -111,13 +111,9 @@ def headline(ctx: Context, linked: bool = True) -> str:
 
 
 def census_headline(ctx: Context, linked: bool = True) -> str:
-    whole = ctx.model["census"]["overall"]
-    num = ctx.num if linked else esc
-    return ctx.t(
-        "home.title",
-        active=num(integer(whole["by_status"].get("active", 0))),
-        total=num(integer(whole["n"])),
-    )
+    whole, num = ctx.model["census"]["overall"], (ctx.num if linked else esc)
+    active = num(integer(whole["by_status"].get("active", 0)))
+    return ctx.t("home.title", active=active, total=num(integer(whole["n"])))
 
 
 def proof_href(ctx: Context) -> str:
@@ -198,7 +194,6 @@ def _step_href(ctx: Context, page: str) -> str:
     return ctx.href(page, anchor="headline" if page == "home" else "")
 
 
-# Drawn "opens elsewhere" mark for the one step that leaves the site.
 EXTERNAL_MARK = (
     '<svg class="ext" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">'
     '<path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
@@ -211,12 +206,20 @@ def video_step(ctx: Context) -> str:
     url, seconds = demo.get("url") or "", demo.get("seconds") or 0
     if not url or not seconds:
         return ""
-    t = ctx.t
-    return (
-        f'<li id="demo-video"><a href="{esc(url)}" target="_blank" rel="noopener">'
-        f"{t('home.check_video', seconds=integer(seconds))}{EXTERNAL_MARK}"
-        f'<span class="vh">{t("home.check_video_new_tab")}</span></a></li>'
-    )
+    words = ctx.t("home.check_video", seconds=integer(seconds))
+    return f'<li id="demo-video">{_away(url, words, ctx.t("home.check_video_new_tab"))}</li>'
+
+
+def _away(url: str, txt: str, note: str) -> str:
+    """A link that leaves the site: the drawn EXTERNAL_MARK, and where it opens for screen readers only."""
+    return f'<a href="{esc(url)}" target="_blank" rel="noopener">{txt}{EXTERNAL_MARK}<span class="vh">{note}</span></a>'
+
+
+def judge_links(ctx: Context) -> str:
+    """The deck, how it is built and how to run the tests, from config `site.for_judges` (ADR 0053)."""
+    items = [i for i in ctx.cfg["site"].get("for_judges") or [] if str(i.get("url", "")).startswith("https://")]
+    links = "".join(_away(i["url"], ctx.t("home." + i["key"]), ctx.t("home.judges_new_tab")) for i in items)
+    return f'<p class="links judges">{links}</p>' if links else ""
 
 
 def check(ctx: Context) -> str:
@@ -226,9 +229,10 @@ def check(ctx: Context) -> str:
     steps = video + "".join(f'<li><a href="{href}">{t("home." + key)}</a></li>' for key, href in links)
     count = len(links) + bool(video)
     return f"""
-<section class="band" aria-labelledby="h-check">
+<section class="band" id="for-judges" aria-labelledby="h-check">
   <div class="split">
-    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro", n=count)}</p></div>
+    <div><h2 id="h-check">{t("home.check_title")}</h2><p class="intro">{t("home.check_intro", n=count)}</p>
+    {judge_links(ctx)}</div>
     <ol class="path">{steps}</ol>
   </div>
 </section>"""

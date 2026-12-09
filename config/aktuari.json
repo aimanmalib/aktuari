@@ -16,6 +16,11 @@
     "home_census_below": 0.2,
     "share_year_step": {"wide": 2, "narrow": 4},
     "video_url": "",
+    "for_judges": [
+      {"key": "judges_deck", "url": "https://github.com/aimanmalib/aktuari/blob/main/docs/deck.pdf"},
+      {"key": "judges_build", "url": "https://github.com/aimanmalib/aktuari#how-it-is-built"},
+      {"key": "judges_tests", "url": "https://github.com/aimanmalib/aktuari#run-it"}
+    ],
     "demo_commands": ["git clone https://github.com/aimanmalib/aktuari && cd aktuari", "demo/run.sh"],
     "faq": ["inactive", "share", "source", "untracked", "finding", "fresh", "advice"],
     "live_proof_asset": 1,

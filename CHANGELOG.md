@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.58] - 2026-12-09
+
+### Added
+
+- The home page's 60-second check is now the "For judges" section (`id="for-judges"`, ADR 0053): under its intro, links
+  to the slide deck (PDF), how it is built and how to run the tests, from config `site.for_judges`, in EN and MS. The
+  README "For judges" section links the deck, `make check` and `demo/run.sh --check`. 553 tests.
+
 ## [1.1.57] - 2026-12-09
 
 ### Fixed

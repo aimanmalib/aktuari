@@ -2,6 +2,14 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## "For judges" on the home page (release 1.1.58, 2026-12-09, 16:30–17:30 UTC, ADR 0053)
+
+| Check | Result |
+|---|---|
+| `make check` (offline) | 553 tests, OK |
+| `tests/test_site_home.py` | 23 tests OK, 2 new: `id="for-judges"` with one new-tab link per `site.for_judges` entry (deck PDF included) in EN and MS; no row when the list is empty or not https |
+| `e2e/judges.py` on a fixture build | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): deck link present, all links open in a new tab and stay inside the section, no page overflow, no console errors |
+
 ## The 4.8 % under the rank-band table is a share of months (release 1.1.57, 2026-12-09, 16:10–16:30 UTC, ADR 0052)
 
 | Check | Result |

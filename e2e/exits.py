@@ -10,14 +10,11 @@ gets no horizontal overflow, before or after opening. The opened list is shot on
 
 from __future__ import annotations
 
-import argparse
-import json
 import re
 import sys
 from pathlib import Path
 
 import runs
-from playwright.sync_api import sync_playwright
 from shots import slug
 
 LIST_JS = """() => {
@@ -54,36 +51,5 @@ def check(page, path: str, name: str, shots: Path) -> dict:
     return {"run": name, "url": path, **opened, "counted": counted, "ok": ok}
 
 
-def run(where: str, shots: Path) -> int:
-    shots.mkdir(parents=True, exist_ok=True)
-    server, base = runs.site(where)
-    results = []
-    with sync_playwright() as p:
-        for name, engine, options in runs.engines(p):
-            browser, page, errors = runs.open_page(engine, options)
-            for path in ("/jadual-hayat/", "/ms/jadual-hayat/"):
-                page.goto(base + path, wait_until="networkidle")
-                result = check(page, path, name, shots)
-                result["console_errors"] = list(errors)
-                errors.clear()
-                results.append(result)
-            browser.close()
-    if server:
-        server.shutdown()
-    failed = [r for r in results if r["console_errors"] or not r["ok"]]
-    for r in results:
-        print(json.dumps(r, ensure_ascii=False))
-    print(f"exits: {len(results)} checks on {base}, {len(failed)} failed, screenshots in {shots}")
-    return 1 if failed else 0
-
-
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("where", help="a built site folder, or the live site URL")
-    parser.add_argument("shots", type=Path, help="folder for the screenshots")
-    args = parser.parse_args(argv)
-    return run(args.where, args.shots)
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(runs.main(sys.argv[1:], __doc__, check, ("/jadual-hayat/", "/ms/jadual-hayat/"), "exits"))
