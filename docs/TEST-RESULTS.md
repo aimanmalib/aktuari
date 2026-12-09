@@ -76,6 +76,22 @@ same command runs as the `demo` job of the CI workflow on every push.
 | Calls to CoinMarketCap | 0 |
 | CI `demo` job on commit `723b068` (release 1.1.38), 2026-12-08 16:20 UTC: `bash demo/run.sh --check` | success, `demo: OK`, 18 s |
 
+## Assets ranked since the first monthly ranking (release 1.1.52, 2026-12-09, ADR 0049)
+
+Stored monthly rankings 2013-05..2026-12 (no API call). The first ranking holds 7 assets; 6 are in the latest ranking
+and before this release had no rate on their card, in search or on `/semak/`. Each now reads the cell of its rank band
+today at its least age, 163 months, which is the last age band (48 months or more); all 6 cells have a number:
+
+| Asset | Rank 2026-12 | Rate (left the ranking within 12 months) |
+|---|---|---|
+| BTC (id 1) | #1 | 0.7% (130 different assets in the cell) |
+| LTC (id 2) | #21 | 0.7% (same cell) |
+| NMC, PPC, TRC, NVC (ids 3, 5, 4, 6) | #985, #1,055, #5,395, #5,397 | their own band's cell at 48 months or more |
+| DVC (id 7) | not ranked | no rate, not in the latest ranking |
+
+The rank-band table is the same with and without first-ranking assets (`tests/test_first_ranking.py`, 5 tests; with the
+first-ranking check put back in `likethis.reason`, 2 of them fail). `make check`: 530 tests, OK.
+
 ## List check /semak/ (release 1.1.47, 2026-12-08, ADR 0048)
 
 `/semak/` matches up to 20 symbols or CoinMarketCap ids in the browser against the static search index and prints,

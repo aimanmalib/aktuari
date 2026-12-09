@@ -2,10 +2,11 @@
 
     python e2e/portfolio.py <site folder | https://live.site> <screenshot folder> <entry=id|-> [<entry=id|-> ...]
 
-Each run types the entries into the form and checks one table line per entry: `entry=id` must link to the asset
-with that CoinMarketCap id, `entry=-` must be the "not found" line. Also: the home hero links to the page, no
-horizontal overflow (page and table), no console errors, and the address keeps the list (?q=). The page is shot
-once per browser and language, light theme, then the phone runs once more in the dark theme. Exit 1 on any failure.
+Each run types the entries into the form and checks one table line per entry: `entry=id` must link to the asset with
+that CoinMarketCap id (`entry=id+`: and show a rate, ADR 0049), `entry=-` must be the "not found" line. Also: the
+home hero links to the page, no horizontal overflow (page and table), no console errors, and the address keeps the
+list (?q=). The page is shot once per browser and language, light theme, then the phone runs once more in the dark
+theme. Exit 1 on any failure.
 """
 
 from __future__ import annotations
@@ -22,29 +23,31 @@ from shots import slug
 
 LINES_JS = """() => [...document.querySelectorAll('.pf-table tbody tr')].map(tr => {
   const a = tr.querySelector('.pf-asset a.head');
-  return {href: a ? a.getAttribute('href') : null, missing: tr.classList.contains('pf-missing'), text: tr.innerText};
+  return {href: a ? a.getAttribute('href') : null, missing: tr.classList.contains('pf-missing'), text: tr.innerText,
+    rated: !!tr.querySelector('.pf-rate .like-value')};
 })"""
 WIDTH_JS = "[document.documentElement.scrollWidth, document.documentElement.clientWidth]"
 
 
-def check(page, base: str, prefix: str, wanted: list[tuple[str, int | None]]) -> dict:
+def check(page, base: str, prefix: str, wanted: list[tuple[str, int | None, bool]]) -> dict:
     result = {"url": f"{prefix}/semak/"}
     try:
         page.goto(f"{base}{prefix}/", wait_until="networkidle")
         result["home_link"] = page.locator(f'.hero .pf-link a[href="{prefix}/semak/"]').count() == 1
         page.goto(f"{base}{prefix}/semak/", wait_until="networkidle")
-        page.locator("#pf-q").fill(", ".join(e for e, _ in wanted))
+        page.locator("#pf-q").fill(", ".join(e for e, _, _ in wanted))
         page.locator("#portfolio button[type=submit]").click()
         rows = f"document.querySelectorAll('.pf-table tbody tr').length === {len(wanted)}"
         page.wait_for_function(rows, timeout=10000)
         lines = page.evaluate(LINES_JS)
         bad = []
-        for (entry, asset_id), line in zip(wanted, lines, strict=True):
+        for (entry, asset_id, rated), line in zip(wanted, lines, strict=True):
             if asset_id is None:
                 good = line["missing"]
             else:
                 found = re.search(r"(?:/aset/(\d+)/|id=(\d+))$", line["href"] or "")
                 good = bool(found) and int(next(g for g in found.groups() if g)) == asset_id
+                good = good and (line["rated"] or not rated)
             if not good:
                 bad.append({"entry": entry, "line": line})
         result["wrong"] = bad
@@ -63,7 +66,7 @@ def check(page, base: str, prefix: str, wanted: list[tuple[str, int | None]]) ->
     return result
 
 
-def run(where: str, shots: Path, wanted: list[tuple[str, int | None]]) -> int:
+def run(where: str, shots: Path, wanted: list[tuple[str, int | None, bool]]) -> int:
     shots.mkdir(parents=True, exist_ok=True)
     server, base = runs.site(where)
     results = []
@@ -93,9 +96,10 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("where", help="a built site folder, or the live site URL")
     parser.add_argument("shots", type=Path, help="folder for the screenshots")
-    parser.add_argument("wanted", nargs="+", help="entry=id, or entry=- for an entry that must not be found")
+    parser.add_argument("wanted", nargs="+", help="entry=id (entry=id+ must show a rate), or entry=- if not found")
     args = parser.parse_args(argv)
-    wanted = [(e, None if i == "-" else int(i)) for e, i in (w.rsplit("=", 1) for w in args.wanted)]
+    pairs = (w.rsplit("=", 1) for w in args.wanted)
+    wanted = [(e, None if i == "-" else int(i.rstrip("+")), i.endswith("+")) for e, i in pairs]
     return run(args.where, args.shots, wanted)
 
 
