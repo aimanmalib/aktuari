@@ -5,8 +5,8 @@
 Each run types the entries into the form and checks one table line per entry: `entry=id` must link to the asset with
 that CoinMarketCap id (`entry=id+`: and show a rate, ADR 0049), `entry=-` must be the "not found" line. Also: the
 home hero links to the page, no horizontal overflow (page and table), no console errors, and the address keeps the
-list (?q=). The page is shot once per browser and language, light theme, then the phone runs once more in the dark
-theme. Exit 1 on any failure.
+list (?q=), and every rate bar is the rate itself on its 0-100 % track (ADR 0050). The page is shot once per
+browser and language, light theme, then the phone runs once more in the dark theme. Exit 1 on any failure.
 """
 
 from __future__ import annotations
@@ -23,8 +23,11 @@ from shots import slug
 
 LINES_JS = """() => [...document.querySelectorAll('.pf-table tbody tr')].map(tr => {
   const a = tr.querySelector('.pf-asset a.head');
+  const v = tr.querySelector('.pf-rate .like-value'), t = tr.querySelector('.pf-rate .like-track');
+  const i = t && t.querySelector('i');
   return {href: a ? a.getAttribute('href') : null, missing: tr.classList.contains('pf-missing'), text: tr.innerText,
-    rated: !!tr.querySelector('.pf-rate .like-value')};
+    rated: !!tr.querySelector('.pf-rate .like-value'), value: v ? parseFloat(v.textContent) : null,
+    bar: t && i ? 100 * i.getBoundingClientRect().width / t.getBoundingClientRect().width : null};
 })"""
 WIDTH_JS = "[document.documentElement.scrollWidth, document.documentElement.clientWidth]"
 
@@ -48,9 +51,14 @@ def check(page, base: str, prefix: str, wanted: list[tuple[str, int | None, bool
                 found = re.search(r"(?:/aset/(\d+)/|id=(\d+))$", line["href"] or "")
                 good = bool(found) and int(next(g for g in found.groups() if g)) == asset_id
                 good = good and (line["rated"] or not rated)
+                if line["bar"] is not None:  # ADR 0050: bar = rate on a 0-100 % track (1.5 % sliver floor)
+                    good = good and abs(line["bar"] - min(max(line["value"], 1.5), 100)) <= 1.0
             if not good:
                 bad.append({"entry": entry, "line": line})
         result["wrong"] = bad
+        result["bars"] = {
+            e: round(line["bar"], 1) for (e, _, _), line in zip(wanted, lines, strict=True) if line["bar"] is not None
+        }
         result["status"] = page.locator(".pf-said").inner_text()
         result["kept_in_address"] = "q=" in page.url
         width = page.evaluate(WIDTH_JS)

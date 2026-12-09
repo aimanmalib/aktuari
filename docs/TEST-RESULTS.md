@@ -2,6 +2,15 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## List check bars on an absolute scale (release 1.1.54, 2026-12-09, 12:00–12:25 UTC, ADR 0050)
+
+| Check | Result |
+|---|---|
+| `tests/test_portfolio.py` `test_bar_width_is_absolute` (`barWidth` under Node) | OK; with the old list-relative formula put back, 4 of 5 cases fail |
+| `make check` on the host | 531 tests, OK |
+| `e2e/portfolio.py` on the live site, `BTC=1+ TRUMP=35336+ PEPE=24478+ ETH=1027+ NOPEXYZ=-` | 10 of 10 runs pass (Chromium 1440; WebKit iPhone 13 light and dark; WebKit 320 px light and dark; EN and MS), no overflow, no console errors |
+| Bar width as a share of its track, every run | TRUMP 9.6 (rate 9.6 %), PEPE 1.5 (rate 1.0 %, sliver floor), BTC 1.5 (0.7 %), ETH 1.5 (0.7 %); before this release TRUMP filled 100 % |
+
 ## One demo video on every surface (release 1.1.53, 2026-12-09, 11:45–12:05 UTC)
 
 | Check | Result |
