@@ -2,6 +2,17 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## One demo video on every surface (release 1.1.53, 2026-12-09, 11:45–12:05 UTC)
+
+| Check | Result |
+| --- | --- |
+| `git grep` for the v4 video id on release 1.1.53 | 0 lines |
+| Live `/` and `/ms/` after the data rebuild (19,198 pages) | v5 link present, v4 link absent; "Watch the 85-second demo" / "85 saat" |
+| Live meta description and `og:description` | the new 137-character text (EN) and its Malay equivalent |
+| `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
+| Deck regenerated (`docs/deck.pdf`, 10 slides) | theme from the four project stylesheets; last slide links the v5 cut |
+| `make check` on the host | 530 tests, OK |
+
 ## Demo video (v5, 2026-12-08, live site captured 18:16–18:17 UTC, monthly rankings 2013-05..2026-12)
 
 Built like v4 (browser captures of the live site, Hyperframes, narration, burned-in English captions) on a new
