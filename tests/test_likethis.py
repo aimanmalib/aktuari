@@ -95,7 +95,8 @@ class Card(unittest.TestCase):
         lowest = pages_rankbands.rank_words(ctx, self.table, len(self.table["rank_bands"]) - 1)
         self.assertIn(f"{lowest}, same age", labels)
         self.assertEqual(labels[-1], "Any rank, ranked 30 months or more")
-        widths = [float(w) for w in re.findall(r'style="width:([\d.]+)%"', card)]
+        bars = re.search(r'<ul class="like-bars">(.*?)</ul>', card, re.S).group(1)  # not the ADR 0051 bar
+        widths = [float(w) for w in re.findall(r'style="width:([\d.]+)%"', bars)]
         self.assertEqual(len(widths), len(labels))
         self.assertAlmostEqual(max(widths), 100.0)
         # The age-only bar prints the number the rank section prints.

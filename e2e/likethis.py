@@ -3,9 +3,10 @@
     python e2e/likethis.py <site folder | https://live.site> <screenshot folder> <path> [<path> ...]
 
 For each path (an asset page, `/aset/?id=<id>` or `/`): the card `#coins-like-this` is shown and says it is not a
-forecast in the page's language, has a rate or a reason, nothing overflows the page or the card, and there are no
-console errors. On asset pages the card must start inside the first screen; on the home page its position is only
-reported (the hero layout is measured separately). The first screen and the card are shot per browser and language.
+forecast in the page's language, has a rate or a reason, with a rate on an asset page shows the 12-months-later bar
+(ADR 0051) whose parts fill its track, nothing overflows the page or the card, and there are no console errors. On
+asset pages the card must start inside the first screen; on the home page its position is only reported (the hero
+layout is measured separately). The first screen and the card are shot per browser and language.
 Exit 1 on any failure.
 """
 
@@ -31,6 +32,15 @@ MEASURE_JS = """() => {
     rate: card.querySelector('.like-num') ? card.querySelector('.like-num').textContent.trim() : '',
     why: (card.querySelector('.like-why') || {textContent: ''}).textContent.trim(),
     text: card.textContent.replace(/\\s+/g, ' '),
+    outcomes: (() => {
+      const box = card.querySelector('.like-outcomes:not([hidden])');
+      if (!box) return null;
+      const bar = box.querySelector('.out-bar');
+      const parts = [...bar.children].reduce((sum, i) => sum + i.getBoundingClientRect().width, 0);
+      return {keys: box.querySelectorAll('.out-key li').length,
+              fill: Math.round(parts / bar.getBoundingClientRect().width * 100),
+              wide: box.scrollWidth > box.clientWidth};
+    })(),
   };
 }"""
 
@@ -51,6 +61,11 @@ def check(page, base: str, prefix: str, path: str) -> dict:
         result["note"] = NOTE[prefix] in m["text"]
         result["overflow"] = m["page"][0] > m["page"][1] or m["card"][0] > m["card"][1]
         result["first_screen"] = m["top"] < m["height"]
+        # ADR 0051: a card with a rate also shows where its cell was 12 months later, the parts filling the track.
+        out = m["outcomes"]
+        result["outcomes"] = out
+        whole = bool(out and out["keys"] >= 3 and 98 <= out["fill"] <= 101 and not out["wide"])
+        result["outcomes_ok"] = whole or not m["rate"] or not path.startswith("/aset")
     except Exception as exc:  # noqa: BLE001 - reported as a failed check, not a crash
         result["error"] = str(exc).splitlines()[0]
     need_first = path.startswith("/aset")
@@ -58,6 +73,7 @@ def check(page, base: str, prefix: str, path: str) -> dict:
         "error" not in result
         and result["note"]
         and not result["overflow"]
+        and result["outcomes_ok"]
         and (result["first_screen"] or not need_first)
     )
     return result

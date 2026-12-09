@@ -220,11 +220,13 @@
 }
 /* Rank ranges break at the dash or a space, never inside a number: each end (`#1,001`) is one unbreakable span,
    because WebKit breaks after `#` and `,` even with `word-break: keep-all`. */
-.groups.rank-bands th .nobr {
+.groups.rank-bands th .nobr,
+.groups.rank-outcomes th .nobr {
   white-space: nowrap;
 }
 @media (max-width: 560px) {
-  .groups.rank-bands th[scope="row"] {
+  .groups.rank-bands th[scope="row"],
+  .groups.rank-outcomes th[scope="row"] {
     overflow-wrap: normal;
   }
 }
@@ -299,4 +301,73 @@
 .calib-years summary {
   cursor: pointer;
   margin-bottom: var(--jarak-unit);
+}
+
+/* Where they were 12 months later (ADR 0051): one stacked bar per rank-band cell, left to right from leaving the
+   ranking to a higher band. Gone uses the card's rate colour, so its part is the same number as the rate above it;
+   lower is a tint of it, same band the neutral untracked grey, higher the active green. Parts are split by a paper
+   gap so a thin share still reads as its own part. Static: no animation. */
+.out-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.out-bar i {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 2px;
+}
+.out-bar i + i {
+  border-left: 2px solid var(--latar);
+}
+.out-gone { background: var(--inactive); }
+.out-lower { background: color-mix(in oklab, var(--inactive) 40%, var(--latar)); }
+.out-same { background: var(--untracked); }
+.out-higher { background: var(--active); }
+.out-sw {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+.like-outcomes {
+  margin: 0 0 calc(var(--jarak-unit) * 2);
+}
+.like-outcomes .out-q {
+  margin: 0 0 var(--jarak-unit);
+  font-size: 0.92rem;
+  color: var(--ink);
+  font-weight: 550;
+}
+.out-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--jarak-unit) * 0.5) calc(var(--jarak-unit) * 2);
+  margin: var(--jarak-unit) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.out-key li {
+  margin: 0;
+}
+.out-key b {
+  color: var(--ink);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.rank-outcomes td .out-bar {
+  min-width: 6rem;
+}
+.rank-outcomes thead th:nth-child(2) {
+  text-align: left;
+}
+.rank-outcomes thead .out-sw {
+  margin-right: 0.3em;
 }

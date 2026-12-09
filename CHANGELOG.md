@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.55] - 2026-12-09
+
+### Added
+
+- "Where they were 12 months later" (ADR 0051): the rank-band observations split four ways at the end of the 12 months
+  (left the ranking, a lower rank band, the same band, a higher band), from the same walk and exit rule as the
+  rank-band rate, so the "left" share is that rate. A table `id="rank-outcomes"` on `/jadual-hayat/#rank-bands` (one
+  row per rank band: of all the months an asset spent in the top 100, 2.2 % ended with it out of the ranking a year
+  later and 38 % with it below #100) and a
+  stacked bar in the "Coins like this one" card of every asset page and the client page. `tools/recompute_outcomes.py`
+  recounts it from the 243 raw stored pages: 120 counts, 0 differences. `tests/test_rank_outcomes.py`; 542 tests.
+
 ## [1.1.54] - 2026-12-09
 
 ### Changed

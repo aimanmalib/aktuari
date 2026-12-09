@@ -13,7 +13,7 @@ import json
 
 from aktuari import config
 from aktuari.cohorts import DIMENSIONS
-from aktuari.site import likethis, pages_lifetable, pages_rankbands, rankchart
+from aktuari.site import likethis, outcomes, pages_lifetable, pages_rankbands, rankchart
 from aktuari.site.context import DATA_ANCHOR, Context
 from aktuari.site.fmt import esc, integer, percent
 
@@ -115,6 +115,7 @@ def _setup(ctx: Context) -> str:
         "rank": rankchart.client_data(ctx),
         "bands": pages_rankbands.client_data(ctx),
         "like": likethis.client_data(ctx),
+        "outcomes": outcomes.client_data(ctx),
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 

@@ -670,5 +670,18 @@
     "col_above": "Higher",
     "caption": "Same test, same cells and same 95% intervals as the table above (ADR 0038); a cell is scored only when it has enough assets on both sides. Read from the stored monthly rankings ({link}).",
     "card_link": "How well rates like this held up"
+  },
+  "outcomes": {
+    "title": "Where they were {window} months later",
+    "text": "The same observations as the table above, split four ways at the end of the {window} months: left the ranking (the exit rule above), still ranked in a lower rank band (larger rank numbers), in the same rank band, or in a higher one. All ages of a rank band are counted together here; the card on each asset page splits its own cell.",
+    "col_split": "Split",
+    "gone": "Left the ranking",
+    "lower": "Lower band",
+    "same": "Same band",
+    "higher": "Higher band",
+    "col_assets": "Assets",
+    "none": "not possible from this band",
+    "caption": "Still ranked = not missing from the last {missing} monthly rankings of the window; its band is read from its rank in the last of those rankings it is in. Shares count months, so they add up to 100% per row. Recounted from the raw pages by tools/recompute_outcomes.py.",
+    "card": "Where coins like this one were {window} months later:"
   }
 }

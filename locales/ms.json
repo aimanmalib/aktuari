@@ -670,5 +670,18 @@
     "col_above": "Lebih tinggi",
     "caption": "Ujian, sel dan selang 95% yang sama dengan jadual di atas (ADR 0038); sel dinilai hanya bila ada cukup aset di kedua-dua belah. Dibaca daripada kedudukan bulanan tersimpan ({link}).",
     "card_link": "Sejauh mana kadar seperti ini bertahan"
+  },
+  "outcomes": {
+    "title": "Di mana mereka {window} bulan kemudian",
+    "text": "Pemerhatian yang sama seperti jadual di atas, dibahagi empat pada hujung {window} bulan: keluar daripada ranking (peraturan keluar di atas), masih ranked dalam jalur rank lebih rendah (nombor rank lebih besar), dalam jalur rank yang sama, atau dalam jalur lebih tinggi. Semua umur satu jalur rank dikira bersama di sini; kad pada setiap halaman aset membahagi selnya sendiri.",
+    "col_split": "Pecahan",
+    "gone": "Keluar ranking",
+    "lower": "Jalur lebih rendah",
+    "same": "Jalur sama",
+    "higher": "Jalur lebih tinggi",
+    "col_assets": "Aset",
+    "none": "tidak mungkin dari jalur ini",
+    "caption": "Masih ranked = tidak hilang daripada {missing} ranking bulanan terakhir tempoh itu; jalurnya dibaca daripada ranknya dalam ranking terakhir yang memuatkannya. Bahagian mengira bulan, jadi jumlahnya 100% setiap baris. Dikira semula daripada halaman mentah oleh tools/recompute_outcomes.py.",
+    "card": "Di mana syiling seperti ini {window} bulan kemudian:"
   }
 }

@@ -86,6 +86,7 @@ def _cells(table: dict) -> dict[tuple[int, int], list]:
 
 def section(ctx) -> str:
     """The section `id="rank-bands"` of `/jadual-hayat/`; empty without monthly ranks."""
+    from aktuari.site import outcomes  # outcomes imports this module
     from aktuari.site.pages_lifetable import _num, _source
 
     table = found(ctx)
@@ -133,7 +134,7 @@ def section(ctx) -> str:
   <table class="groups rank-bands" aria-describedby="l-bands-note"><thead><tr>{head}</tr></thead>
   <tbody>{rows}</tbody></table></div>
   {f"<p>{verdict}</p>" if verdict else ""}
-  <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>
+  <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>{outcomes.section(ctx)}
 </section>{lifetable_backtest.calibration(ctx)}"""
 
 

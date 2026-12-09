@@ -2,6 +2,32 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## Where they were 12 months later (release 1.1.55, 2026-12-09, 12:20–13:30 UTC, ADR 0051)
+
+Built from the stored monthly rankings (164 dates, 243 pages; no API call). One row per rank band, all ages together;
+shares count months (observations), so each row adds up to 100 %.
+
+| Rank band | Left the ranking | Lower band | Same band | Higher band | Different assets |
+|---|---|---|---|---|---|
+| #1–#100 | 2.2 % | 38.1 % | 59.8 % | – | 1,043 |
+| #101–#500 | 9.0 % | 38.4 % | 49.0 % | 3.6 % | 3,942 |
+| #501–#1,000 | 9.5 % | 52.4 % | 31.8 % | 6.2 % | 5,189 |
+| #1,001–#2,500 | 17.9 % | 23.6 % | 53.8 % | 4.7 % | 8,457 |
+| #2,501–#5,000 | 22.7 % | 36.6 % | 32.6 % | 8.1 % | 19,878 |
+| #5,001 or lower | 49.1 % | – | 45.5 % | 5.4 % | 23,117 |
+
+New top-100 entrants (ranked 0–11 months, 917 different assets): 4.8 % left the ranking within 12 months, 50.1 % were
+ranked below #100, 45.1 % still in the top 100.
+
+| Check | Result |
+|---|---|
+| "Left" share against the rank-band rate (ADR 0038), all 24 cells, live store | largest difference 2.8e-17 |
+| `tools/recompute_outcomes.py` on the host copy of the store | 243 bodies match their receipts; 120 counts compared; 0 differences |
+| `tests/test_rank_outcomes.py` | 11 tests OK; with the end rank read from snapshot t+12 only (ignoring the exit rule), 2 fail |
+| `e2e/likethis.py` on a build from the host data, `/aset/24478/ /aset/1/ /aset/?id=1 /` | 24 of 24 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): bar parts fill 100 % of the track, 3 key items, no overflow, no console errors |
+| `#rank-outcomes` table, same build | 6 rows; no page overflow at 1440, 390 and 320 px (the table scrolls in its own region on phones) |
+| `make check` on the host | 542 tests, OK |
+
 ## List check bars on an absolute scale (release 1.1.54, 2026-12-09, 12:00–12:25 UTC, ADR 0050)
 
 | Check | Result |

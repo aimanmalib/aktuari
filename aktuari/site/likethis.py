@@ -21,7 +21,7 @@ ranked, not in the latest ranking, too few assets) and its year-added line from 
 from __future__ import annotations
 
 from aktuari import config, lifetable_backtest, rank_hazard
-from aktuari.site import pages_rankbands
+from aktuari.site import outcomes, pages_rankbands
 from aktuari.site.context import Context
 from aktuari.site.fmt import esc, integer
 
@@ -130,7 +130,7 @@ def card(ctx: Context, asset_id: int, name: str = "", year_line: str = "", compa
   <h2 id="{ANCHOR}-h">{title}</h2>
   <p class="like-q"><span class="like-num">{pages_rankbands.pct(cell["rate"])}%</span>
   <span class="like-what">{t("like.what", window=window)}</span></p>
-  <ul class="like-bars">{bars}</ul>{first}
+  <ul class="like-bars">{bars}</ul>{first}{"" if compact else outcomes.card_part(ctx, cell["band"], cell["age"])}
   {"" if compact else f'<p class="rank-band" data-isi="rank-band">{line}</p>'}{dd}
   <p class="like-note">{t("like.note")} {"" if compact else t("like.bars_note")} {surv}</p>
 </section>"""
@@ -163,6 +163,8 @@ def client_shell(ctx: Context) -> str:
   <p class="like-q" data-isi="like-q" hidden><span class="like-num"></span> <span class="like-what"></span></p>
   <ul class="like-bars" data-isi="like-bars"></ul>
   <p class="like-why like-first" data-isi="like-first" hidden></p>
+  <div class="like-outcomes" data-isi="like-outcomes" hidden><p class="out-q"></p>
+  <span class="out-bar" aria-hidden="true"></span><ul class="out-key"></ul></div>
   <p class="like-why" data-isi="like-why"></p>
   <p class="like-year" data-isi="like-year" hidden></p>
   <p class="rank-band" data-isi="rank-band"></p>

@@ -184,7 +184,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 
 | Check | Result |
 |---|---|
-| Unit tests (`make check`, offline) | 531 tests, OK, and the sample site builds in the same run (9 December) |
+| Unit tests (`make check`, offline) | 542 tests, OK, and the sample site builds in the same run (9 December) |
 | Kaplan–Meier, Greenwood log-log bands and log-rank against `lifelines` 0.30.3 | largest difference 3.8e-15 over 4 data sets and 298 time points; kept for the day CoinMarketCap gives end dates |
 | First keyed measurement (Basic plan) | 0 of 1,750 inactive assets carry a first or last data date; `listings/historical` reaches back 12 months |
 | Nightly fetch and build on the server (7 December) | 407 calls, 396 credits, 39,422 of 39,422 assets received, 19,194 pages; 16 min from the first call to the new site live |
@@ -196,6 +196,7 @@ Every number below is from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), measu
 | Full history on the Startup plan | 24 older `listings/historical` dates asked: 24 HTTP 200, 24 credits; 36 dates from 2014-01-01 |
 | Monthly rankings since 2013 (`tools/rankings_report.py`) | 164 of 164 dates, 243 pages, all HTTP 200, 736,800 rows; 7,445 credits from the receipts, equal to the change in `/v1/key/info`; cap 15,000 |
 | Life table recount (`tools/recompute_lifetable.py`) | 243 of 243 stored pages match their receipts; 175 numbers recounted from the raw pages, 0 differences |
+| "Where they were 12 months later" recount (`tools/recompute_outcomes.py`) | 243 of 243 stored pages match their receipts; 120 counts recounted from the raw pages, 0 differences |
 | Recount from the raw responses (`tools/recompute.py`) | 6,358 of 6,358 stored bodies match their receipts; 1,861 published numbers recounted with separate code, including the census, the findings and the fate finding, 0 differences |
 | Numbers on finding pages linked to their receipts (`tools/receipt_links.py`) | 168 of 168 measured numbers on 4 pages; the other 8 are the "95%" of "95% CI" |
 | Findings | 2 pass the life-table rule (log-rank p < 0.05, a gap of 10 points at two years), 1 is the fate finding and 3 pass the same-year rule; pairs with the "No listed tag" group are left out (ADR 0037); no threshold was changed to reach them |

@@ -57,6 +57,7 @@ class OnTheSite(unittest.TestCase):
             page = self.read(f"{prefix}jadual-hayat")
             section = re.search(r'<section aria-labelledby="rank-bands">(.*?)</section>', page, re.S).group(1)
             self.assertIn('id="rank-bands"', section)
+            section = section.split('<h3 id="rank-outcomes">')[0]  # the ADR 0051 table follows in the same section
             self.assertEqual(section.count('<th scope="row">'), bands)
             self.assertEqual(section.count('<th scope="col">'), ages + 1)
             self.assertEqual(section.count("<td>"), bands * ages)

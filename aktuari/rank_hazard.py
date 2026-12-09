@@ -68,29 +68,34 @@ def band_index(value: int, lower_bounds: list[int]) -> int:
     return found
 
 
-def observations(document: dict, cfg: dict, horizon: int | None = None) -> list[tuple[int, int, int, int, bool]]:
-    """(asset id, snapshot index t, rank band, age band, left within the window) for every ranked month whose outcome
-    is known when the data is watched only up to snapshot `horizon` (default: the last snapshot)."""
+def walk(document: dict, cfg: dict, horizon: int | None = None):
+    """Yield (asset id, snapshot index t, rank at t, months since its first ranked month, ranks of t+w-m+1..t+w) for
+    every ranked month whose outcome is known when the data is watched only up to snapshot `horizon` (default: the
+    last snapshot). The one walk behind `observations` and `aktuari.rank_outcomes`."""
     rows = document.get("ranks", {}).get("rows") or []
     last_index = len(document["dates"]) - 1
     horizon = last_index if horizon is None else min(horizon, last_index)
     window = config.get(cfg, "rank_hazard.window_months")
     missing = config.get(cfg, "life_table.exit_after_missing")
     keep_after = 0 if config.get(cfg, "life_table.exclude_first_snapshot") else -1
-    rank_bands = config.get(cfg, "rank_hazard.rank_bands")
-    age_bands = config.get(cfg, "rank_hazard.age_bands_months")
     latest_t = horizon - window
-    out = []
     for asset_id, first, ranks in rows:
         if first <= keep_after or first > latest_t:
             continue
         for i, rank in enumerate(ranks[: latest_t - first + 1]):
-            if not rank:
-                continue
-            end = ranks[i + window - missing + 1 : i + window + 1]
-            t = first + i
-            out.append((asset_id, t, band_index(rank, rank_bands), band_index(i, age_bands), not any(end)))
-    return out
+            if rank:
+                yield asset_id, first + i, rank, i, ranks[i + window - missing + 1 : i + window + 1]
+
+
+def observations(document: dict, cfg: dict, horizon: int | None = None) -> list[tuple[int, int, int, int, bool]]:
+    """(asset id, snapshot index t, rank band, age band, left within the window) for every ranked month whose outcome
+    is known when the data is watched only up to snapshot `horizon` (default: the last snapshot)."""
+    rank_bands = config.get(cfg, "rank_hazard.rank_bands")
+    age_bands = config.get(cfg, "rank_hazard.age_bands_months")
+    return [
+        (asset_id, t, band_index(rank, rank_bands), band_index(age, age_bands), not any(end))
+        for asset_id, t, rank, age, end in walk(document, cfg, horizon)
+    ]
 
 
 def cells(obs: list[tuple[int, int, int, int, bool]], cfg: dict) -> dict[tuple[int, int], dict]:

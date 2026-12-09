@@ -216,6 +216,32 @@
     section.hidden = false;
   }
 
+  // Where coins of the same cell were 12 months later (ADR 0051): shares and widths come from aktuari.site.outcomes.
+  function outcomesPart(rb, ab) {
+    var o = data.outcomes, box = slot("like-outcomes");
+    var key = rb + "," + ab, shares = o && o.cells[key];
+    if (!box || !shares) return;
+    var kinds = ["gone", "lower", "same", "higher"], classes = ["out-gone", "out-lower", "out-same", "out-higher"];
+    box.querySelector(".out-q").textContent = fill(o.text.card, { window: o.window });
+    var track = box.querySelector(".out-bar"), list = box.querySelector(".out-key");
+    kinds.forEach(function (kind, i) {
+      if (o.widths[key][i] > 0) {
+        var part = document.createElement("i");
+        part.className = classes[i];
+        part.style.width = o.widths[key][i] + "%";
+        track.appendChild(part);
+      }
+      if ((i === 3 && rb === 0) || (i === 1 && rb === o.bands - 1)) return;
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="out-sw" aria-hidden="true"></span><b></b>';
+      li.firstChild.className = "out-sw " + classes[i];
+      li.insertBefore(document.createTextNode(o.text[kind] + " "), li.lastChild);
+      li.lastChild.textContent = shares[i] + "%";
+      list.appendChild(li);
+    });
+    box.hidden = false;
+  }
+
   // "Coins like this one" (ADR 0041): the same card as aktuari.site.likethis. The rate is the cell of the asset's
   // rank today and its months since the first ranking (ADR 0039); without one, the reason and the year-added line.
   function likeCard(s) {
@@ -281,6 +307,7 @@
       li.querySelector(".like-value").textContent = x[1] + "%";
       list.appendChild(li);
     });
+    outcomesPart(rb, ab);
     var q = slot("like-q");
     q.querySelector(".like-num").textContent = c[0] + "%";
     q.querySelector(".like-what").textContent = fill(like.text.what, { window: b.window });
