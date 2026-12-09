@@ -27,6 +27,11 @@ ranked below #100, 45.1 % still in the top 100.
 | `e2e/likethis.py` on a build from the host data, `/aset/24478/ /aset/1/ /aset/?id=1 /` | 24 of 24 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): bar parts fill 100 % of the track, 3 key items, no overflow, no console errors |
 | `#rank-outcomes` table, same build | 6 rows; no page overflow at 1440, 390 and 320 px (the table scrolls in its own region on phones) |
 | `make check` on the host | 542 tests, OK |
+| Deploy `0bf563d-202612091239`, then the live site rebuilt from the stored data | 19,198 pages; `/jadual-hayat/` holds `id="rank-outcomes"` (EN and MS), `/aset/24478/` holds `class="like-outcomes"` |
+| `e2e/likethis.py` on the live site, same four paths | 24 of 24 checks pass, bar parts fill 100 % of the track, no overflow, no console errors |
+| `#rank-outcomes` on the live site (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS) | 6 rows in every run, no page overflow |
+| `tools/recompute_outcomes.py` against the rebuilt live table | 243 bodies match their receipts; 120 counts compared; 0 differences |
+| `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
 
 ## List check bars on an absolute scale (release 1.1.54, 2026-12-09, 12:00–12:25 UTC, ADR 0050)
 
