@@ -21,7 +21,7 @@
   },
   "skip": "Skip to content",
   "meta": {
-    "description": "One in five assets CoinMarketCap lists is active today. Aktuari counts every listing by status and year added, with a receipt for every API call.",
+    "description": "Type a coin to see how often coins of its rank and age left CoinMarketCap's ranking within 12 months. Every number links to its API call.",
     "og_locale": "en_US",
     "image_alt": "The Aktuari home page: of every 1,000 assets that entered CoinMarketCap's monthly ranking, how many were still ranked two years later."
   },

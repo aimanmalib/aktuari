@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.53] - 2026-12-09
+
+### Changed
+
+- One demo video everywhere: the 85-second v5 cut recorded on 8 December 2026 (https://youtu.be/HqVG4zkTdXo). README
+  and README.ms.md headers and required-items table, the home page check ("Watch the 85-second demo", config
+  `demo_video`) and the deck's last slide (`docs/deck.pdf` regenerated with the project theme). No link to the v4 cut
+  is left in the repository.
+- The two opening paragraphs of README.md and README.ms.md describe the site as it is now: monthly rankings since
+  2013, the life table and search on the home page, and the "Coins like this one" card on every asset page.
+- Page meta description and `og:description` (English and Malay) say what a visitor can do: type a coin and see how
+  often coins of its rank and age left the ranking within 12 months.
+- Dependabot opens no pull requests while the entry is judged (`open-pull-requests-limit: 0` for both ecosystems).
+
 ## [1.1.52] - 2026-12-09
 
 ### Changed
@@ -320,7 +334,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The demo video links point to the 80-second cut that shows the life table (https://youtu.be/jm8VGsyH4g4): README
+- The demo video links point to the 80-second cut (v4) that shows the life table, since replaced by the 85-second v5 cut: README
   and README.ms.md headers and required-items table, the home page check ("Watch the 80-second demo", config
   `demo_video`) and the deck's last slide (`docs/deck.pdf` rebuilt). The README test count is the current 422.
 

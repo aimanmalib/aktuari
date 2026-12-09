@@ -47,8 +47,8 @@
   },
   "demo_video": {
     "note": "The demo video linked as the first step of the home page check. Empty url = no link. seconds = length of the uploaded file.",
-    "url": "https://youtu.be/jm8VGsyH4g4",
-    "seconds": 80
+    "url": "https://youtu.be/HqVG4zkTdXo",
+    "seconds": 85
   },
   "home": {
     "note": "One-click examples under the home page search. Each entry is a catalogue id (linked to its asset page and labelled with its catalogue name) or a symbol (linked to the search and labelled with how many listed assets share it). Ids missing from the catalogue are skipped. example_id = the asset whose \"Coins like this one\" card (rank and age, ADR 0041) sits in the home page hero; missing from the catalogue = no card.",

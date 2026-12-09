@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/aktuari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/aktuari" alt="Licence: MIT"></a></p>
 
 <p align="center"><b>Mortality tables for every coin CoinMarketCap has ever tracked.</b> · <i>Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap.</i><br>
-<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="https://youtu.be/jm8VGsyH4g4"><b>▶ demo video, 80 s</b></a> · <a href="docs/deck.pdf"><b>deck (PDF, 10 slides)</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://aktuari.sasateguh.com"><b>live site</b></a> · <a href="https://youtu.be/HqVG4zkTdXo"><b>▶ demo video, 85 s</b></a> · <a href="docs/deck.pdf"><b>deck (PDF, 10 slides)</b></a> · <a href="#for-judges-check-it-in-60-seconds">60-second check</a> · <a href="#run-it">run it</a> · <a href="#coinmarketcap-endpoints-used">endpoints</a> · <a href="#evidence-of-real-api-calls">API evidence</a> · <a href="#limits">limits</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Of every 1,000 assets that entered CoinMarketCap's monthly ranking since 2013, 398 were still ranked two years
@@ -24,25 +24,16 @@ Built for **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), 
 |---|---|
 | Public GitHub repository | this repository |
 | Working demo | https://aktuari.sasateguh.com, and `demo/run.sh` from a clean clone |
-| Demo video | [▶ demo video, 80 s](https://youtu.be/jm8VGsyH4g4), recorded on 7 December 2026 |
+| Demo video | [▶ demo video, 85 s](https://youtu.be/HqVG4zkTdXo), recorded on 8 December 2026 |
 | X post with #BuildwithCMC | [post on X](https://x.com/aimanmalib_/status/2129579455962358218), linking the [DoraHacks submission](https://dorahacks.io/buidl/53492) |
 | CoinMarketCap endpoints used, named | [CoinMarketCap endpoints used](#coinmarketcap-endpoints-used) |
 | Evidence of a real API call: code and response | [Evidence of real API calls](#evidence-of-real-api-calls), and the [receipts page](https://aktuari.sasateguh.com/resit/) |
 | What the API made possible and where it got in the way | [FEEDBACK.md](FEEDBACK.md) |
 | Track | Data and Visualisation |
 
-New coins are listed every day. A buyer sees a price chart, never the base rate: how long do coins like this one usually
-stay active? CoinMarketCap's catalogue already holds the answer. Its map endpoint lists active assets and assets that are
-now inactive, with the dates of their first and last data. Spread across status flags and dates, the answer is hard to
-read. A symbol does not help either: 33 different assets in the catalogue use the symbol PEPE.
+New coins are listed every day. A buyer sees a price chart, never the base rate: how often do coins like this one drop out of the ranking? CoinMarketCap's API already holds the answer. On the Startup plan, `listings/historical` returns every monthly ranking back to 2013, including the coins that are gone today. A symbol does not help on its own: 33 different assets in the catalogue use the symbol PEPE.
 
-Aktuari reads that catalogue through the CoinMarketCap API and turns it into a table, the way an actuary reads a
-population. The home page opens with the census: every listed asset counted as active, inactive or untracked, by
-the year CoinMarketCap added it. Each asset also belongs to the quarter CoinMarketCap added it, its primary tag and its chain. For every group the
-site shows the share now inactive on CoinMarketCap, with a 95% Wilson interval, and it reports a finding only when two
-groups of at least 500 assets differ by 10 points or more with intervals apart. Every asset has a page, untracked
-ones included: it opens with how many of the assets added the same year are active today, then the share for its
-quarter, tag and chain, and the status of the most similar assets. Every number links to the API calls behind it.
+Aktuari reads those rankings and the whole catalogue through the CoinMarketCap API and turns them into tables, the way an actuary reads a population. The home page opens with the life table and a search box. Every asset has a page, untracked ones included. It opens with one card: how often coins of the same rank and age left the ranking within 12 months, next to two reference rates. Below the card are the asset's rank month by month, the life table of its entry year and the status today of the assets added in the same year. The census counts every listed asset as active, inactive or untracked. A finding is reported only when two groups of at least 500 assets differ by 10 points or more with intervals apart. Every number links to the API calls behind it.
 
 > **Not financial advice.** Aktuari reports what happened to past listings. It makes no price prediction, does not tell
 > anyone to buy or sell, and labels no coin safe or unsafe. "Inactive on CoinMarketCap" is CoinMarketCap's status flag,

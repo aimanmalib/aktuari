@@ -328,14 +328,14 @@ Command: `make check` on the host: 431 tests, OK, and the sample site builds in 
 
 ## Demo video v4 linked everywhere (release 1.1.20, 2026-12-07, 23:00–23:30 UTC)
 
-The v4 cut (80.0 s, sha256 `e545f0cf55b6…`, measured below) is on YouTube as https://youtu.be/jm8VGsyH4g4 (unlisted).
+The v4 cut (80.0 s, sha256 `e545f0cf55b6…`, measured below) was on YouTube (unlisted) until the v5 cut replaced it on every link (release 1.1.53).
 The README, the home page check (config `demo_video`, now 80 s), the deck's last slide and the DoraHacks submission link
 it; the 2026-12-05 cut stays online because the X post links it.
 
 | Check | Result |
 | --- | --- |
 | YouTube Data API `videos.list` | `uploadStatus` processed, `privacyStatus` unlisted, not made for kids, 1 min 21 s as shown by YouTube |
-| oEmbed `https://www.youtube.com/oembed?url=https://youtu.be/jm8VGsyH4g4` | HTTP 200 |
+| oEmbed for the v4 link | HTTP 200 |
 | Numbers spoken and shown in v4 against the live site (398, 393–404, 760, 256, #7, #21, #369, 26,268, 24,680, 1,588) | all present on `/`, `/jadual-hayat/` and `/aset/4195/` at 23:00 UTC |
 | Final file re-measured: loudness, peak, black frames | −16.5 LUFS integrated, true peak −3.1 dBTP, 0 black stretches ≥ 0.1 s (`ffmpeg ebur128`, `blackdetect`) |
 | `make check` on the host | 422 tests, OK |

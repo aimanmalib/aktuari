@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/aktuari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/aktuari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/aktuari" alt="Lesen: MIT"></a></p>
 
 <p align="center"><b>Mortality tables for every coin CoinMarketCap has ever tracked.</b> · <i>Jadual mortaliti untuk setiap syiling yang pernah dijejak CoinMarketCap.</i><br>
-<a href="https://aktuari.sasateguh.com/ms/"><b>laman hidup</b></a> · <a href="https://youtu.be/jm8VGsyH4g4"><b>▶ video demo, 80 s</b></a> · <a href="docs/deck.pdf"><b>dek (PDF, 10 slaid)</b></a> · <a href="#cuba-sendiri">cuba sendiri</a> · <a href="#had">had</a> · <a href="README.md">English</a><br>
+<a href="https://aktuari.sasateguh.com/ms/"><b>laman hidup</b></a> · <a href="https://youtu.be/HqVG4zkTdXo"><b>▶ video demo, 85 s</b></a> · <a href="docs/deck.pdf"><b>dek (PDF, 10 slaid)</b></a> · <a href="#cuba-sendiri">cuba sendiri</a> · <a href="#had">had</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Daripada setiap 1,000 aset yang memasuki kedudukan bulanan CoinMarketCap sejak 2013, 398 masih berkedudukan dua
@@ -21,15 +21,19 @@ Setiap halaman aset bermula dengan kad ini: kadar syiling pada kedudukan dan umu
 Dibina untuk **Build with CMC: API Hackathon Round 2** (DoraHacks, #BuildwithCMC), trek Data and Visualisation.
 README penuh untuk juri ialah [README.md](README.md) (bahasa Inggeris); fail ini ringkasannya.
 
-Syiling baharu disenaraikan setiap hari. Pembeli melihat carta harga, bukan kadar asas: berapa lama syiling seperti
-ini biasanya kekal aktif? Katalog CoinMarketCap sudah memegang jawapannya, tetapi berselerak sebagai bendera status dan
-tarikh. Simbol pun tidak membantu: 33 aset berbeza dalam katalog memakai simbol PEPE.
+Syiling baharu disenaraikan setiap hari. Pembeli melihat carta harga, bukan kadar asas: berapa kerap syiling seperti
+ini keluar dari kedudukan? API CoinMarketCap sudah memegang jawapannya. Pada pelan Startup, `listings/historical`
+memulangkan setiap kedudukan bulanan sejak 2013, termasuk syiling yang sudah tiada hari ini. Simbol sahaja tidak
+membantu: 33 aset berbeza dalam katalog memakai simbol PEPE.
 
-Aktuari membaca katalog itu melalui API CoinMarketCap dan menjadikannya jadual. Setiap aset dikumpul ikut suku tahun
-CoinMarketCap menambahnya, tag utamanya dan rantainya. Bagi setiap kumpulan, laman menunjukkan bahagian yang kini tidak
-aktif di CoinMarketCap dengan selang Wilson 95%, dan melaporkan dapatan hanya bila dua kumpulan yang masing-masing
-sekurang-kurangnya 500 aset berbeza 10 mata atau lebih dengan selang yang tidak bertindih. Setiap angka memaut ke
-panggilan API di belakangnya.
+Aktuari membaca kedudukan itu dan seluruh katalog melalui API CoinMarketCap dan menjadikannya jadual, seperti aktuari
+membaca satu populasi. Laman utama bermula dengan jadual hayat dan kotak carian. Setiap aset ada halaman, termasuk yang
+tidak dijejak. Ia bermula dengan satu kad: berapa kerap syiling pada kedudukan dan umur yang sama keluar dari kedudukan
+dalam 12 bulan, di sebelah dua kadar rujukan. Di bawah kad ada kedudukan aset itu bulan demi bulan, jadual hayat tahun
+masuknya dan status hari ini bagi aset yang ditambah pada tahun yang sama. Banci mengira setiap aset tersenarai sebagai
+aktif, tidak aktif atau tidak dijejak. Dapatan dilaporkan hanya bila dua kumpulan yang masing-masing sekurang-kurangnya
+500 aset berbeza 10 mata atau lebih dengan selang yang tidak bertindih. Setiap angka memaut ke panggilan API di
+belakangnya.
 
 > **Bukan nasihat kewangan.** Tiada ramalan harga, tiada isyarat beli atau jual. "Tidak aktif di CoinMarketCap" ialah
 > bendera status CoinMarketCap, bukan dakwaan bahawa projek itu sudah tamat.

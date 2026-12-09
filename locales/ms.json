@@ -21,7 +21,7 @@
   },
   "skip": "Langkau ke kandungan",
   "meta": {
-    "description": "Satu daripada lima aset yang disenaraikan CoinMarketCap aktif hari ini. Aktuari mengira setiap senarai ikut status dan tahun ditambah, dengan resit bagi setiap panggilan API.",
+    "description": "Taip nama syiling untuk melihat berapa kerap syiling pada kedudukan dan umur yang sama keluar dari kedudukan CoinMarketCap dalam 12 bulan. Setiap angka memaut ke panggilan API-nya.",
     "og_locale": "ms_MY",
     "image_alt": "Halaman utama Aktuari: daripada setiap 1,000 aset yang memasuki kedudukan bulanan CoinMarketCap, berapa yang masih berkedudukan dua tahun kemudian."
   },
