@@ -11,7 +11,7 @@ Measured numbers only, including the ones below target. Each section names the c
 | Live meta description and `og:description` | the new 137-character text (EN) and its Malay equivalent |
 | `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
 | Deck regenerated (`docs/deck.pdf`, 10 slides) | theme from the four project stylesheets; last slide links the v5 cut |
-| `make check` on the host | 530 tests, OK |
+| `make check` on the host | 531 tests, OK |
 
 ## Demo video (v5, 2026-12-08, live site captured 18:16–18:17 UTC, monthly rankings 2013-05..2026-12)
 

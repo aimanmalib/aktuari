@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.54] - 2026-12-09
+
+### Changed
+
+- List check `/semak/`: each rate bar is now the rate itself on a 0-100 % track (ADR 0050), the same length for a
+  coin in any list. Before, the bars were scaled to the highest rate in the list, so TRUMP at 9.6 % filled the whole
+  track next to PEPE at 1.0 %. Small non-zero rates keep a 1.5 % sliver. `tests/test_portfolio.py`
+  `test_bar_width_is_absolute`; 531 tests.
+
 ## [1.1.53] - 2026-12-09
 
 ### Changed

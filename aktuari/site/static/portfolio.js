@@ -141,7 +141,15 @@
     td.appendChild(state);
     return td;
   }
-  function rateCell(row, top) {
+  // Bar width on an absolute scale, ADR 0050 (portfolio-bar:begin): the track is 0-100 %, so a 9.6 % rate fills 9.6 % of it
+  // whatever else is in the list; a sliver stays visible for rates under the minimum.
+  function barWidth(rate) {
+    var value = parseFloat(rate);
+    if (!(value > 0)) return "0%";
+    return Math.min(Math.max(value, 1.5), 100).toFixed(1) + "%";
+  }
+  // portfolio-bar:end
+  function rateCell(row) {
     var td = el("td", "pf-rate");
     if (rateHead) td.setAttribute("data-label", rateHead.textContent);
     if (!row[8]) {
@@ -152,7 +160,7 @@
     var track = el("span", "like-track");
     track.setAttribute("aria-hidden", "true");
     var bar = el("i");
-    bar.style.width = Math.max((parseFloat(row[8]) / top) * 100, 1.5).toFixed(1) + "%";
+    bar.style.width = barWidth(row[8]);
     track.appendChild(bar);
     line.appendChild(track);
     line.appendChild(el("span", "like-value", row[8] + "%"));
@@ -171,7 +179,6 @@
       })
       .filter(Boolean);
     var values = rates.map(parseFloat);
-    var top = Math.max.apply(null, values.concat([1]));
     hits.forEach(function (hit) {
       var tr = el("tr");
       if (!hit.row) {
@@ -188,7 +195,7 @@
         tr.appendChild(statusCell(row));
         var rank = row[6] > 0 ? fill(data.text.rank, { rank: row[6].toLocaleString("en"), month: row[7] }) : "";
         tr.appendChild(el("td", "pf-rank", rank || data.text.unranked));
-        tr.appendChild(rateCell(row, top));
+        tr.appendChild(rateCell(row));
       }
       body.appendChild(tr);
     });

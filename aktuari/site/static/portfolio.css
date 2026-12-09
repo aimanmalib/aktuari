@@ -1,6 +1,6 @@
 /* Aktuari list check, /semak/ (ADR 0048): a ruled entry field for the list, then one ledger line per coin. The rate
-   bar is the "Coins like this one" bar (assets.css .like-track), scaled to the highest rate in the list, so the lines
-   compare at a glance. Tokens: base.css. */
+   bar is the "Coins like this one" bar (assets.css .like-track) on an absolute 0-100 % scale, so a rate reads the same
+   length whatever else is in the list. Tokens: base.css. */
 
 .pf-form {
   max-width: var(--measure);

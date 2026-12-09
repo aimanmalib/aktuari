@@ -134,3 +134,20 @@ class Pick(unittest.TestCase):
 
     def test_prefix_is_not_a_match(self):
         self.assertEqual(run_pick("pep"), {"id": None, "others": 0})
+
+
+def bar_width(rate) -> str:
+    text = SCRIPT.read_text(encoding="utf-8")
+    start, end = text.index("portfolio-bar:begin"), text.index("portfolio-bar:end")
+    source = text[text.index("\n", start) + 1 : text.rindex("\n", 0, end)]
+    script = source + f"\nprocess.stdout.write(barWidth({json.dumps(rate)}));\n"
+    return subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=60, check=True).stdout
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class Bar(unittest.TestCase):
+    def test_bar_width_is_absolute(self):
+        """ADR 0050: the rate is the width on a 0-100 % track, not a share of the highest rate in the list."""
+        for rate, width in (("9.6", "9.6%"), ("1.0", "1.5%"), ("39.0", "39.0%"), ("120", "100.0%"), ("", "0%")):
+            with self.subTest(rate=rate):
+                self.assertEqual(bar_width(rate), width)
