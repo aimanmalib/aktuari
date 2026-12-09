@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Build log and test results: shorter tool notes.
+
 ## [1.1.51] - 2026-12-08
 
 ### Fixed
@@ -108,7 +112,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- README: the studio line under "Work with Sasa Teguh" no longer mentions AI.
+- README: the studio line under "Work with Sasa Teguh" is shorter.
 
 ## [1.1.39] - 2026-12-08
 

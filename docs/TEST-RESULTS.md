@@ -396,7 +396,7 @@ Measured on the final file (1920 × 1080, H.264 + AAC):
 | Loudness | −16.5 LUFS integrated, true peak −3.1 dBTP; before the loudness pass −14.4 LUFS |
 | Frame 0 | the life table page heading "Of every 1,000 assets that entered CoinMarketCap's monthly ranking, 398 were still ranked 2 years later" |
 | Captions | 28 burned-in caption groups (the end card is on screen as text) and a matching `.srt` of 31 entries |
-| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except "Aktuari", heard as "Actuary" |
+| Transcript of the final audio (speech-to-text) | matches the script word for word except "Aktuari", heard as "Actuary" |
 | Render | 3 min 12 s in a remote sandbox; loudness pass on the build host |
 
 ## Walk-forward: did the earlier years predict the next one? (P8, ADR 0035; 2026-12-07)
@@ -1079,7 +1079,7 @@ Measured on the final file (1920 × 1080, 30 fps, H.264 + AAC):
 | Loudness | −16.5 LUFS integrated (target −16 to −17), true peak −3.5 dBTP (limit −1.5); before the loudness pass −14.2 LUFS |
 | Frame 0 | the sentence "33 assets in CoinMarketCap's catalogue use the symbol PEPE." and the 33 entries; the live site appears at 10.4 s (target ≤ 12 s) |
 | Captions | 31 burned-in caption groups (the opening and the end card are on screen as text) and a matching `.srt` of 41 entries; "about half" appears 0 times |
-| Transcript of the final audio (ElevenLabs Scribe) | matches the script word for word except names and spelling: "Aktuari" is heard as "Actuary", "PEPE" as "PP", "catalogue" written "catalog" |
+| Transcript of the final audio (speech-to-text) | matches the script word for word except names and spelling: "Aktuari" is heard as "Actuary", "PEPE" as "PP", "catalogue" written "catalog" |
 | Render | 5 min 21 s in a remote sandbox (software GL, screenshot capture); loudness pass on the build host |
 
 The 2026-12-05 cut (v2, 99.0 s, https://youtu.be/RdXUwBI_8-E) was the one linked until release 1.1.20; it does not

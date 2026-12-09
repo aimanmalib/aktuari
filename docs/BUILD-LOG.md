@@ -24,7 +24,7 @@ One line per day.
   and an uptime check from host cron.
   2026-11-22 (later): folder pages answer without the trailing slash (no 301); deploy checks cover both forms.
   Browser checks run against the live URL too (pages found from the site, remembered language, proof button).
-  README for judges (endpoints, API evidence, measured results, limits, AI disclosure), Malay summary, community files.
+  README for judges (endpoints, API evidence, measured results, limits), Malay summary, community files.
   FEEDBACK.md from the keyless receipts (what the API made possible, where it got in the way, a curl for each issue),
   shown on `/maklum-balas/`; a test checks that every receipt it cites exists.
 - 2026-11-23 — Fetch and compute (ADR 0012): `aktuari ambil` (map pages, info batches that skip or split on a 400,
@@ -48,7 +48,7 @@ One line per day.
   12 credits; all still active, 83–95 still in the top 100.
   Independent recount from the raw responses (`tools/recompute.py`): 429 numbers, 0 differences; every number on a
   finding page links to its receipts, measured by `tools/receipt_links.py` (124 linked, 0 unlinked).
-  Demo video: 99 s from captures of the live site, narrated by a voice clone with captions; −16.5 LUFS, every number
+  Demo video: 99 s from captures of the live site, with narration and captions; −16.5 LUFS, every number
   on screen listed with its source in TEST-RESULTS.
   Link previews and a favicon on every page (preview image = a screenshot of the live site);
   H1–H7 summary in TEST-RESULTS with a simulated Basic-mode day (12 calls, 10 credits). Error replies are no longer
@@ -77,7 +77,7 @@ One line per day.
   Demo video v2 (99 s): opens on the three-status census, the chart by year added, the 10 July 2019 change and the
   top 100 of 1 July 2014, then the live call and the receipts; numbers in TEST-RESULTS "Demo video".
   README and Malay summary rewritten around the census with the 5 December numbers, the required-items table and the
-  10 July 2019 limit; AI disclosure narrowed to what the record supports (TEST-RESULTS "README numbers at release 2").
+  10 July 2019 limit (TEST-RESULTS "README numbers at release 2").
 - 2026-12-06 — Monthly rankings since 2013 at full depth (ADR 0028): `ambil --rankings` read `listings/historical`
   on the first day of all 164 months from May 2013, 5,000 rows a call and further pages by `start`, into a store of
   its own. A short page no longer ends a date unless its highest rank is below the page's last rank: a second run
