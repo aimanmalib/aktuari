@@ -16,6 +16,9 @@ ranked months, 4.8 %).
 | `tests/test_top100_exits.py` | 8 tests OK; with the exit check removed 5 fail, with the age band check removed 2 fail |
 | `e2e/exits.py` on a build from the host data (124-asset catalogue) | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): closed until tapped, 125 rows = the count in the summary, 121 links, no page overflow, no console errors |
 | `make check` on the host | 550 tests, OK |
+| Deploy `cece588-202612091355`, then the live site rebuilt from the stored data | 19,198 pages; `/jadual-hayat/` and `/ms/jadual-hayat/` hold `id="top100-exits"` with 125 rows and 121 links to asset pages |
+| `e2e/exits.py` on the live site | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): 125 rows = the count in the summary, 121 links, no page overflow, no console errors |
+| `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
 
 ## Where they were 12 months later (release 1.1.55, 2026-12-09, 12:20–13:30 UTC, ADR 0051)
 
