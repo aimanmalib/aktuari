@@ -114,7 +114,7 @@
       "kriteria": "Build and tests",
       "poin": [
         "Python standard library only; one call at a time, retry with back-off on HTTP 429 and 5xx.",
-        "make check: 542 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.",
+        "make check: 550 tests, offline. Kaplan–Meier, Greenwood bands and log-rank match lifelines to 3.8e-15.",
         "Static site in English and Malay, rebuilt every night from a fresh fetch."
       ]
     },

@@ -2,6 +2,21 @@
 
 Measured numbers only, including the ones below target. Each section names the command that produced it.
 
+## The coins behind the first rank-band cell (release 1.1.56, 2026-12-09, 13:00–14:30 UTC, ADR 0052)
+
+Built from the stored monthly rankings (no API call), the same walk and cell as the rank-band rate (#1–#100, 0–11
+ranked months, 4.8 %).
+
+| Check | Result |
+|---|---|
+| Coins listed on the host data | 125 of the 917 coins in the cell; 121 in the catalogue (linked), 4 ids from 2013 rankings only (named by id) |
+| When they were first ranked | 2013: 12, 2014: 61, 2015: 27, 2016: 9, 2017: 7, 2018: 1, 2019: 5, 2020: 2, 2024: 1 |
+| Best rank before leaving | 14 of 125 reached #20 or better; the best was The DAO at #5 (2016-06 to 2016-12) |
+| Ranked again after leaving | 20 of 125 |
+| `tests/test_top100_exits.py` | 8 tests OK; with the exit check removed 5 fail, with the age band check removed 2 fail |
+| `e2e/exits.py` on a build from the host data (124-asset catalogue) | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS): closed until tapped, 125 rows = the count in the summary, 121 links, no page overflow, no console errors |
+| `make check` on the host | 550 tests, OK |
+
 ## Where they were 12 months later (release 1.1.55, 2026-12-09, 12:20–13:30 UTC, ADR 0051)
 
 Built from the stored monthly rankings (164 dates, 243 pages; no API call). One row per rank band, all ages together;

@@ -683,5 +683,16 @@
     "none": "not possible from this band",
     "caption": "Still ranked = not missing from the last {missing} monthly rankings of the window; its band is read from its rank in the last of those rankings it is in. Shares count months, so they add up to 100% per row. Recounted from the raw pages by tools/recompute_outcomes.py.",
     "card": "Where coins like this one were {window} months later:"
+  },
+  "exits": {
+    "summary": "The {n} coins behind the {rate}%",
+    "text": "Every coin ranked {ranks} when it was {ages} into its ranked life that then left the ranking within {window} months: {n} of the {all} such coins, the {rate}% in the first cell of the table above. Sorted by the best rank each reached before it left. Some came back later; their own page shows it.",
+    "shown": "The {shown} with the best rank are listed here.",
+    "label": "The {n} coins behind the {rate}%",
+    "col_name": "Coin",
+    "col_first": "First ranked",
+    "col_best": "Best rank",
+    "col_last": "Last ranked before leaving",
+    "no_name": "Asset id {id}"
   }
 }

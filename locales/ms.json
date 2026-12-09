@@ -683,5 +683,16 @@
     "none": "tidak mungkin dari jalur ini",
     "caption": "Masih ranked = tidak hilang daripada {missing} ranking bulanan terakhir tempoh itu; jalurnya dibaca daripada ranknya dalam ranking terakhir yang memuatkannya. Bahagian mengira bulan, jadi jumlahnya 100% setiap baris. Dikira semula daripada halaman mentah oleh tools/recompute_outcomes.py.",
     "card": "Di mana syiling seperti ini {window} bulan kemudian:"
+  },
+  "exits": {
+    "summary": "{n} syiling di sebalik {rate}%",
+    "text": "Setiap syiling yang berada pada kedudukan {ranks} ketika berumur {ages} dalam kedudukan, kemudian keluar ranking dalam {window} bulan: {n} daripada {all} syiling sedemikian, iaitu {rate}% dalam sel pertama jadual di atas. Disusun ikut kedudukan terbaik yang dicapai sebelum keluar. Ada yang kembali kemudian; halaman masing-masing menunjukkannya.",
+    "shown": "{shown} dengan kedudukan terbaik disenaraikan di sini.",
+    "label": "{n} syiling di sebalik {rate}%",
+    "col_name": "Syiling",
+    "col_first": "Mula ranked",
+    "col_best": "Kedudukan terbaik",
+    "col_last": "Ranked terakhir sebelum keluar",
+    "no_name": "Id aset {id}"
   }
 }

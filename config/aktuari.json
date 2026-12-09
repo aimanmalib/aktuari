@@ -316,11 +316,12 @@
     }
   },
   "rank_hazard": {
-    "note": "Leaving the ranking within window_months, by rank band and age (ADR 0038). One observation = one asset in one monthly snapshot where it is ranked; rank_bands and age_bands_months are lower bounds (the last band is open); age = months since its first ranked month. Leaving uses the life table's exit rule. The 95% Wilson interval uses n = different assets in the cell (not observations); a cell with fewer than min_assets different assets gets no number. Read from the life-table document's ranks part; no API call.",
+    "note": "Leaving the ranking within window_months, by rank band and age (ADR 0038). One observation = one asset in one monthly snapshot where it is ranked; rank_bands and age_bands_months are lower bounds (the last band is open); age = months since its first ranked month. Leaving uses the life table's exit rule. The 95% Wilson interval uses n = different assets in the cell (not observations); a cell with fewer than min_assets different assets gets no number. top_exits_max = rows in the list of assets behind the first cell (ADR 0052). Read from the life-table document's ranks part; no API call.",
     "window_months": 12,
     "rank_bands": [1, 101, 501, 1001, 2501, 5001],
     "age_bands_months": [0, 12, 24, 48],
-    "min_assets": 30
+    "min_assets": 30,
+    "top_exits_max": 200
   },
   "survivorship": {
     "note": "Survivorship bias, measured (ADR 0042): the life table's share still ranked at months, counted once over the assets whose listing status today is in statuses and once over every asset ever ranked (that one equals the life table's own). Read from the life-table document and the catalogue; no API call.",

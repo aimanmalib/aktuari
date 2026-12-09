@@ -203,6 +203,7 @@ SCHEMA: dict[str, type | tuple[type, ...]] = {
     "rank_hazard.rank_bands": list,
     "rank_hazard.age_bands_months": list,
     "rank_hazard.min_assets": int,
+    "rank_hazard.top_exits_max": int,
     "rank_chart.max_rank": int,
     "rank_chart.rank_ticks": list,
     "rank_chart.exit_window_months": int,

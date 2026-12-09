@@ -86,7 +86,7 @@ def _cells(table: dict) -> dict[tuple[int, int], list]:
 
 def section(ctx) -> str:
     """The section `id="rank-bands"` of `/jadual-hayat/`; empty without monthly ranks."""
-    from aktuari.site import outcomes  # outcomes imports this module
+    from aktuari.site import outcomes, top100_exits  # both import this module
     from aktuari.site.pages_lifetable import _num, _source
 
     table = found(ctx)
@@ -126,6 +126,7 @@ def section(ctx) -> str:
         if test["below"] > test["inside"] + test["above"]:
             verdict += " " + t("bands.wf_lower")
     least = integer(config.get(ctx.cfg, "rank_hazard.min_assets"))
+    after = outcomes.section(ctx) + top100_exits.section(ctx, table)
     return f"""
 <section aria-labelledby="{ANCHOR}">
   <h2 id="{ANCHOR}">{t("bands.title", window=window)}</h2>
@@ -134,7 +135,7 @@ def section(ctx) -> str:
   <table class="groups rank-bands" aria-describedby="l-bands-note"><thead><tr>{head}</tr></thead>
   <tbody>{rows}</tbody></table></div>
   {f"<p>{verdict}</p>" if verdict else ""}
-  <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>{outcomes.section(ctx)}
+  <p class="caption" id="l-bands-note">{t("bands.caption", min=least, link=_source(ctx))}</p>{after}
 </section>{lifetable_backtest.calibration(ctx)}"""
 
 

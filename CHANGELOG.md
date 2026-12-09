@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.56] - 2026-12-09
+
+### Added
+
+- The coins behind the 4.8 % (ADR 0052): under the rank-band tables of `/jadual-hayat/`, a closed list
+  `id="top100-exits"` names every coin ranked #1–#100 in its first 12 ranked months that then left the ranking within
+  12 months: 125 of the 917 such coins, with the month each was first ranked, its best rank before leaving and its last
+  ranked month, each linked to its asset page (121 of 125; four 2013 ids appear in old rankings only). Same walk, exit
+  rule and cell as the rate, no API call; the row cap is `rank_hazard.top_exits_max` in config.
+  `tests/test_top100_exits.py`, `e2e/exits.py`; 550 tests.
+
 ## [1.1.55] - 2026-12-09
 
 ### Added

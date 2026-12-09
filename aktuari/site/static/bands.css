@@ -212,3 +212,71 @@
   max-width: 40rem;
   margin-top: calc(var(--jarak-unit) * 2);
 }
+
+/* The coins behind the first cell (ADR 0052): a closed disclosure under the outcome table. Its swatch is the
+   "left the ranking" colour, so the list reads as the names inside that part of the bar. Native details, the same
+   drawn plus as the questions on the home page; nothing moves until the reader opens it. */
+.exits {
+  max-width: var(--wide);
+  margin: calc(var(--jarak-unit) * 3) 0 0;
+  border-top: 1px solid var(--sempadan);
+  border-bottom: 1px solid var(--sempadan);
+}
+.exits summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-unit);
+  min-height: calc(var(--jarak-unit) * 5.5);
+  padding: calc(var(--jarak-unit) * 1.5) 0;
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+.exits summary::-webkit-details-marker {
+  display: none;
+}
+.exits summary::before {
+  content: "";
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+  background: var(--inactive);
+}
+.exits summary::after {
+  content: "";
+  flex: none;
+  margin-left: auto;
+  width: calc(var(--jarak-unit) * 1.75);
+  height: calc(var(--jarak-unit) * 1.75);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: rotate 0.25s var(--ease-out);
+}
+.exits[open] summary::after {
+  rotate: 45deg;
+}
+.exits > p {
+  max-width: var(--measure);
+  margin: 0 0 calc(var(--jarak-unit) * 2);
+  color: var(--ink-2);
+}
+.exits .scroll {
+  margin-bottom: calc(var(--jarak-unit) * 2);
+}
+.groups.top100-exits {
+  max-width: 48rem;
+}
+.groups.top100-exits th[scope="row"] {
+  text-align: left;
+}
+.groups.top100-exits th[scope="row"] small {
+  color: var(--ink-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exits summary::after {
+    transition: none;
+  }
+}
