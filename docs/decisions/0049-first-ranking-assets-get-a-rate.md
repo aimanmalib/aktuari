@@ -2,7 +2,8 @@
 
 Status: accepted · 2026-12-09
 
-Supersedes: aktuari#ADR-0041 (only the part on assets ranked in the first monthly ranking)
+Supersedes: ADR 0041, only the part on assets ranked in the first monthly ranking
+Menindih: aktuari#ADR-0041
 
 ## Context
 
