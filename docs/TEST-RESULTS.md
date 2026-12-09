@@ -7,7 +7,7 @@ Measured numbers only, including the ones below target. Each section names the c
 | Check | Result |
 |---|---|
 | `make check` (offline) | 553 tests, OK |
-| `tests/test_site_home.py` | 23 tests OK, 2 new: `id="for-judges"` with one new-tab link per `site.for_judges` entry (deck PDF included) in EN and MS; no row when the list is empty or not https |
+| `tests/test_site_home.py` | 21 tests OK, 2 new: `id="for-judges"` with one new-tab link per `site.for_judges` entry (deck PDF included) in EN and MS; no row when the list is empty or not https |
 | Deploy `44b1735-202612091636`, then the live site rebuilt from the stored data | 19,198 pages |
 | `e2e/judges.py` on the live site | 6 of 6 checks pass (Chromium 1440, WebKit iPhone 13, WebKit 320 px; EN and MS), no console errors |
 | `meta-awam` on https://aktuari.sasateguh.com/ | LULUS (og:image 110 KB) |
